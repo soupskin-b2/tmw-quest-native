@@ -9,7 +9,7 @@ from pathlib import Path
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[2] / "captures" / "pc" / "statediff"
-norm = lambda s: re.sub(r"_C_\d{6,}", "_C_#", s or "")
+norm = lambda s: re.sub(r"_\d{6,}", "_#", re.sub(r"_C_\d{6,}", "_C_#", s or ""))
 
 
 def load(tag):

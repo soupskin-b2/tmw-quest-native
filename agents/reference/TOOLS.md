@@ -64,6 +64,20 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
   `nullrhi_render` patches: CanEverRender static 0x80059c8/guard 0x80059cc, RHIInit je 0x23c13bb NOP, dispatch
   limits 0x8202e88; needs `--cvars 'fx.NiagaraAllowGPUParticles=0;fx.NiagaraAllowComputeShaders=0'` (else crash).
   Restores Engine.ini and Slot01.sav on exit. Details: `sessions/05_2026-12-16_quick-smart/B1_FINDINGS.md`.
+  Checkpoint scenes: the main menu ignores synthetic input under null RHI (Slate null renderer), so use
+  `--direct`: it appends `[/Script/EngineSettings.GameMapsSettings] GameDefaultMap=/Game/Levels/TMW_TheSpark_Persistent.TMW_TheSpark_Persistent`
+  to Engine.ini and boots straight into the chapter persistent level; the game's save loader restores the
+  checkpoint from Slot01.sav's PlayerStartMap tag (all four checkpoints are sublevels of that map; normal
+  direct == normal menu-Enter state). `--stream-fix` (nullrhi_render only): 2 s after launch writes 0 to
+  `FViewport::bIsGameRenderingEnabled` (rva 0x7e69630) so `FViewport::Draw` (rva 0x3614ec0) takes its headless
+  branch and calls `UWorld::UpdateLevelStreaming` (rva 0x36a3170); without it streamed sublevels never load in
+  nullrhi_render. `--lrt-approx <ms>` (scripts/pc/worldtime.py): probe-only approximation of the renderer's
+  writeback; finds UWorld::TimeSeconds by layout signature and writes it into LastRenderTime/OnScreen of every
+  visible SkinnedMeshComponent every N ms (over-ticks poses; the real fix is the exporter + drawn-list feedback).
+- `python scripts/pc/worldtime.py` (module): `find_world_time(ue)` -> (address, value) of UWorld::TimeSeconds
+  (4 near-equal doubles + 2 float deltas inside UWorld, verified to advance at wall rate); `LrtApprox` thread
+  class used by statediff. UWorld layout anchors found so far (from normal gameplay dump): +0x110
+  ViewLocationsRenderedLastFrame, +0x120 CachedViewInfoRenderedLastFrame, +0x130 LastRenderTime (double).
 - `python scripts/pc/statediff_cmp.py <ref tag> <tag>...`: per-run live components/MIDs/poses/FX, skinned summary
   (tick-option histogram, recently rendered, LastRenderTime moving, pose arrays changing), and differences
   against the reference run.

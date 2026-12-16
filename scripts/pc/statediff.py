@@ -222,6 +222,9 @@ ap.add_argument("tag"); ap.add_argument("mode", choices=["normal", "nullrhi", "n
 ap.add_argument("--cvars", default="", help="';'-separated, appended to Engine.ini [SystemSettings]")
 ap.add_argument("--scene", default="menu"); ap.add_argument("--warm", type=float, default=45); ap.add_argument("--gap", type=float, default=4)
 ap.add_argument("--maxfps", type=float, default=72, help="FrameRateLimit written to GameUserSettings.ini (0 = leave uncapped); restored on exit")
+ap.add_argument("--direct", action="store_true", help="checkpoint scenes: boot straight into TMW_TheSpark_Persistent via a GameDefaultMap override in Engine.ini instead of pressing Enter on the main menu (the menu ignores synthetic input under -nullrhi)")
+ap.add_argument("--lrt-approx", type=float, default=0, help="probe-side LastRenderTime approximation: every N ms write UWorld::TimeSeconds into LastRenderTime/OnScreen of visible skinned components (0 = off; real fix is the exporter)")
+ap.add_argument("--stream-fix", action="store_true", help="nullrhi_render: zero FViewport::bIsGameRenderingEnabled (rva 0x7e69630) 2 s after start so FViewport::Draw takes its headless branch and calls UWorld::UpdateLevelStreaming(); without it streamed sublevels never load because the viewport draw path never runs under the null RHI")
 a = ap.parse_args()
 od = ROOT / "captures" / "pc" / "statediff" / a.tag
 shutil.rmtree(od, ignore_errors=True); od.mkdir(parents=True)
@@ -240,6 +243,11 @@ if a.maxfps and a.maxfps > 0 and gus.exists():
 if a.cvars:
     with open(CFG, "a", encoding="utf-8") as fcfg:
         fcfg.write("\n[SystemSettings]\n" + "".join(c.strip() + "\n" for c in a.cvars.split(";") if c.strip()))
+if a.direct:
+    # all four checkpoints are sublevels of the chapter 1 persistent map; the game's save loader restores the
+    # PlayerStartMap tag from Slot01.sav itself when the map boots (same camera as menu -> Story)
+    with open(CFG, "a", encoding="utf-8") as fcfg:
+        fcfg.write("\n[/Script/EngineSettings.GameMapsSettings]\nGameDefaultMap=/Game/Levels/TMW_TheSpark_Persistent.TMW_TheSpark_Persistent\n")
 uhg.kill_game()
 if a.scene == "menu":
     shutil.copy2(cpt.BAK_PATH, cpt.SAVE_PATH)
@@ -248,12 +256,26 @@ else:
 cmd = [str(uhg.SHIPPING), "TheMidnightWalk", "-dx11", "-windowed", "-ResX=1280", "-ResY=720", "-nohmd", "-nosplash"]
 if a.mode != "normal":
     cmd.append("-nullrhi")
-res = {"tag": a.tag, "mode": a.mode, "scene": a.scene, "cvars": a.cvars, "cmd": cmd[1:]}
+res = {"tag": a.tag, "mode": a.mode, "scene": a.scene, "cvars": a.cvars, "cmd": cmd[1:], "direct": a.direct}
 h, pid, flog, info = launch_hidden(cmd, od / "game.log", a.mode == "nullrhi_render")
 res["patch"] = info
+if a.stream_fix:
+    time.sleep(2.0)
+    fv = int(info["image_base"], 16) + 0x7e69630  # FViewport::bIsGameRenderingEnabled
+    b4 = (ctypes.c_uint8 * 1)(); k32.ReadProcessMemory(h, fv, b4, 1, None)
+    k32.WriteProcessMemory(h, fv, (ctypes.c_uint8 * 1)(0), 1, None)
+    af = (ctypes.c_uint8 * 1)(); k32.ReadProcessMemory(h, fv, af, 1, None)
+    info["bIsGameRenderingEnabled"] = [int(b4[0]), int(af[0])]
+approx = None
+if a.lrt_approx > 0:
+    import worldtime as _wt
+    approx = _wt.LrtApprox(h, pid, interval_ms=a.lrt_approx, start_delay=20)
+    approx.start()
 try:
     if a.scene == "menu":
         time.sleep(a.warm)
+    elif a.direct:
+        time.sleep(a.warm + 30)
     else:
         time.sleep(30)
         hwnd = uhg.find_hidden_hwnd(); res["hwnd_found"] = bool(hwnd)
@@ -274,6 +296,8 @@ try:
     A = dump(od / "scene_a.json"); time.sleep(a.gap); B = dump(od / "scene_b.json")
     res["ok"] = True
 finally:
+    if approx is not None:
+        approx.stop(); res["lrt_approx_info"] = approx.info
     hd.kernel32.TerminateProcess(h, 1); uhg.kill_game(); flog.close()
     shutil.copy2(ORIG, CFG)
     if gus_orig.exists(): shutil.copy2(gus_orig, gus)

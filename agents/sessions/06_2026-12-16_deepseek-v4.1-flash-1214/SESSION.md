@@ -71,6 +71,104 @@ probe), then STATE_CONTRACT + exporter, B1 end to end, then Quest.
    pipelining needs user sign-off.
 - Offered follow-up: draft Gate 0 test plan + STATE_CONTRACT v0.1 binary schema (not requested yet).
 
+### Gemini follow-up 2 (prompt2.txt, answer gemini_resp2.txt in scratchpad)
+Sent our verification results + questions A-E. Key answers:
+- STATE_CONTRACT v0.1 draft (C header `tmw_contract_v1.h`): little-endian packed 8-byte-aligned records, header
+  (magic "TMWS", version, flags KEYFRAME/PAUSED/WORLD_RESET, section table), interned asset ids (path emitted
+  once on first sighting, also FName params), entity_id = (gen<<20)|slot, sections: VIEWS, ASSET_DECL,
+  ENTITY_SPAWN/DESPAWN, TRANSFORMS (64B), SKELETONS (40B bone TRS: pos3f+quat4f+scale3f from UE's 96B doubles
+  + morph weights), MIDS, MPCS, CUSTOM_PRIM_DATA, LIGHTS, ENV_STATE, NIAGARA_CPU, NIAGARA_GPU, DECALS,
+  SCENE_CAPTURES, WIDGETS; Godot-side basis conversion; reverse channel TmwFeedbackPacket (ack_frame_id as
+  lockstep token, HMD eye views, hand poses, inputs, REQ_KEYFRAME, vis_ids main view, shadow_vis_ids shadow-only).
+- Visibility feedback: use option (i) + bootstrap: main-view vis_ids get LastSubmitTime+LastRenderTime+
+  OnScreen = World->TimeSeconds; shadow-only vis_ids get +4 and +8 only (not OnScreen); never all-visible
+  (49 meshes tick_opt 3 in potboy_valley, only 1 rendered normally -> would over-tick). 1-frame lag matches UE;
+  seed LastRenderTime on newly spawned/Niagara in generous frustum for first 2 frames; TimeSeconds resets on map
+  load (UE inits -1000); pause semantics automatic. Stock Godot exposes no culled list: either patch Godot's
+  RendererSceneCull::_cull_scene (per-entity bitset, ~0.02 ms) or do a cheap bounding-sphere frustum test in the
+  GDExtension/exporter over the LRT-sensitive components (<0.05 ms, conservative over-tick).
+- Hook: startup patches cannot come from tmwxr DllMain because RHIInit runs before OpenXR loads the runtime;
+  build `tmw_launch.exe` (CreateProcessW suspended, verify PE TimeDateStamp/opcodes, patch, ResumeThread) or
+  Wine proxy DLL (version.dll + WINEDLLOVERRIDES). Per-frame: vtable swap on GEngine->UGameEngine::Tick (shadow
+  copy of vtable, replace Tick slot): PreTick applies feedback + writes LastSubmitTime/RenderTime with
+  World->TimeSeconds; then Orig Tick (UWorld::Tick etc.); then PostTick snapshot (tear-free, GC idle). Avoids
+  5-byte E9 inline trampolines (rel32 distance under FEX, SMC invalidation). Lockstep: FrameRateLimit=0 in UE,
+  PreTick blocks on Godot ack_frame_id (also removes limiter spin).
+- Gate 0 (Quest): 0A gameplay checkpoint GT real work + RSS (`fexprof.sh` headless at CPULEVEL 4/6 + RSS/thermal):
+  green GT <= 9.0 ms @l4 / 9.5 @l6, total UE CPU <= 1.3 cores, RSS <= 2.2 GB; yellow 9.5-11.5 ms -> Branch C,
+  RSS 2.2-2.8 GB -> trim UE streaming pools; red GT > 12.5 ms @l6 or RSS > 3.2 GB.
+  0B Godot foreground + Amphora background 10-min soak: test localhost TCP first (Wine winsock <-> Godot, 768 KB
+  @72Hz + 4 KB ack), measure oom_score_adj/cgroup/meminfo/dumpsys meminfo/RT latency; green: no LMK, MemAvail
+  >= 800 MB, combined PSS <= 5.2 GB, GT degrade < 15%, IPC p99 <= 1.5 ms. If throttled: BIND_IMPORTANT Service
+  in Amphora + ASharedMemory via ParcelFileDescriptor (no sharedUserId on Android 13+).
+  0C audit Godot 21 ms title scene (pass breakdown, road to <= 11.5-12 ms; else surface trade-off to user).
+- Staging: go straight to a minimal in-process v0.1 exporter writing .tmwsnap from the normal exe (not
+  ue_runtime_scene dumps: tearing). Stage 1 frozen-frame parity (exporter in normal exe, trigger frame 300,
+  stereo PNG + frame_300.tmwsnap from same UGameEngine::Tick, Godot GDExtension reads .tmwsnap, SSIM/FLIP on menu
+  + potboy_valley; cross-check snapshot vs ue_runtime_scene on paused exe). Stage 2 live IPC with normal exe
+  (shm ring/loopback TCP; spawn/despawn, REQ_KEYFRAME, exporter CPU < 0.8 ms PC). Stage 3 flip to nullrhi_render
+  + feedback + lockstep + input proxy (add Niagara/UI/SceneCapture incrementally). Stage 4 Quest B2.
+- Check against our facts: potboy_valley normal matched Gemini's expectation (49/50 skinned with pose arrays,
+  tick_opt {0:8, 1:2, 3:40}, recently rendered 1, pose arrays changing 3). tmwxr.log first line is ~13 s after
+  session start, so patches indeed cannot come from its DllMain on Quest.
+
+### Probe findings: checkpoint entry and nullrhi_render streaming (session 06, after matrix restart)
+- Synthetic menu input (PostMessage/SendMessage WM_KEYDOWN/UP Enter, ShowWindow+SetForegroundWindow, mouse
+  clicks, space, repeated) does nothing in `-nullrhi` / `nullrhi_render` (menu level stays MainMenu); works in
+  normal. Cause: GUsingNullRHI -> FSlateNullRenderer; Slate/UMG layout+focus never completes. Not pursued (tmwxr
+  will supply input in Branch B).
+- Direct checkpoint boot: append `[/Script/EngineSettings.GameMapsSettings] GameDefaultMap=/Game/Levels/TMW_TheSpark_Persistent.TMW_TheSpark_Persistent`
+  to Saved Engine.ini and launch with Slot01.sav's PlayerStartMap patched (capture_pc_truth.patch_save_tag). All 4
+  checkpoints are sublevels of that persistent map; the game restores the checkpoint itself (same camera POV as
+  menu->Story: normal direct [-8288.06, 28287.55, -1802.3] vs menu-Enter [-8288.06, 28287.55, -1802.3]). Normal
+  direct (4164 comps, 11 levels, 146 FX keys/107 active, 405 MIDs, 385 widgets) matches menu-Enter normal except
+  76 leftover menu widgets (461 vs 385) and 2 fog-card timing diffs. `statediff.py --direct` implements this
+  (sleeps warm+30 instead of pressing keys).
+- In `nullrhi_render` direct boot the world loaded but streamed sublevels never did: 5 levels / 479 comps after
+  95 s; BP_SubLevelStreamer actors had CurrentStreamLevel="03_Potboy_Valley", CurrentStreamTime=83.3 (waiting);
+  ULevelStreamingDynamic_1/_5/_8 had bShouldBeLoaded=true, bShouldBeVisible=true, LoadedLevel=0 (normal/plain
+  nullrhi: LoadedLevel!=0). Evidence that UGameViewportClient::Draw never ran: UWorld ViewLocationsRenderedLastFrame
+  / CachedViewInfoRenderedLastFrame empty and UWorld+0x130 LastRenderTime == 0 (normal: 1 view entry, LRT 29.08).
+  Plain `-nullrhi` (CanEverRender false) DOES stream (FViewport::Draw takes the `!bIsGameRenderingEnabled` /
+  bRenderingSuspended branch calling World->UpdateLevelStreaming()).
+- Located in exe (capstone + .pdata + string xrefs): `FViewport::Draw` root **0x3614ec0** (1.5 KB, references
+  "r.BufferVisualizationDumpFrames" rva 0x64c6320 and "r.VSync" rva 0x613d0b8); static
+  `FViewport::bIsGameRenderingEnabled` byte at **0x7e69630** (main game has no SetGameRenderingEnabled function
+  shape -> byte is simply set/read); `UWorld::UpdateLevelStreaming` at **0x36a3170** (called at 0x3614fa7 when
+  World && World->IsGameWorld() && !bIsGameRenderingEnabled; jumps to 0x3615309 camera-cut reset loop, skipping
+  the view-build/draw path). FViewport::Draw has `static bool bReentrant` at 0x827afb4.
+- Probe fix `--stream-fix`: 2 s after start write 0 to image_base+0x7e69630. Verified: LevelStreamingDynamic_1/_5/_8
+  LoadedLevel!=0; checkpoint world 3923 comps, 10 levels (missing Persistent_Background_Objects 40 comps), 400 MIDs,
+  385 widgets, 50 skinned, 114 Niagara comps. RVA for later in-process exporter hook (must call UpdateLevelStreaming
+  itself, or enforce bIsGameRenderingEnabled=0 every frame because movie-player transitions can reset it).
+- `--lrt-approx 50` (scripts/pc/worldtime.py): locates UWorld::TimeSeconds empirically (4 near-equal doubles +
+  2 float deltas inside UWorld; verified advances at wall rate) and writes TimeSeconds as float into
+  LastRenderTime/OnScreen (+8/+12 from BoundsScale) of visible SkinnedMeshComponents every 50 ms. In nullrhi_render
+  potboy_valley: 43/50 recently rendered and 9 pose arrays changing (normal: 1 / 3). Over-ticks because it marks
+  ALL visible skinned meshes, not just the drawn ones (the exporter needs Godot's drawn list feedback).
+- Open difference nrr vs normal at potboy_valley (with stream-fix): 74 Niagara components active in normal are
+  inactive in nrr (NA_Dust/NA_Dust1/NS_StarsSpawn/NS_TunnelDustBright/NS_ShadowGate/...; mostly Dust emitters in
+  Potboy_Valley/Monster_Encounter + BP_DarknessCloudRoom); Cascade FX active in both (29/32); missing
+  Persistent_Background_Objects level. Cause not yet known (maybe activation depends on rendered state / flow).
+- Component name `_2147481xxx` suffixes are per-run object numbers (cmp norm now strips `_\d{6,}`).
+- User note: `mod_dev/arizonasunshine2` and `metro_awakening` hook code is Android arm64 (ShadowHook, IL2CPP /
+  UE5.2 Android APK proxy) — not directly reusable for Windows x64 exe under FEX; concepts (loopback control
+  server, UE reflection walker) already covered. User wants clean, open systems (not ad-hoc mucking); take system
+  design decisions to Neon.
+
+### Plan from here (advisor-informed)
+1. Finish the 24-run checkpoint matrix (running as background task; logs `.oak/tmp/temp5/matrix.log`, tags
+   `s06_cp_<scene>_<mode>_r1|r2`), analyse with statediff_cmp (FX, poses, components, MIDs, CPU, crashes),
+   triage/fix crashes.
+2. Probe-side LastRenderTime approximation: locate UWorld::TimeSeconds empirically (4 consecutive near-equal
+   doubles followed by 2 float deltas in UWorld), write LastRenderTime/OnScreen for visible skinned comps every
+   ~50 ms in nullrhi_render; check poses resume and compare to normal. Keep as probe approximation only.
+3. Commit findings (B1_RESULTS.md / update B1_FINDINGS or new SESSION file), update TOOLS/README.
+4. Then STATE_CONTRACT.md (based on Gemini v0.1 draft, adapted to what the dumper/GDExtension needs) and the
+   in-process exporter + tmw_launch wrapper, Stage 1 frozen-frame parity. Ask Gemini to review the contract
+   and the hook/RVA details when drafted.
+5. Quest Gate 0 (with user when they're back): gameplay GT/RSS in nullrhi_render, Godot+Amphora coexistence.
+
 ### Verification of Gemini's claims against the repo (what actually holds)
 - Grep of `tools/cache/gameplay_bps` + game `Script/*.as`: NO ReadRenderTarget*, DrawMaterialToRenderTarget,
   ClearRenderTarget2D, ExportRenderTarget anywhere. Only visual SceneCapture components (BP_PlayerFS,
