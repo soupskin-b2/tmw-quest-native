@@ -1,0 +1,47 @@
+# Tools: what each script does
+
+Living page. Last updated 2026-12-16 by [quick] (session 03). Older, more detailed notes on the trace and PC tools:
+`sessions/02_2026-12-15_deepseek-v4.1-flash-1214/HANDOFF.md` section 7. Run everything from the repo root in Git Bash.
+
+## Headset runs
+- `scripts/q.sh start '<exe>' '<args>' k=v... | end | cleanup | log [n] | env | pull <file> | shot <png> | running`:
+  drives the debug Amphora app. `k=v` are Amphora settings (`wine.sync=wineserver`, `wine.env=A=1\nB=2`,
+  `cache.fex=off`, ...).
+- `scripts/bench_vr.sh <tag> <sg 0-4> [warm] [window] [k=v...]`: VR title scene through tmwxr, one result row in
+  `captures/bench_vr.tsv` (fps, gpu_ms, gpu_mhz, game_cpu_cores, rss...). Env: `CVARS='a=1;b=2'`,
+  `SCALABILITY_INI=<file>` (`scripts/Scalability.ultralow.ini` = the ultra-low preset), `TMWXR_EXTRA='A=1\nB=2'`.
+- `scripts/headless_quest.sh <tag> [cpu levels] [secs] [wine.env lines...]`: game with `-nullrhi`, t.MaxFPS=72,
+  per-thread CPU at each cpuLevel -> `captures/bench/<tag>/threads.txt`. Extra args go into wine.env, so it is
+  also the A/B tool for FEX settings (e.g. `FEX_PROFILESTATS=0`).
+- `scripts/threads.sh <secs>`: per-thread CPU of the running game.
+
+## GPU: DXVK hooks (`patches/dxvk/tmw-hooks.patch`, built in `work/dxvk`, deployed by `scripts/deploy_dxvk.sh --local`)
+- `TMW_HOOKS=<ini>` (live-reloaded): `profile 1`, `window <s>`, `skip <shader>`, `vsonly <shader>` (empty
+  scissor: vertex work only), names like `fs.<hash>`, trailing `*` = prefix (`vsonly fs.*` = no fragment work).
+- `scripts/tmw.py profile <tag> [--cvars ..] [--scal ..]`: per-draw GPU cost table on the headset.
+  `scripts/tmw.py ablate <tag> --variant 'name=skip fs.x;vsonly fs.y' ...`: one session, baseline measured before
+  each variant. `scripts/tmw.py report <prof.txt> --by key|fs|vs|pass`. Results also go to `captures/results.jsonl`.
+- `TMW_SHADER_DIR=<dir>`: replaces a final SPIR-V module by `<name>.<fnv64>.rep.spv`; `TMW_SHADER_DUMP=1`
+  dumps `<name>.<fnv64>.spv`. Dumping is verified on the device; replacing is not yet.
+
+## CPU: FEX profiler
+- `scripts/fexprof.sh <tag> [secs=15] [vr|headless]`: normal launch, simpleperf on all threads, then dumps FEX's
+  JIT code buffers -> `captures/fexprof/<tag>/` (large files gitignored). Env: `SP=<screen %>` (vr, default
+  6.25), `EXTRA_CVARS='a=1'`, `HOOKS_INI=<file>` (vr), `MAXFPS=<n>` (headless, default 72, 0 = uncapped),
+  `CPULEVEL=<n>`, `NAMING=1` (FEX perf-map mode, cold cache; can hang the game, only for cross-checks).
+- `python scripts/fexprof.py captures/fexprof/<tag> [--top N] [--secs 15]`: per-thread breakdown, hottest exe
+  functions (RVA = start of the function in the exe's `.pdata`), and a category table (game code, DXVK, Wine,
+  driver, timing/yield, FEX runtime) with cores per thread. ms per frame = cores x frame time in ms.
+- `python scripts/exe_names.py <rva>... | --tsv <functions.tsv> --top N`: what a function is, from the strings
+  it references (the exe has no symbols). `scripts/exe_dis.py <rva>`: disassembly. `scripts/exe_callers.py
+  <rva>`: who calls it, 4 levels up.
+- The exe is built from `UEAS_Release_V6` (Hazelight's UnrealEngine-Angelscript fork of UE 5.3). Stock source:
+  `mod dev/ue_source/5.3.2` (partial); missing files from the GitHub mirror `Mccrae15/Unreal-engine-5.3.2`,
+  branch `release`, via `curl https://raw.githubusercontent.com/Mccrae15/Unreal-engine-5.3.2/release/<path>`.
+  Don't download all of UE.
+
+## Native replacements
+- `native/vectorfield/`: the method's reference example (C rewrite of Niagara's `SampleVectorField`, oracle test
+  `vf_test.c` that maps the game exe and calls the original kernel, `run_quest.sh` to run it on the headset
+  through Amphora). Build: `work/llvm-mingw-20260721-ucrt-x86_64/bin/{x86_64,arm64ec}-w64-mingw32-clang -O2
+  -ffp-contract=off`. Not hooked into the game.

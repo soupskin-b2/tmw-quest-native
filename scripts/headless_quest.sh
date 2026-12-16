@@ -27,7 +27,7 @@ for l in $levels; do
   Q shell "setprop debug.oculus.cpuLevel $l"; sleep 4
   f=$(Q shell cat /sys/devices/system/cpu/cpu2/cpufreq/scaling_cur_freq | tr -d '\r')
   echo "== cpuLevel $l (big cores $((f/1000)) MHz)"
-  bash "$ROOT/.oak/tmp/temp3/threads.sh" "$secs" | head -9
+  bash "$ROOT/scripts/threads.sh" "$secs" | head -9
 done | tee "$O/threads.txt"
 Q shell "setprop debug.oculus.cpuLevel 4"
 bash "$ROOT/scripts/q.sh" pull "$O/session.log"

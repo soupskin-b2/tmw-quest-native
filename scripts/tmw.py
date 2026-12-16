@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tmw: host tool for the DXVK TMW hooks (patches/dxvk/tmw-hooks.patch) on the Quest.
 
-  python scripts/tmw.py profile <tag> [--sg 0] [--warm 40] [--secs 30] [--scal ini] [--cvars 'a=1;b=2']
+  python scripts/tmw.py profile <tag> [--sg 0] [--warm 40] [--secs 30] [--scal ini] [--cvars 'a=1;b=2'] [--ini 'vsonly fs.*']
       Starts the VR title scene (bench_vr.sh) with TMW_HOOKS set and `profile 1`, waits --secs, pulls
       the per-draw report and prints the cost table of the last full window (ms per frame, scaled by the
       unprofiled frame time measured by tmwxr before profiling starts).
@@ -127,11 +127,12 @@ def print_table(win, frame_ms, by, top):
 
 def cmd_profile(a):
     tag = a.tag
-    start_game(tag, a, "")  # baseline frame time first, hooks loaded but idle
+    extra = "".join(l.strip() + "\n" for l in (a.ini or "").split(";") if l.strip())
+    start_game(tag, a, extra)  # baseline frame time first (with the --ini lines), profiler idle
     t0 = dev_clock(); time.sleep(10); base = stats_between(t0, dev_clock())
     frame_ms = mean([g for _, g in base])
     print(f"unprofiled gpu_ms {frame_ms:.1f} (n={len(base)})")
-    push_ini(f"profile 1\nwindow {a.window}\n", tag)
+    push_ini(f"profile 1\nwindow {a.window}\n" + extra, tag)
     time.sleep(a.secs)
     prof = adb("shell", f"cat {PROF_DEV}", check=False)
     end_game()
@@ -184,6 +185,7 @@ for name in ("profile", "ablate"):
     p.add_argument("--scal"); p.add_argument("--cvars"); p.add_argument("--tmwxr-extra", default="")
     if name == "profile":
         p.add_argument("--secs", type=int, default=30); p.add_argument("--window", type=int, default=10)
+        p.add_argument("--ini", help="extra hook lines for the whole run, ';'-separated, e.g. 'vsonly fs.*'")
         p.add_argument("--by", default="key", choices=["key", "fs", "vs", "pass"]); p.add_argument("--top", type=int, default=40)
     else:
         p.add_argument("--variant", action="append", required=True)

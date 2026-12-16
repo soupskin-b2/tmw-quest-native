@@ -11,6 +11,10 @@
 # exe RVAs / x64 functions (.pdata) / host libraries. With NAMING the game's FEX cache is moved aside (cached
 # blocks aren't named) and restored on exit. Output -> captures/fexprof/<tag>/.
 # vr: title scene, ultralow + sp6.25 (as captures/bench/vr_threads_sp6). headless: -nullrhi, t.MaxFPS=72.
+# Env knobs: MAXFPS=<n> (headless t.MaxFPS, default 72; 0 = uncapped), EXTRA_CVARS='a=1;b=2' (vr: appended to
+# the Engine.ini cvars, e.g. t.MaxFPS=72), HOOKS_INI=<host file> (vr: pushed as tmw_hooks.ini and TMW_HOOKS set,
+# e.g. a file with 'vsonly fs.*' to drop all fragment work), SP=<screen percentage> (vr, default 6.25),
+# CPULEVEL=<n> (debug.oculus.cpuLevel set before sampling, reset to 4 after; big-core MHz -> cpufreq.txt).
 export MSYS_NO_PATHCONV=1
 S="${ANDROID_SERIAL:-192.168.0.232:5555}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; WIN_ROOT="$(cd "$ROOT" && pwd -W)"
@@ -33,7 +37,7 @@ trap restore EXIT
 if [ "$mode" = headless ]; then
   # headless_quest.sh samples threads itself; here only start the game the same way
   CFG="$PFX/drive_c/users/steamuser/AppData/Local/TheMidnightWalk/Saved/Config/Windows"
-  cp "$ROOT/captures/bench/Engine.base.ini" "$O/Engine.ini"; printf '\n[SystemSettings]\nt.MaxFPS=72\n' >> "$O/Engine.ini"
+  cp "$ROOT/captures/bench/Engine.base.ini" "$O/Engine.ini"; printf '\n[SystemSettings]\nt.MaxFPS=%s\n' "${MAXFPS:-72}" >> "$O/Engine.ini"
   Q push "$WIN_ROOT/captures/fexprof/$tag/Engine.ini" /data/local/tmp/Engine.ini >/dev/null; Q shell chmod 644 /data/local/tmp/Engine.ini
   RA "cp /data/local/tmp/Engine.ini $CFG/Engine.ini; rm -f $CFG/Scalability.ini"
   bash "$ROOT/scripts/q.sh" start '/sdcard/Games/The Midnight Walk/TheMidnightWalk/Binaries/Win64/TheMidnightWalk-Win64-Shipping.exe' \
@@ -42,17 +46,25 @@ if [ "$mode" = headless ]; then
 $FEXENV" >/dev/null || { echo "start failed"; exit 1; }
   sleep 70
 else
-  SCALABILITY_INI="$ROOT/scripts/Scalability.ultralow.ini" CVARS="r.ScreenPercentage=6.25" \
+  XRW='D:\\Download\\amphora-test\\tmwxr'
+  if [ -n "$HOOKS_INI" ]; then
+    cp "$HOOKS_INI" "$O/tmw_hooks.ini"
+    Q push "$WIN_ROOT/captures/fexprof/$tag/tmw_hooks.ini" /sdcard/Download/amphora-test/tmwxr/tmw_hooks.ini >/dev/null
+    export TMWXR_EXTRA="TMW_HOOKS=${XRW}\\\\tmw_hooks.ini"
+  fi
+  SCALABILITY_INI="$ROOT/scripts/Scalability.ultralow.ini" CVARS="r.ScreenPercentage=${SP:-6.25}${EXTRA_CVARS:+;$EXTRA_CVARS}" \
     bash "$ROOT/scripts/bench_vr.sh" "fexprof_$tag" 0 40 5 ${FEXENV:+"wine.env=$FEXENV"} | tail -1 | tee "$O/bench.txt"
 fi
 pid=$(Q shell "ps -A -o PID,ARGS | grep -i 'shipping.exe' | grep -v -e grep -e explorer" | awk '{print $1}' | head -1)
 [ -z "$pid" ] && { echo "game not running"; exit 1; }
 echo "pid $pid"
+if [ -n "$CPULEVEL" ]; then Q shell "setprop debug.oculus.cpuLevel $CPULEVEL"; sleep 4; fi
+echo "cpuLevel $(Q shell getprop debug.oculus.cpuLevel | tr -d '\r') big cores $(Q shell cat /sys/devices/system/cpu/cpu2/cpufreq/scaling_cur_freq | tr -d '\r') kHz" | tee "$O/cpufreq.txt"
 # per-thread state + kernel wait channel, to tell a hang from a slow frame
 Q exec-out "run-as app.amphora sh -c 'for t in /proc/$pid/task/*; do echo \$(basename \$t) \$(cut -d\" \" -f3,14,15 \$t/stat) \$(cat \$t/wchan) \$(cat \$t/comm); done'" > "$O/thread_state.txt"
 Q shell 'setprop security.perf_harden 0'   # debug property, resets on reboot; simpleperf refuses otherwise
 RA "simpleperf record -m 8 -p $pid -e cpu-clock -f 1000 --duration $secs -o files/fexprof.data" 2>&1 | tail -3
-bash "$ROOT/.oak/tmp/temp3/threads.sh" 5 > "$O/threads.txt" 2>&1
+bash "$ROOT/scripts/threads.sh" 5 > "$O/threads.txt" 2>&1
 # JIT code buffers (anonymous rwx mappings) straight from the game's memory: every FEX block carries a
 # header (u32 offset to its tail) and a tail with its guest RIP, so fexprof.py can name blocks the perf map
 # missed (FEX's per-thread 4 KB symbol buffers are only written when full, so a thread's last blocks
@@ -72,7 +84,7 @@ Q exec-out "cat /sdcard/tmp/perf-$pid.map" > "$O/perf.map" 2>/dev/null
 [ -s "$O/perf.map" ] || Q exec-out "run-as app.amphora cat $PFX/drive_c/tmp/perf-$pid.map" > "$O/perf.map"
 RA "simpleperf report -i files/fexprof.data --sort comm,dso -n --percent-limit 0.3" > "$O/report_dso.txt" 2>&1
 Q exec-out "run-as app.amphora simpleperf report-sample -i files/fexprof.data" > "$O/samples.txt" 2>"$O/report_sample.err"
-echo "$pid" > "$O/pid"
+echo "$pid"; [ -n "$CPULEVEL" ] && Q shell "setprop debug.oculus.cpuLevel 4" > "$O/pid"
 bash "$ROOT/scripts/q.sh" pull "$O/session.log"
 bash "$ROOT/scripts/q.sh" end >/dev/null; bash "$ROOT/scripts/q.sh" cleanup >/dev/null
 ls -la "$O"

@@ -1,6 +1,6 @@
 # Plan after the 2026-12-16 session: what we know, the next design step, and the branches
 
-Written 2026-12-16 09:20 by [quick]. Builds on `HANDOFF.md` (state after steps 1-5) and `DIRECTION_2026-12-16.md`
+Written 2026-12-16 09:20 by [quick]. Builds on `../02_2026-12-15_deepseek-v4.1-flash-1214/HANDOFF.md` (state after steps 1-5) and `DIRECTION.md`
 (budget, shader-transplant proposal, hook design). Goal unchanged: the unmodified UE exe of The Midnight Walk on
 Quest 3 at 72 fps, 1680x1760 per eye, no AppSW, visual parity first (lossless, then labelled conservative lossy,
 then presets), runtime behaviour exactly like the normal exe.

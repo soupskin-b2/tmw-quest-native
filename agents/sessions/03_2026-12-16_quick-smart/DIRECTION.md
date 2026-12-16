@@ -1,6 +1,6 @@
 # Direction after the handoff: where the 231 ms goes, what can close it, and the framework
 
-Written 2026-12-16 by [quick], after reading `notes/HANDOFF.md`, the Godot port's docs
+Written 2026-12-16 by [quick], after reading `../02_2026-12-15_deepseek-v4.1-flash-1214/HANDOFF.md` (then `notes/HANDOFF.md`), the Godot port's docs
 (`the_midnight_walk/docs/QUEST_PERF_STATUS.md`, `REPORT.md`, `HANDOFF.md`), `mod dev/parity/DESIGN.md` and the
 Metro / AS2 tooling, and checking the existing Quest traces. Proposal, pending the user's go-ahead.
 

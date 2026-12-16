@@ -129,6 +129,17 @@ def load_modules(d):
     return sorted((lo, hi, os.path.basename(path)) for path, (lo, hi) in mods.items())
 
 
+def category(k):
+    if k.startswith("exe:"): return "game code (FEX)"
+    if "libarm64ecfex" in k or k.startswith("anon:") or k.startswith("fex:"): return "FEX runtime"
+    if "d3d11.dll" in k or "dxgi.dll" in k: return "DXVK"
+    if "freedreno" in k or "winevulkan" in k: return "Vulkan driver"
+    if any(s in k for s in ("getrusage", "clock_gettime", "sched_yield", "NtYield")): return "timing/yield"
+    if any(s in k for s in ("ntdll.dll", "kernel32.dll", "kernelbase.dll", "ucrtbase.dll", "win32u.dll", "user32.dll")): return "Wine PE DLLs"
+    if any(s in k for s in ("ntdll.so", "win32u.so", "libc.so", "[vdso]")): return "Wine unix + libc"
+    return "other"
+
+
 def main():
     d = sys.argv[1]; exe = EXE_DEFAULT; top = 40
     a = sys.argv[2:]
@@ -209,6 +220,15 @@ def main():
         for k, v in funcs[tg].items(): out.write(f"{tg}\t{k}\t{v}\n")
     print("\n== hottest, all threads")
     for k, v in fn_all.most_common(top): print(f"   {100 * v / n:5.2f}%  {k}")
+    # coarse categories per thread; ms/frame = samples / (secs * 1000 Hz) * frame_ms
+    secs = 15.0
+    if "--secs" in a: secs = float(a[a.index("--secs") + 1])
+    print(f"\n== categories (cores = samples / {secs:.0f} s / 1000 Hz)")
+    cats = collections.defaultdict(collections.Counter)
+    for tg, fc in funcs.items():
+        for k, v in fc.items(): cats[tg][category(k)] += v
+    for tg, c in per_thread.most_common(8):
+        print(f"   {tg:18s} {c / secs / 1000:5.2f} cores | " + " | ".join(f"{x} {100 * v / c:.0f}%" for x, v in cats[tg].most_common(7)))
 
 
 if __name__ == "__main__":

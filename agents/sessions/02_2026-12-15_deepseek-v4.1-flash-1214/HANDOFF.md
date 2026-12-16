@@ -43,7 +43,7 @@ Hard limits: no root on the Quest; never `adb reboot`; never touch `com.mantasyl
 shipped exe cannot be rebuilt or have its shaders recompiled; the only native code injected into the
 game process is ours (DXVK DLLs, `tmwxr.dll`), so any hook would have to live there.
 
-`PLAN.md` in the repo root is the original Phase 0 plan (flat boot deliverable); the ordered plan
+`PLAN.md` in the repo root (moved 2026-12-16 to `agents/sessions/01_2026-12-15_quick-smart/PLAN.md`) is the original Phase 0 plan (flat boot deliverable); the ordered plan
 above supersedes it.
 
 ## 2. Where things live
@@ -57,7 +57,7 @@ Repository: `C:\Users\sussy\Documents\mod dev\tmw_quest_native` (git `master`,
 - `patches/dxvk/`, `patches/mesa/`: our DXVK and Turnip patches (built by `scripts/build_*.sh`).
 - `captures/`: evidence. Tracked: configs, logs, TSVs, frame PNGs. Gitignored (local only):
   `captures/pc/`, `captures/bench/**/utrace.csv`, raw `mesa.log`.
-- `notes/`: this file.
+- `notes/`: this file (moved 2026-12-16 to `agents/sessions/02_2026-12-15_deepseek-v4.1-flash-1214/HANDOFF.md`).
 
 External (same PC):
 
