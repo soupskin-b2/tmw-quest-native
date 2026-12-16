@@ -1,0 +1,62 @@
+amphora: session 20261216-035006-themidnightwalk-win64-sh · TheMidnightWalk-Win64-Shipping
+amphora: runtime amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774
+amphora: prefix /data/user/0/app.amphora/files/amphora/prefixes/10b7b3cacdbb
+amphora: cwd /storage/emulated/0/Games/The Midnight Walk/TheMidnightWalk/Binaries/Win64
+amphora: desktop 1280x720 scale=fit dpi=96 frameRate=screen
+amphora: env WINEPREFIX=/data/user/0/app.amphora/files/amphora/prefixes/10b7b3cacdbb  [engine]
+amphora: env LD_LIBRARY_PATH=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib  [engine]
+amphora: env HOME=/data/user/0/app.amphora/files/amphora/home  [engine]
+amphora: env USER=steamuser  [engine]
+amphora: env TMPDIR=/data/user/0/app.amphora/cache/amphora/tmp  [engine]
+amphora: env WINE_COW_STORE=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774  [engine]
+amphora: env WINE_DISABLE_FULLSCREEN_HACK=1  [engine]
+amphora: env WINE_ANDROID_RESOLV_CONF=/data/user/0/app.amphora/files/amphora/prefixes/10b7b3cacdbb/.amphora/resolv.conf  [engine]
+amphora: env WINE_ANDROID_VULKAN_HAL=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/libvulkan_freedreno.so  [engine]
+amphora: env GALLIUM_DRIVER=zink  [engine]
+amphora: env MESA_SHADER_CACHE_DIR=/data/user/0/app.amphora/cache/amphora/games/10b7b3cacdbb  [engine]
+amphora: env MESA_DISK_CACHE_DATABASE=1  [engine]
+amphora: env WINE_ANDROID_VULKAN_LAYER=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/libVkLayer_fossilize.so  [engine]
+amphora: env FOSSILIZE_DUMP_PATH=/data/user/0/app.amphora/cache/amphora/games/10b7b3cacdbb/fossilize/record/app_cache  [engine]
+amphora: env VKD3D_SHADER_CACHE_PATH=Z:\data\user\0\app.amphora\cache\amphora\games\10b7b3cacdbb  [engine]
+amphora: env DXVK_SHADER_CACHE_PATH=Z:\data\user\0\app.amphora\cache\amphora\games\10b7b3cacdbb  [engine]
+amphora: env FEX_APP_CONFIG_LOCATION=Z:\data\user\0\app.amphora\files\amphora\runtimes\amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774\share\fex-emu\  [engine]
+amphora: env FEX_DISKCACHEPATH=Z:\data\user\0\app.amphora\cache\amphora\games\10b7b3cacdbb\fex-emu\  [engine]
+amphora: env GST_PLUGIN_SYSTEM_PATH_1_0=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/gstreamer-1.0  [engine]
+amphora: env WINE_GST_REGISTRY_DIR=/data/user/0/app.amphora/cache/amphora/games/10b7b3cacdbb  [engine]
+amphora: env WINE_ANDROID_FRAME_RATE=screen  [display.frameRate]
+amphora: env LC_ALL=en_US.UTF-8  [wine.locale]
+amphora: env LANG=en_US.UTF-8  [wine.locale]
+amphora: env WINEFSYNC=0  [wine.sync]
+amphora: env PROTON_NO_FSYNC=1  [wine.sync]
+amphora: env WINE_AAUDIO_BUFFER=auto  [audio.buffer]
+amphora: env MESA_SHADER_CACHE_MAX_SIZE=1024M  [cache.shaderSize]
+amphora: env FEX_DISKCACHE=1  [cache.fex]
+amphora: env WINEDEBUG=-all,err+module,err+mscoree,err+vulkan,err+seh  [debug.wineLog]
+amphora: env MESA_SHADER_CACHE_DISABLE=false  [debug.shaderCache]
+amphora: env DXVK_LOG_LEVEL=none  [debug.dxvkLog]
+amphora: env VKD3D_DEBUG=none  [debug.dxvkLog]
+amphora: env FEX_SILENTLOG=1  [debug.fexLog]
+amphora: env WINEDLLOVERRIDES=d3d10core=n;d3d11=n;d3d8=n;d3d9=n;dxgi=n;d3d12=n;d3d12core=n;opengl32=n;icu=  [WINEDLLOVERRIDES]
+amphora: env DXVK_CONFIG=dxvk.numCompilerThreads = 4  [DXVK_CONFIG]
+amphora: env XR_RUNTIME_JSON=D:\Download\amphora-test\tmwxr\tmwxr.json  [wine.env]
+amphora: env TMWXR_LOG=D:\Download\amphora-test\tmwxr\tmwxr.log  [wine.env]
+amphora: env TMWXR_DUMP_DIR=D:\Download\amphora-test\tmwxr  [wine.env]
+amphora: env TMWXR_DUMP_EVERY=150  [wine.env]
+amphora: env TMWXR_STATS_EVERY=10  [wine.env]
+amphora: DXVK_CONFIG dxvk.numCompilerThreads = 4  [d3d.compilerThreads]
+$ /system/bin/linker64 /data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/wine c:\windows\system32\explorer.exe /desktop=amphora,1280x720,android 'D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe' TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720 -nosplash
+amphora: shader-cache sync: mode=sync bucket=- status=circuit_open bytes=0 sha=- 0ms
+amphora: fossilize-replay: skipped (up to date)
+amphora: audio focus request: GRANTED
+amphora: dns updated: 4 server(s)
+amphora: session process pid 21112, screen 1280x800, desktop 1280x720
+wineserver: using server-side synchronization.
+amphora: wine started
+amphora: desktop 1280x720
+amphora: app window timeout; revealing desktop
+ATTENTION: default value of option tu_override_uncached_as_cache_coherent overridden by environment.
+ATTENTION: default value of option tu_override_uncached_as_cache_coherent overridden by environment.
+amphora: app window ready
+amphora: pointer capture=true
+amphora: pointer capture=false
+amphora: virtual gamepad connected id=9001 name=Testpad rumble=true

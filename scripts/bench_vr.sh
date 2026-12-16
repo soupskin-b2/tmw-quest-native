@@ -59,6 +59,15 @@ for f in GameUserSettings.ini Engine.ini; do
   Q push "$WIN_ROOT/captures/bench/$tag/$f" /data/local/tmp/$f >/dev/null; Q shell chmod 644 /data/local/tmp/$f
   Q shell "run-as app.amphora sh -c 'mkdir -p $CFG && cp /data/local/tmp/$f $CFG/$f'"
 done
+# env SCALABILITY_INI=<host file> -> user-layer Saved/Config/Windows/Scalability.ini (overrides the
+# game's Default/WindowsScalability.ini @N sections); when unset the pushed override is removed.
+if [ -n "$SCALABILITY_INI" ]; then
+  cp "$SCALABILITY_INI" "$O/Scalability.ini"
+  Q push "$OW/Scalability.ini" /data/local/tmp/Scalability.ini >/dev/null; Q shell chmod 644 /data/local/tmp/Scalability.ini
+  Q shell "run-as app.amphora sh -c 'cp /data/local/tmp/Scalability.ini $CFG/Scalability.ini'"
+else
+  Q shell "run-as app.amphora sh -c 'rm -f $CFG/Scalability.ini'"
+fi
 Q shell 'setprop debug.oculus.gpuLevel 5; setprop debug.oculus.cpuLevel 4'
 XENV="XR_RUNTIME_JSON=$XRW\\tmwxr.json
 TMWXR_LOG=$XRW\\tmwxr.log
@@ -73,8 +82,8 @@ ${kv#wine.env=}";; esac; done
 REST=(); for kv in "${EXTRA_SET[@]}"; do case "$kv" in wine.env=*) ;; *) REST+=("$kv");; esac; done
 bash "$ROOT/scripts/q.sh" start "$E" "TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720 -nosplash" \
   'wine.sync=wineserver' "wine.env=$XENV" "${REST[@]}" >/dev/null || { echo "[$tag] start failed"; exit 1; }
-i=0; until Q shell "grep -q xrBeginSession $XRD/tmwxr.log 2>/dev/null" || [ $i -gt 150 ]; do sleep 1; i=$((i+1)); done
-[ $i -gt 150 ] && echo "[$tag] no xrBeginSession after 150s"
+BW="${BEGIN_WAIT:-150}"; i=0; until Q shell "grep -q xrBeginSession $XRD/tmwxr.log 2>/dev/null" || [ $i -gt "$BW" ]; do sleep 1; i=$((i+1)); done
+[ $i -gt "$BW" ] && echo "[$tag] no xrBeginSession after ${BW}s"
 # pass the welcome card (same as the flat bench): gamepad A
 wait_s 20
 R='-n app.amphora/app.amphora.sdk.internal.session.DebugInputReceiver'
