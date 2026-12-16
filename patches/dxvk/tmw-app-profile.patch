@@ -1,0 +1,18 @@
+diff --git a/src/util/config/config.cpp b/src/util/config/config.cpp
+index a8893bcf..8707955a 100644
+--- a/src/util/config/config.cpp
++++ b/src/util/config/config.cpp
+@@ -302,6 +302,13 @@ namespace dxvk {
+     { R"(\\ffxiv_dx11\.exe$)", {{
+       { "d3d11.cachedDynamicResources",       "vi" },
+     }} },
++    /* The Midnight Walk (UE 5.3): base-pass pixel *
++     * shaders write distance-field streaming     *
++     * requests to a UAV, which splits the pass   *
++     * into ~67 render passes per frame.          */
++    { R"(\\TheMidnightWalk-Win64-Shipping\.exe$)", {{
++      { "d3d11.relaxedGraphicsBarriers",    "True" },
++    }} },
+     /* Final Fantasy XV: VXAO does thousands of   *
+      * draw calls with the same UAV bound         */
+     { R"(\\ffxv_s\.exe$)", {{
