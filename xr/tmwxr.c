@@ -7,6 +7,7 @@
  *
  * Env: TMWXR_LOG (log path), TMWXR_RES=WxH, TMWXR_HZ, TMWXR_FOV="l,r,u,d" (left eye, degrees),
  *      TMWXR_IPD (m), TMWXR_HEIGHT (m), TMWXR_UNTHROTTLED=1, TMWXR_DUMP_EVERY=N, TMWXR_DUMP_DIR,
+ *      TMWXR_DUMP_FULL=1 (dump the whole swapchain texture instead of the first view rect),
  *      TMWXR_STATS_EVERY=frames (default 72).
  */
 #define COBJMACROS
@@ -37,7 +38,7 @@ static struct {
     double hz;
     float fov[4]; /* left eye: angleLeft, angleRight, angleUp, angleDown (radians) */
     float ipd, height;
-    int unthrottled, dump_every, stats_every;
+    int unthrottled, dump_every, stats_every, dump_full;
     char dump_dir[MAX_PATH];
 } cfg;
 static FILE *g_log;
@@ -92,6 +93,7 @@ static void load_config(void) {
     if (envs("TMWXR_HEIGHT", b, sizeof b)) cfg.height = (float)atof(b);
     if (envs("TMWXR_UNTHROTTLED", b, sizeof b)) cfg.unthrottled = atoi(b);
     if (envs("TMWXR_DUMP_EVERY", b, sizeof b)) cfg.dump_every = atoi(b);
+    if (envs("TMWXR_DUMP_FULL", b, sizeof b)) cfg.dump_full = atoi(b);
     if (envs("TMWXR_STATS_EVERY", b, sizeof b)) cfg.stats_every = atoi(b) > 0 ? atoi(b) : 72;
     if (!envs("TMWXR_DUMP_DIR", cfg.dump_dir, sizeof cfg.dump_dir)) cfg.dump_dir[0] = 0;
 }
@@ -548,6 +550,7 @@ static void dump_view(Session *s, const XrSwapchainSubImage *si) {
         FILE *f = fopen(path, "wb");
         uint32_t x0 = si->imageRect.offset.x, y0 = si->imageRect.offset.y;
         uint32_t w = si->imageRect.extent.width, hh = si->imageRect.extent.height;
+        if (cfg.dump_full) { x0 = 0; y0 = 0; w = d.Width; hh = d.Height; }
         if (f) {
             fprintf(f, "P6\n%u %u\n255\n", w, hh);
             uint8_t *row = malloc(w * 3);
