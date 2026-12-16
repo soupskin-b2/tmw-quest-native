@@ -20,6 +20,11 @@ fi
 cd dxvk
 if [ ! -f .tmw-patched ]; then
   for p in "$ROOT"/patches/dxvk/*.patch; do echo "== applying $(basename "$p")"; patch -p1 --forward < "$p"; done
+  # Version string = DXVK's own cache key: tag it with the patch set, so a changed shader
+  # translation discards caches built by stock or older patched DXVK.
+  PH="$(cat "$ROOT"/patches/dxvk/*.patch | sha256sum | cut -c1-8)"
+  sed -i "s/@VCS_TAG@/@VCS_TAG@-tmw$PH/" version.h.in
+  echo "== version suffix -tmw$PH"
   touch .tmw-patched
 fi
 cflags="'-march=armv8.2-a', '-mtune=cortex-x3', '-O2', '-fwrapv', '-fno-strict-aliasing', '-ffunction-sections', '-fdata-sections', '-fno-omit-frame-pointer'"

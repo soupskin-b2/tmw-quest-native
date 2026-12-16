@@ -1,0 +1,87 @@
+diff --git a/src/dxvk/dxvk_shader_ir.cpp b/src/dxvk/dxvk_shader_ir.cpp
+index 853806d0..2fdf0c34 100644
+--- a/src/dxvk/dxvk_shader_ir.cpp
++++ b/src/dxvk/dxvk_shader_ir.cpp
+@@ -4,6 +4,10 @@
+ 
+ #include <util/util_log.h>
+ 
++#include <array>
++
++#include "../util/util_env.h"
++
+ #include "dxvk_shader_ir.h"
+ 
+ namespace dxvk {
+@@ -2213,6 +2217,26 @@ namespace dxvk {
+   }
+ 
+ 
++  /* TMW: shaders whose divergent implicit-LOD samples may sample at LOD 0
++   * (see DerivativePass::Options::implicitLodToLevelZero). Each entry is verified
++   * in a capture: single-mip views, min == mag filter, no anisotropy, no bias.
++   * DXVK_TMW_LOD0_EXTRA adds names for experiments; it is not part of the cache
++   * key, so use it with DXVK_SHADER_CACHE=0. */
++  static bool tmwUseLevelZeroSampling(const std::string& name) {
++    static const std::array<const char*, 1> s_verified = {{
++      "fs.43acf3496d949d26e19ce6bcd204e536", /* UE 5.3 FXAA (TMW post chain) */
++    }};
++
++    for (auto n : s_verified) {
++      if (name == n)
++        return true;
++    }
++
++    static const std::string s_extra = env::getEnvVar("DXVK_TMW_LOD0_EXTRA");
++    return !name.empty() && s_extra.find(name) != std::string::npos;
++  }
++
++
+   void DxvkIrShader::convertShader() {
+     DxvkDxbcSpirvLogger logger(m_debugName);
+ 
+@@ -2269,6 +2293,7 @@ namespace dxvk {
+     options.derivativeOptions.hoistNontrivialDerivativeOps = true;
+     options.derivativeOptions.hoistNontrivialImplicitLodOps = false;
+     options.derivativeOptions.hoistDescriptorLoads = true;
++    options.derivativeOptions.implicitLodToLevelZero = tmwUseLevelZeroSampling(debugName());
+ 
+     options.cseOptions.relocateDescriptorLoad = true;
+     options.cseOptions.resolveOverlappingLoads = true;
+diff --git a/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.cpp b/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.cpp
+index 3764e9a..c00c348 100644
+--- a/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.cpp
++++ b/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.cpp
+@@ -84,6 +84,14 @@ bool DerivativePass::runPass(Builder& builder, const Options& options) {
+ 
+ 
+ void DerivativePass::hoistInstruction(const Op& op, SsaDef block) {
++  if (m_options.implicitLodToLevelZero && op.getOpCode() == OpCode::eImageSample) {
++    auto sampleOp = op;
++    sampleOp.setOperand(6u, SsaDef());
++    sampleOp.setOperand(5u, m_builder.makeConstant(0.0f));
++    m_builder.rewriteOp(op.getDef(), std::move(sampleOp));
++    return;
++  }
++
+   if (op.getOpCode() == OpCode::eImageSample) {
+     const auto& coord = m_builder.getOpForOperand(op, 3u);
+     dxbc_spv_assert(coord && coord.getType().isBasicType());
+diff --git a/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.h b/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.h
+index d424f7c..396852c 100644
+--- a/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.h
++++ b/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.h
+@@ -30,6 +30,13 @@ public:
+      *  question is uniform, but allows moving the QueryLOD instruction, which
+      *  cannot be emulated with explicit derivative calculations. */
+     bool hoistDescriptorLoads = true;
++    /** Instead of computing explicit derivatives for implicit-LOD samples in
++     *  non-uniform control flow, sample at LOD 0. Only exact when every texture
++     *  view the shader samples this way has a single mip level and its samplers
++     *  have min filter == mag filter, no anisotropy and no LOD bias, so callers
++     *  must only enable it for shaders verified to meet that. Avoids explicit-
++     *  gradient sampling, which is very slow on Adreno (samgq). */
++    bool implicitLodToLevelZero = false;
+   };
+ 
+   DerivativePass(Builder& builder, const Options& options);
