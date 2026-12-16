@@ -24,7 +24,10 @@ case "${1:-}" in
     sh "logcat -d -s AmphoraRun" | grep -e started -e failed | tail -1 | sed 's/.*AmphoraRun: //' ;;
   end)
     A logcat -c; sh "am start -n $PKG/.debug.RunActivity --es end 1" >/dev/null
-    poll 20 "logcat -d -s AmphoraRun | grep -q ended" && echo ended ;;
+    poll 10 "logcat -d -s AmphoraRun | grep -q ended" || true
+    # Horizon may hand the intent to a stale panel: make sure the session is really gone.
+    sh "am force-stop $PKG"
+    poll 10 "! pidof $PKG:wine >/dev/null && ! ps -A -o ARGS | grep -i -q 'shipping.exe'" && echo ended ;;
   logs) sh "run-as $PKG ls -la files/amphora/logs | tail -8" ;;
   log) sh "run-as $PKG sh -c 'cd files/amphora/logs; f=\$(ls -t | head -1); echo == \$f; grep -v \"amphora: env\" \$f | tail -${2:-60}'" ;;
   env) sh "run-as $PKG sh -c 'cd files/amphora/logs; f=\$(ls -t | head -1); grep \"amphora: env\" \$f'" ;;

@@ -1,0 +1,37 @@
+diff --git a/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.cpp b/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.cpp
+index 3764e9a..9dfc991 100644
+--- a/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.cpp
++++ b/subprojects/dxbc-spirv/ir/passes/ir_pass_derivative.cpp
+@@ -1,5 +1,7 @@
+ #include "ir_pass_derivative.h"
+ 
++#include <cstdlib>
++
+ #include "../ir_utils.h"
+ 
+ namespace dxbc_spv::ir {
+@@ -84,6 +86,24 @@ bool DerivativePass::runPass(Builder& builder, const Options& options) {
+ 
+ 
+ void DerivativePass::hoistInstruction(const Op& op, SsaDef block) {
++  /* TMW experiment (DXVK_TMW_GRAD_LOD0=1): sample at LOD 0 instead of computing
++   * explicit derivatives. Adreno runs explicit-gradient samples (samgq) very slowly;
++   * for single-mip, non-anisotropic textures (e.g. post-process inputs) this is exact. */
++  static const bool s_gradLod0 = [] {
++    const char* e = std::getenv("DXVK_TMW_GRAD_LOD0");
++    return e && e[0] == '1';
++  }();
++
++  if (s_gradLod0 && op.getOpCode() == OpCode::eImageSample) {
++    const auto& coord = m_builder.getOpForOperand(op, 3u);
++    auto sampleOp = op;
++    sampleOp.setOperand(6u, SsaDef());
++    sampleOp.setOperand(5u, m_builder.makeConstant(0.0f));
++    m_builder.rewriteOp(op.getDef(), std::move(sampleOp));
++    (void)coord; (void)block;
++    return;
++  }
++
+   if (op.getOpCode() == OpCode::eImageSample) {
+     const auto& coord = m_builder.getOpForOperand(op, 3u);
+     dxbc_spv_assert(coord && coord.getType().isBasicType());
