@@ -1,0 +1,523 @@
+10:21:39.389 tmwxr loaded: 1680x1760/eye 72.0 Hz fov(L) -52.0 42.0 46.0 -50.0 deg ipd 0.063 height 1.65 unthrottled 0
+10:21:39.389 negotiated: loader api 1.0..1.1023 -> runtime api 1.1
+10:21:39.393 xrCreateInstance app='TheMidnightWalk' engine='UnrealEngine5.3' api=1.0
+10:21:39.393   extension XR_KHR_D3D11_enable
+10:21:39.393   extension XR_KHR_composition_layer_depth
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetOpenGLGraphicsRequirementsKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetVulkanInstanceExtensionsKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetVulkanDeviceExtensionsKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsDeviceKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsRequirementsKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetD3D12GraphicsRequirementsKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetVisibilityMaskKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrConvertWin32PerformanceCounterToTimeKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrConvertTimeToWin32PerformanceCounterKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrConvertTimespecTimeToTimeKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrConvertTimeToTimespecTimeKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrCreateVulkanInstanceKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrCreateVulkanDeviceKHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsDevice2KHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsRequirements2KHR
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrPerfSettingsSetPerformanceLevelEXT
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrThermalGetTemperatureTrendEXT
+10:21:39.393 xrGetInstanceProcAddr: unsupported xrSetDebugUtilsObjectNameEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateDebugUtilsMessengerEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroyDebugUtilsMessengerEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSubmitDebugUtilsMessageEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSessionBeginDebugUtilsLabelRegionEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSessionEndDebugUtilsLabelRegionEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSessionInsertDebugUtilsLabelEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorSpaceMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroySpatialAnchorMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceActiveEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateBoolEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateFloatEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateVector2fEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceLocationEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialGraphNodeSpaceMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrTryCreateSpatialGraphStaticNodeBindingMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroySpatialGraphNodeBindingMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpatialGraphNodeBindingPropertiesMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateHandTrackerEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroyHandTrackerEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrLocateHandJointsEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateHandMeshSpaceMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrUpdateHandMeshMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetControllerModelKeyMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrLoadControllerModelMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetControllerModelPropertiesMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetControllerModelStateMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFromPerceptionAnchorMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrTryGetPerceptionAnchorFromSpatialAnchorMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumerateReprojectionModesMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrUpdateSwapchainFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSwapchainStateFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumerateSceneComputeFeaturesMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSceneObserverMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroySceneObserverMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSceneMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroySceneMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrComputeNewSceneMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSceneComputeStateMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSceneComponentsMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrLocateSceneComponentsMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSceneMeshBuffersMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDeserializeSceneMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSerializedSceneFragmentDataMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumerateDisplayRefreshRatesFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetDisplayRefreshRateFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrRequestDisplayRefreshRateFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumerateViveTrackerPathsHTCX
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateFacialTrackerHTC
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroyFacialTrackerHTC
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetFacialExpressionsHTC
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumerateColorSpacesFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetColorSpaceFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetHandMeshFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpaceUuidFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumerateSpaceSupportedComponentsFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetSpaceComponentStatusFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpaceComponentStatusFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateFoveationProfileFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroyFoveationProfileFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrQuerySystemTrackedKeyboardFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateKeyboardSpaceFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateTriangleMeshFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroyTriangleMeshFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrTriangleMeshGetVertexBufferFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrTriangleMeshGetIndexBufferFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrTriangleMeshBeginUpdateFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrTriangleMeshEndUpdateFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrTriangleMeshBeginVertexBufferUpdateFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrTriangleMeshEndVertexBufferUpdateFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreatePassthroughFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroyPassthroughFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrPassthroughStartFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrPassthroughPauseFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreatePassthroughLayerFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroyPassthroughLayerFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrPassthroughLayerPauseFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrPassthroughLayerResumeFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrPassthroughLayerSetStyleFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateGeometryInstanceFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroyGeometryInstanceFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGeometryInstanceSetTransformFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumerateRenderModelPathsFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetRenderModelPropertiesFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrLoadRenderModelFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetEnvironmentDepthEstimationVARJO
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingVARJO
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingTimeoutVARJO
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingPredictionVARJO
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetMarkerSizeVARJO
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateMarkerSpaceVARJO
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetViewOffsetVARJO
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorStoreConnectionMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroySpatialAnchorStoreConnectionMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrPersistSpatialAnchorMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumeratePersistedSpatialAnchorNamesMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFromPersistedNameMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrUnpersistSpatialAnchorMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrClearSpatialAnchorStoreMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrQuerySpacesFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrRetrieveSpaceQueryResultsFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSaveSpaceFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEraseSpaceFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetAudioOutputDeviceGuidOculus
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetAudioInputDeviceGuidOculus
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundingBox2DFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundingBox3DFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpaceSemanticLabelsFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundary2DFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpaceRoomLayoutFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetDigitalLensControlALMALENCE
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetSpaceContainerFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrPassthroughLayerSetKeyboardHandsIntensityFB
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrEnumeratePerformanceMetricsCounterPathsMETA
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetPerformanceMetricsStateMETA
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetPerformanceMetricsStateMETA
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrQueryPerformanceMetricsCounterMETA
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetOpenGLGraphicsRequirementsKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetVulkanInstanceExtensionsKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetVulkanDeviceExtensionsKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsDeviceKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsRequirementsKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetD3D12GraphicsRequirementsKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetVisibilityMaskKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrConvertWin32PerformanceCounterToTimeKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrConvertTimeToWin32PerformanceCounterKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrConvertTimespecTimeToTimeKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrConvertTimeToTimespecTimeKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateVulkanInstanceKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateVulkanDeviceKHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsDevice2KHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsRequirements2KHR
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrPerfSettingsSetPerformanceLevelEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrThermalGetTemperatureTrendEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSessionBeginDebugUtilsLabelRegionEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSessionEndDebugUtilsLabelRegionEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSessionInsertDebugUtilsLabelEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorSpaceMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrDestroySpatialAnchorMSFT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceActiveEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateBoolEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateFloatEXT
+10:21:39.394 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateVector2fEXT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetInputDeviceLocationEXT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateSpatialGraphNodeSpaceMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrTryCreateSpatialGraphStaticNodeBindingMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroySpatialGraphNodeBindingMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpatialGraphNodeBindingPropertiesMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateHandTrackerEXT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroyHandTrackerEXT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrLocateHandJointsEXT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateHandMeshSpaceMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrUpdateHandMeshMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetControllerModelKeyMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrLoadControllerModelMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetControllerModelPropertiesMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetControllerModelStateMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFromPerceptionAnchorMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrTryGetPerceptionAnchorFromSpatialAnchorMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumerateReprojectionModesMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrUpdateSwapchainFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSwapchainStateFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumerateSceneComputeFeaturesMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateSceneObserverMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroySceneObserverMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateSceneMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroySceneMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrComputeNewSceneMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSceneComputeStateMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSceneComponentsMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrLocateSceneComponentsMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSceneMeshBuffersMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDeserializeSceneMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSerializedSceneFragmentDataMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumerateDisplayRefreshRatesFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetDisplayRefreshRateFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrRequestDisplayRefreshRateFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumerateViveTrackerPathsHTCX
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateFacialTrackerHTC
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroyFacialTrackerHTC
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetFacialExpressionsHTC
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumerateColorSpacesFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetColorSpaceFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetHandMeshFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpaceUuidFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumerateSpaceSupportedComponentsFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetSpaceComponentStatusFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpaceComponentStatusFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateFoveationProfileFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroyFoveationProfileFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrQuerySystemTrackedKeyboardFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateKeyboardSpaceFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateTriangleMeshFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroyTriangleMeshFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrTriangleMeshGetVertexBufferFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrTriangleMeshGetIndexBufferFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrTriangleMeshBeginUpdateFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrTriangleMeshEndUpdateFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrTriangleMeshBeginVertexBufferUpdateFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrTriangleMeshEndVertexBufferUpdateFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreatePassthroughFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroyPassthroughFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrPassthroughStartFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrPassthroughPauseFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreatePassthroughLayerFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroyPassthroughLayerFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrPassthroughLayerPauseFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrPassthroughLayerResumeFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrPassthroughLayerSetStyleFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateGeometryInstanceFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroyGeometryInstanceFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGeometryInstanceSetTransformFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumerateRenderModelPathsFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetRenderModelPropertiesFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrLoadRenderModelFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetEnvironmentDepthEstimationVARJO
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingVARJO
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingTimeoutVARJO
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingPredictionVARJO
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetMarkerSizeVARJO
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateMarkerSpaceVARJO
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetViewOffsetVARJO
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorStoreConnectionMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrDestroySpatialAnchorStoreConnectionMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrPersistSpatialAnchorMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumeratePersistedSpatialAnchorNamesMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFromPersistedNameMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrUnpersistSpatialAnchorMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrClearSpatialAnchorStoreMSFT
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrQuerySpacesFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrRetrieveSpaceQueryResultsFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSaveSpaceFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEraseSpaceFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetAudioOutputDeviceGuidOculus
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetAudioInputDeviceGuidOculus
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundingBox2DFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundingBox3DFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpaceSemanticLabelsFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundary2DFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpaceRoomLayoutFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetDigitalLensControlALMALENCE
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetSpaceContainerFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrPassthroughLayerSetKeyboardHandsIntensityFB
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrEnumeratePerformanceMetricsCounterPathsMETA
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrSetPerformanceMetricsStateMETA
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrGetPerformanceMetricsStateMETA
+10:21:39.395 xrGetInstanceProcAddr: unsupported xrQueryPerformanceMetricsCounterMETA
+10:21:49.326 graphics requirements: adapter 'Turnip Adreno (TM) 740v3' luid 00000000:000003f2
+10:21:49.326 xrCreateSession ok (device 0000000011C6B1D8, feature level b100)
+10:21:49.326 session state -> 1
+10:21:49.326 session state -> 2
+10:21:49.326 xrCreateReferenceSpace type=1 offset=(0.000,0.000,0.000)
+10:21:49.327 xrCreateReferenceSpace type=2 offset=(0.000,0.000,0.000)
+10:21:49.327 xrCreateReferenceSpace type=3 offset=(0.000,0.000,0.000)
+10:21:49.327 xrCreateReferenceSpace type=3 offset=(0.000,0.000,0.000)
+10:21:54.338 xrBeginSession viewConfig=2
+10:21:54.339 session state -> 3
+10:21:54.339 session state -> 4
+10:21:54.339 session state -> 5
+10:21:54.339 xrCreateReferenceSpace type=3 offset=(0.000,0.000,0.000)
+10:21:54.409 xrCreateSwapchain 3360x1760 arr=1 mips=1 samples=1 fmt=91 (tex fmt 90) usage=0x61 face=1
+10:21:54.434 xrCreateSwapchain 3360x1760 arr=1 mips=1 samples=1 fmt=20 (tex fmt 19) usage=0x62 face=1
+10:21:54.705 xrEndFrame #0: 1 layers, blend 1
+10:21:54.705   projection view 0: rect 0,0 1680x1760 array 0
+10:21:54.705   projection view 1: rect 1680,0 1680x1760 array 0
+10:21:54.727 xrEndFrame #1: 1 layers, blend 1
+10:21:54.727   projection view 0: rect 0,0 1680x1760 array 0
+10:21:54.727   projection view 1: rect 1680,0 1680x1760 array 0
+10:21:56.226 STATS frame=9 fps=6.57 cpu_ms=152.11 gpu_ms=188.77 gpu_max=1338.00 n=8
+10:21:56.503 STATS frame=19 fps=36.10 cpu_ms=27.70 gpu_ms=26.58 gpu_max=82.21 n=10
+10:21:56.731 STATS frame=29 fps=43.80 cpu_ms=22.83 gpu_ms=23.93 gpu_max=41.36 n=10
+10:21:56.928 STATS frame=39 fps=50.79 cpu_ms=19.69 gpu_ms=19.14 gpu_max=24.48 n=10
+10:21:57.169 STATS frame=49 fps=41.52 cpu_ms=24.09 gpu_ms=24.77 gpu_max=40.49 n=10
+10:21:57.361 STATS frame=59 fps=52.12 cpu_ms=19.19 gpu_ms=19.16 gpu_max=24.81 n=10
+10:21:57.560 STATS frame=69 fps=50.22 cpu_ms=19.91 gpu_ms=19.48 gpu_max=24.64 n=10
+10:21:57.759 STATS frame=79 fps=50.35 cpu_ms=19.86 gpu_ms=20.74 gpu_max=27.56 n=10
+10:21:57.947 STATS frame=89 fps=52.94 cpu_ms=18.89 gpu_ms=18.46 gpu_max=24.48 n=10
+10:21:58.127 STATS frame=99 fps=55.72 cpu_ms=17.95 gpu_ms=18.06 gpu_max=25.28 n=10
+10:21:58.309 STATS frame=109 fps=54.95 cpu_ms=18.20 gpu_ms=18.02 gpu_max=25.75 n=10
+10:21:58.494 STATS frame=119 fps=54.03 cpu_ms=18.51 gpu_ms=19.04 gpu_max=25.17 n=10
+10:21:58.671 STATS frame=129 fps=56.33 cpu_ms=17.75 gpu_ms=17.26 gpu_max=24.29 n=10
+10:21:58.850 STATS frame=139 fps=55.95 cpu_ms=17.87 gpu_ms=17.98 gpu_max=24.01 n=10
+10:21:59.030 STATS frame=149 fps=55.68 cpu_ms=17.96 gpu_ms=17.99 gpu_max=22.95 n=10
+10:21:59.100 dumped D:\Download\amphora-test\tmwxr\frame_000150.ppm (1680x1760 fmt 90)
+10:21:59.260 STATS frame=159 fps=43.40 cpu_ms=23.04 gpu_ms=23.40 gpu_max=60.35 n=10
+10:21:59.447 STATS frame=169 fps=53.55 cpu_ms=18.67 gpu_ms=18.32 gpu_max=24.75 n=10
+10:21:59.636 STATS frame=179 fps=52.83 cpu_ms=18.93 gpu_ms=19.28 gpu_max=25.43 n=10
+10:21:59.836 STATS frame=189 fps=49.97 cpu_ms=20.01 gpu_ms=19.57 gpu_max=26.38 n=10
+10:22:00.017 STATS frame=199 fps=55.38 cpu_ms=18.06 gpu_ms=18.18 gpu_max=22.97 n=10
+10:22:00.211 STATS frame=209 fps=51.56 cpu_ms=19.40 gpu_ms=19.27 gpu_max=25.15 n=10
+10:22:00.397 STATS frame=219 fps=53.71 cpu_ms=18.62 gpu_ms=19.06 gpu_max=23.04 n=10
+10:22:00.587 STATS frame=229 fps=52.61 cpu_ms=19.01 gpu_ms=19.01 gpu_max=23.22 n=10
+10:22:00.779 STATS frame=239 fps=52.04 cpu_ms=19.22 gpu_ms=18.99 gpu_max=24.84 n=10
+10:22:00.968 STATS frame=249 fps=52.91 cpu_ms=18.90 gpu_ms=18.98 gpu_max=22.68 n=10
+10:22:01.161 STATS frame=259 fps=51.89 cpu_ms=19.27 gpu_ms=19.42 gpu_max=24.99 n=10
+10:22:01.355 STATS frame=269 fps=51.67 cpu_ms=19.36 gpu_ms=19.36 gpu_max=23.11 n=10
+10:22:01.554 STATS frame=279 fps=50.13 cpu_ms=19.95 gpu_ms=19.95 gpu_max=27.80 n=10
+10:22:01.754 STATS frame=289 fps=50.13 cpu_ms=19.95 gpu_ms=19.60 gpu_max=23.73 n=10
+10:22:01.948 STATS frame=299 fps=51.34 cpu_ms=19.48 gpu_ms=19.82 gpu_max=23.25 n=10
+10:22:02.023 dumped D:\Download\amphora-test\tmwxr\frame_000300.ppm (1680x1760 fmt 90)
+10:22:02.192 STATS frame=309 fps=41.01 cpu_ms=24.38 gpu_ms=24.38 gpu_max=67.72 n=10
+10:22:02.397 STATS frame=319 fps=48.90 cpu_ms=20.45 gpu_ms=20.45 gpu_max=24.00 n=10
+10:22:02.600 STATS frame=329 fps=49.16 cpu_ms=20.34 gpu_ms=19.97 gpu_max=23.51 n=10
+10:22:02.803 STATS frame=339 fps=49.32 cpu_ms=20.27 gpu_ms=20.64 gpu_max=23.85 n=10
+10:22:03.013 STATS frame=349 fps=47.58 cpu_ms=21.02 gpu_ms=20.85 gpu_max=22.34 n=10
+10:22:03.219 STATS frame=359 fps=48.54 cpu_ms=20.60 gpu_ms=20.77 gpu_max=23.75 n=10
+10:22:03.426 STATS frame=369 fps=48.26 cpu_ms=20.72 gpu_ms=20.72 gpu_max=23.83 n=10
+10:22:03.642 STATS frame=379 fps=46.25 cpu_ms=21.62 gpu_ms=21.62 gpu_max=24.50 n=10
+10:22:03.863 STATS frame=389 fps=45.34 cpu_ms=22.06 gpu_ms=21.77 gpu_max=25.51 n=10
+10:22:04.082 STATS frame=399 fps=45.69 cpu_ms=21.89 gpu_ms=22.17 gpu_max=25.24 n=10
+10:22:04.314 STATS frame=409 fps=43.16 cpu_ms=23.17 gpu_ms=23.18 gpu_max=25.35 n=10
+10:22:04.541 STATS frame=419 fps=43.98 cpu_ms=22.74 gpu_ms=22.74 gpu_max=26.05 n=10
+10:22:04.787 STATS frame=429 fps=40.62 cpu_ms=24.62 gpu_ms=24.62 gpu_max=27.53 n=10
+10:22:05.049 STATS frame=439 fps=38.24 cpu_ms=26.15 gpu_ms=26.15 gpu_max=27.86 n=10
+10:22:05.314 STATS frame=449 fps=37.73 cpu_ms=26.50 gpu_ms=26.50 gpu_max=28.69 n=10
+10:22:05.401 dumped D:\Download\amphora-test\tmwxr\frame_000450.ppm (1680x1760 fmt 90)
+10:22:05.636 STATS frame=459 fps=31.02 cpu_ms=32.24 gpu_ms=32.24 gpu_max=72.20 n=10
+10:22:05.927 STATS frame=469 fps=34.41 cpu_ms=29.06 gpu_ms=29.06 gpu_max=32.07 n=10
+10:22:06.230 STATS frame=479 fps=32.95 cpu_ms=30.35 gpu_ms=30.35 gpu_max=35.24 n=10
+10:22:06.548 STATS frame=489 fps=31.41 cpu_ms=31.83 gpu_ms=31.83 gpu_max=33.62 n=10
+10:22:06.883 STATS frame=499 fps=29.92 cpu_ms=33.42 gpu_ms=33.42 gpu_max=34.84 n=10
+10:22:07.242 STATS frame=509 fps=27.83 cpu_ms=35.93 gpu_ms=35.93 gpu_max=39.06 n=10
+10:22:07.613 STATS frame=519 fps=26.96 cpu_ms=37.10 gpu_ms=37.10 gpu_max=39.84 n=10
+10:22:08.020 STATS frame=529 fps=24.56 cpu_ms=40.72 gpu_ms=40.72 gpu_max=42.23 n=10
+10:22:08.445 STATS frame=539 fps=23.53 cpu_ms=42.49 gpu_ms=42.49 gpu_max=45.38 n=10
+10:22:08.889 STATS frame=549 fps=22.51 cpu_ms=44.42 gpu_ms=44.42 gpu_max=47.77 n=10
+10:22:09.346 STATS frame=559 fps=21.87 cpu_ms=45.73 gpu_ms=45.73 gpu_max=47.44 n=10
+10:22:09.812 STATS frame=569 fps=21.50 cpu_ms=46.52 gpu_ms=46.52 gpu_max=47.93 n=10
+10:22:10.276 STATS frame=579 fps=21.52 cpu_ms=46.48 gpu_ms=46.48 gpu_max=48.27 n=10
+10:22:10.730 STATS frame=589 fps=22.06 cpu_ms=45.33 gpu_ms=45.33 gpu_max=49.34 n=10
+10:22:11.180 STATS frame=599 fps=22.21 cpu_ms=45.03 gpu_ms=45.02 gpu_max=47.08 n=10
+10:22:11.309 dumped D:\Download\amphora-test\tmwxr\frame_000600.ppm (1680x1760 fmt 90)
+10:22:11.671 STATS frame=609 fps=20.37 cpu_ms=49.09 gpu_ms=49.09 gpu_max=97.78 n=10
+10:22:12.091 STATS frame=619 fps=23.83 cpu_ms=41.96 gpu_ms=41.96 gpu_max=43.60 n=10
+10:22:12.505 STATS frame=629 fps=24.11 cpu_ms=41.48 gpu_ms=41.48 gpu_max=42.05 n=10
+10:22:12.911 STATS frame=639 fps=24.66 cpu_ms=40.55 gpu_ms=40.55 gpu_max=42.87 n=10
+10:22:13.311 STATS frame=649 fps=24.98 cpu_ms=40.03 gpu_ms=40.03 gpu_max=41.20 n=10
+10:22:13.702 STATS frame=659 fps=25.60 cpu_ms=39.06 gpu_ms=39.06 gpu_max=40.87 n=10
+10:22:14.084 STATS frame=669 fps=26.14 cpu_ms=38.26 gpu_ms=38.26 gpu_max=40.46 n=10
+10:22:14.453 STATS frame=679 fps=27.08 cpu_ms=36.92 gpu_ms=36.90 gpu_max=40.07 n=10
+10:22:14.820 STATS frame=689 fps=27.26 cpu_ms=36.69 gpu_ms=36.71 gpu_max=39.34 n=10
+10:22:15.181 STATS frame=699 fps=27.72 cpu_ms=36.08 gpu_ms=36.08 gpu_max=38.56 n=10
+10:22:15.542 STATS frame=709 fps=27.71 cpu_ms=36.09 gpu_ms=36.09 gpu_max=40.42 n=10
+10:22:15.890 STATS frame=719 fps=28.77 cpu_ms=34.76 gpu_ms=34.76 gpu_max=35.54 n=10
+10:22:16.237 STATS frame=729 fps=28.76 cpu_ms=34.77 gpu_ms=34.77 gpu_max=35.54 n=10
+10:22:16.584 STATS frame=739 fps=28.86 cpu_ms=34.65 gpu_ms=34.65 gpu_max=35.98 n=10
+10:22:16.919 STATS frame=749 fps=29.86 cpu_ms=33.49 gpu_ms=33.49 gpu_max=36.68 n=10
+10:22:17.021 dumped D:\Download\amphora-test\tmwxr\frame_000750.ppm (1680x1760 fmt 90)
+10:22:17.302 STATS frame=759 fps=26.07 cpu_ms=38.36 gpu_ms=38.36 gpu_max=83.99 n=10
+10:22:17.632 STATS frame=769 fps=30.34 cpu_ms=32.96 gpu_ms=32.95 gpu_max=34.18 n=10
+10:22:17.954 STATS frame=779 fps=31.02 cpu_ms=32.24 gpu_ms=32.24 gpu_max=33.70 n=10
+10:22:18.274 STATS frame=789 fps=31.32 cpu_ms=31.93 gpu_ms=31.93 gpu_max=33.21 n=10
+10:22:18.591 STATS frame=799 fps=31.51 cpu_ms=31.73 gpu_ms=31.73 gpu_max=33.26 n=10
+10:22:18.899 STATS frame=809 fps=32.50 cpu_ms=30.77 gpu_ms=30.77 gpu_max=33.45 n=10
+10:22:19.205 STATS frame=819 fps=32.60 cpu_ms=30.67 gpu_ms=30.67 gpu_max=33.52 n=10
+10:22:19.502 STATS frame=829 fps=33.75 cpu_ms=29.63 gpu_ms=29.63 gpu_max=32.33 n=10
+10:22:19.789 STATS frame=839 fps=34.84 cpu_ms=28.70 gpu_ms=28.70 gpu_max=32.38 n=10
+10:22:20.066 STATS frame=849 fps=36.04 cpu_ms=27.75 gpu_ms=27.75 gpu_max=28.27 n=10
+10:22:20.343 STATS frame=859 fps=36.15 cpu_ms=27.66 gpu_ms=27.66 gpu_max=28.07 n=10
+10:22:20.620 STATS frame=869 fps=36.12 cpu_ms=27.69 gpu_ms=27.69 gpu_max=28.33 n=10
+10:22:20.896 STATS frame=879 fps=36.13 cpu_ms=27.68 gpu_ms=27.68 gpu_max=28.37 n=10
+10:22:21.163 STATS frame=889 fps=37.55 cpu_ms=26.63 gpu_ms=26.63 gpu_max=28.78 n=10
+10:22:21.424 STATS frame=899 fps=38.24 cpu_ms=26.15 gpu_ms=26.15 gpu_max=28.51 n=10
+10:22:21.508 dumped D:\Download\amphora-test\tmwxr\frame_000900.ppm (1680x1760 fmt 90)
+10:22:21.726 STATS frame=909 fps=33.17 cpu_ms=30.15 gpu_ms=30.15 gpu_max=74.06 n=10
+10:22:21.993 STATS frame=919 fps=37.46 cpu_ms=26.70 gpu_ms=26.70 gpu_max=28.38 n=10
+10:22:22.243 STATS frame=929 fps=39.95 cpu_ms=25.03 gpu_ms=25.03 gpu_max=26.57 n=10
+10:22:22.493 STATS frame=939 fps=40.02 cpu_ms=24.99 gpu_ms=24.99 gpu_max=26.61 n=10
+10:22:22.739 STATS frame=949 fps=40.64 cpu_ms=24.61 gpu_ms=24.61 gpu_max=27.19 n=10
+10:22:22.989 STATS frame=959 fps=39.96 cpu_ms=25.03 gpu_ms=25.03 gpu_max=26.90 n=10
+10:22:23.239 STATS frame=969 fps=40.02 cpu_ms=24.99 gpu_ms=24.99 gpu_max=27.08 n=10
+10:22:23.497 STATS frame=979 fps=38.82 cpu_ms=25.76 gpu_ms=25.76 gpu_max=28.93 n=10
+10:22:23.753 STATS frame=989 fps=39.01 cpu_ms=25.63 gpu_ms=25.63 gpu_max=27.63 n=10
+10:22:24.009 STATS frame=999 fps=39.11 cpu_ms=25.57 gpu_ms=25.57 gpu_max=27.39 n=10
+10:22:24.273 STATS frame=1009 fps=37.84 cpu_ms=26.43 gpu_ms=26.43 gpu_max=27.82 n=10
+10:22:24.550 STATS frame=1019 fps=36.12 cpu_ms=27.68 gpu_ms=27.68 gpu_max=29.26 n=10
+10:22:24.830 STATS frame=1029 fps=35.75 cpu_ms=27.97 gpu_ms=27.97 gpu_max=29.22 n=10
+10:22:25.114 STATS frame=1039 fps=35.21 cpu_ms=28.40 gpu_ms=28.40 gpu_max=32.37 n=10
+10:22:25.412 STATS frame=1049 fps=33.51 cpu_ms=29.84 gpu_ms=29.84 gpu_max=32.22 n=10
+10:22:25.508 dumped D:\Download\amphora-test\tmwxr\frame_001050.ppm (1680x1760 fmt 90)
+10:22:25.780 STATS frame=1059 fps=27.15 cpu_ms=36.83 gpu_ms=36.83 gpu_max=78.72 n=10
+10:22:26.112 STATS frame=1069 fps=30.11 cpu_ms=33.21 gpu_ms=33.20 gpu_max=34.44 n=10
+10:22:26.467 STATS frame=1079 fps=28.17 cpu_ms=35.50 gpu_ms=35.50 gpu_max=37.94 n=10
+10:22:26.843 STATS frame=1089 fps=26.64 cpu_ms=37.54 gpu_ms=37.54 gpu_max=40.28 n=10
+10:22:27.244 STATS frame=1099 fps=24.92 cpu_ms=40.13 gpu_ms=40.13 gpu_max=41.93 n=10
+10:22:27.667 STATS frame=1109 fps=23.65 cpu_ms=42.28 gpu_ms=42.28 gpu_max=45.13 n=10
+10:22:28.115 STATS frame=1119 fps=22.30 cpu_ms=44.85 gpu_ms=44.85 gpu_max=47.34 n=10
+10:22:28.575 STATS frame=1129 fps=21.76 cpu_ms=45.96 gpu_ms=45.96 gpu_max=47.89 n=10
+10:22:29.036 STATS frame=1139 fps=21.67 cpu_ms=46.16 gpu_ms=46.16 gpu_max=47.84 n=10
+10:22:29.501 STATS frame=1149 fps=21.54 cpu_ms=46.42 gpu_ms=46.42 gpu_max=48.40 n=10
+10:22:29.963 STATS frame=1159 fps=21.61 cpu_ms=46.27 gpu_ms=46.27 gpu_max=47.99 n=10
+10:22:30.416 STATS frame=1169 fps=22.09 cpu_ms=45.27 gpu_ms=45.27 gpu_max=47.07 n=10
+10:22:30.861 STATS frame=1179 fps=22.48 cpu_ms=44.49 gpu_ms=44.49 gpu_max=47.24 n=10
+10:22:31.298 STATS frame=1189 fps=22.88 cpu_ms=43.70 gpu_ms=43.70 gpu_max=46.61 n=10
+10:22:31.717 STATS frame=1199 fps=23.87 cpu_ms=41.90 gpu_ms=41.90 gpu_max=42.41 n=10
+10:22:31.833 dumped D:\Download\amphora-test\tmwxr\frame_001200.ppm (1680x1760 fmt 90)
+10:22:32.172 STATS frame=1209 fps=21.98 cpu_ms=45.50 gpu_ms=45.50 gpu_max=83.82 n=10
+10:22:32.576 STATS frame=1219 fps=24.72 cpu_ms=40.46 gpu_ms=40.46 gpu_max=42.38 n=10
+10:22:32.972 STATS frame=1229 fps=25.31 cpu_ms=39.52 gpu_ms=39.52 gpu_max=40.80 n=10
+10:22:33.361 STATS frame=1239 fps=25.68 cpu_ms=38.94 gpu_ms=38.94 gpu_max=41.71 n=10
+10:22:33.743 STATS frame=1249 fps=26.20 cpu_ms=38.16 gpu_ms=38.16 gpu_max=41.53 n=10
+10:22:34.112 STATS frame=1259 fps=27.07 cpu_ms=36.94 gpu_ms=36.94 gpu_max=39.33 n=10
+10:22:34.482 STATS frame=1269 fps=27.06 cpu_ms=36.96 gpu_ms=36.96 gpu_max=39.03 n=10
+10:22:34.849 STATS frame=1279 fps=27.20 cpu_ms=36.76 gpu_ms=36.76 gpu_max=38.88 n=10
+10:22:35.214 STATS frame=1289 fps=27.39 cpu_ms=36.52 gpu_ms=36.52 gpu_max=39.03 n=10
+10:22:35.576 STATS frame=1299 fps=27.68 cpu_ms=36.12 gpu_ms=36.12 gpu_max=38.63 n=10
+10:22:35.931 STATS frame=1309 fps=28.14 cpu_ms=35.54 gpu_ms=35.54 gpu_max=38.33 n=10
+10:22:36.278 STATS frame=1319 fps=28.80 cpu_ms=34.72 gpu_ms=34.72 gpu_max=35.61 n=10
+10:22:36.618 STATS frame=1329 fps=29.42 cpu_ms=33.99 gpu_ms=33.99 gpu_max=37.63 n=10
+10:22:36.952 STATS frame=1339 fps=29.98 cpu_ms=33.35 gpu_ms=33.35 gpu_max=36.74 n=10
+10:22:37.283 STATS frame=1349 fps=30.17 cpu_ms=33.14 gpu_ms=33.15 gpu_max=36.96 n=10
+10:22:37.377 dumped D:\Download\amphora-test\tmwxr\frame_001350.ppm (1680x1760 fmt 90)
+10:22:37.663 STATS frame=1359 fps=26.32 cpu_ms=37.99 gpu_ms=37.99 gpu_max=87.78 n=10
+10:22:37.983 STATS frame=1369 fps=31.22 cpu_ms=32.03 gpu_ms=32.03 gpu_max=33.77 n=10
+10:22:38.293 STATS frame=1379 fps=32.25 cpu_ms=31.01 gpu_ms=31.01 gpu_max=33.08 n=10
+10:22:38.594 STATS frame=1389 fps=33.23 cpu_ms=30.10 gpu_ms=30.10 gpu_max=32.32 n=10
+10:22:38.886 STATS frame=1399 fps=34.28 cpu_ms=29.17 gpu_ms=29.17 gpu_max=31.94 n=10
+10:22:39.175 STATS frame=1409 fps=34.57 cpu_ms=28.92 gpu_ms=28.92 gpu_max=32.20 n=10
+10:22:39.455 STATS frame=1419 fps=35.74 cpu_ms=27.98 gpu_ms=27.98 gpu_max=28.50 n=10
+10:22:39.731 STATS frame=1429 fps=36.24 cpu_ms=27.59 gpu_ms=27.59 gpu_max=28.16 n=10
+10:22:40.007 STATS frame=1439 fps=36.17 cpu_ms=27.65 gpu_ms=27.64 gpu_max=28.42 n=10
+10:22:40.284 STATS frame=1449 fps=36.10 cpu_ms=27.70 gpu_ms=27.70 gpu_max=28.51 n=10
+10:22:40.548 STATS frame=1459 fps=37.91 cpu_ms=26.38 gpu_ms=26.38 gpu_max=27.38 n=10
+10:22:40.813 STATS frame=1469 fps=37.77 cpu_ms=26.47 gpu_ms=26.47 gpu_max=28.72 n=10
+10:22:41.072 STATS frame=1479 fps=38.58 cpu_ms=25.92 gpu_ms=25.92 gpu_max=27.82 n=10
+10:22:41.330 STATS frame=1489 fps=38.84 cpu_ms=25.75 gpu_ms=25.75 gpu_max=28.12 n=10
+10:22:41.586 STATS frame=1499 fps=38.94 cpu_ms=25.68 gpu_ms=25.68 gpu_max=31.58 n=10
+10:22:41.665 dumped D:\Download\amphora-test\tmwxr\frame_001500.ppm (1680x1760 fmt 90)
+10:22:41.883 STATS frame=1509 fps=33.73 cpu_ms=29.65 gpu_ms=29.65 gpu_max=67.87 n=10
+10:22:42.123 STATS frame=1519 fps=41.60 cpu_ms=24.04 gpu_ms=24.04 gpu_max=26.05 n=10
+10:22:42.368 STATS frame=1529 fps=40.83 cpu_ms=24.49 gpu_ms=24.49 gpu_max=26.37 n=10
+10:22:42.618 STATS frame=1539 fps=40.00 cpu_ms=25.00 gpu_ms=25.00 gpu_max=27.79 n=10
+10:22:42.860 STATS frame=1549 fps=41.34 cpu_ms=24.19 gpu_ms=24.19 gpu_max=26.59 n=10
+10:22:43.109 STATS frame=1559 fps=40.18 cpu_ms=24.89 gpu_ms=24.89 gpu_max=27.17 n=10
+10:22:43.364 STATS frame=1569 fps=39.18 cpu_ms=25.52 gpu_ms=25.52 gpu_max=27.49 n=10
+10:22:43.623 STATS frame=1579 fps=38.64 cpu_ms=25.88 gpu_ms=25.88 gpu_max=27.78 n=10
+10:22:43.897 STATS frame=1589 fps=36.47 cpu_ms=27.42 gpu_ms=27.42 gpu_max=29.15 n=10
+10:22:44.177 STATS frame=1599 fps=35.78 cpu_ms=27.95 gpu_ms=27.95 gpu_max=29.55 n=10
+10:22:44.456 STATS frame=1609 fps=35.84 cpu_ms=27.90 gpu_ms=27.90 gpu_max=28.38 n=10
+10:22:44.748 STATS frame=1619 fps=34.19 cpu_ms=29.24 gpu_ms=29.24 gpu_max=32.60 n=10
+10:22:45.063 STATS frame=1629 fps=31.79 cpu_ms=31.46 gpu_ms=31.46 gpu_max=33.67 n=10
+10:22:45.395 STATS frame=1639 fps=30.06 cpu_ms=33.27 gpu_ms=33.27 gpu_max=36.48 n=10
+10:22:45.746 STATS frame=1649 fps=28.53 cpu_ms=35.05 gpu_ms=35.05 gpu_max=35.77 n=10
+10:22:45.858 dumped D:\Download\amphora-test\tmwxr\frame_001650.ppm (1680x1760 fmt 90)
+10:22:46.186 STATS frame=1659 fps=22.72 cpu_ms=44.02 gpu_ms=44.02 gpu_max=90.28 n=10
+10:22:46.604 STATS frame=1669 fps=23.93 cpu_ms=41.79 gpu_ms=41.79 gpu_max=45.49 n=10
+10:22:47.036 STATS frame=1679 fps=23.18 cpu_ms=43.14 gpu_ms=43.14 gpu_max=45.98 n=10
+10:22:47.485 STATS frame=1689 fps=22.25 cpu_ms=44.94 gpu_ms=44.94 gpu_max=47.35 n=10
+10:22:47.944 STATS frame=1699 fps=21.77 cpu_ms=45.93 gpu_ms=45.93 gpu_max=47.70 n=10
+10:22:48.409 STATS frame=1709 fps=21.53 cpu_ms=46.44 gpu_ms=46.44 gpu_max=47.50 n=10
+10:22:48.875 STATS frame=1719 fps=21.43 cpu_ms=46.67 gpu_ms=46.67 gpu_max=49.29 n=10
+10:22:49.338 STATS frame=1729 fps=21.60 cpu_ms=46.29 gpu_ms=46.29 gpu_max=48.78 n=10
+10:22:49.792 STATS frame=1739 fps=22.05 cpu_ms=45.35 gpu_ms=45.35 gpu_max=46.86 n=10
+10:22:50.241 STATS frame=1749 fps=22.27 cpu_ms=44.90 gpu_ms=44.90 gpu_max=49.08 n=10
+10:22:50.671 STATS frame=1759 fps=23.24 cpu_ms=43.02 gpu_ms=43.02 gpu_max=45.36 n=10
+10:22:51.095 STATS frame=1769 fps=23.56 cpu_ms=42.45 gpu_ms=42.45 gpu_max=45.49 n=10
+10:22:51.505 STATS frame=1779 fps=24.41 cpu_ms=40.97 gpu_ms=40.97 gpu_max=41.81 n=10
+10:22:51.910 STATS frame=1789 fps=24.69 cpu_ms=40.50 gpu_ms=40.50 gpu_max=42.07 n=10
+10:22:52.301 STATS frame=1799 fps=25.60 cpu_ms=39.06 gpu_ms=39.06 gpu_max=40.85 n=10
+10:22:52.413 dumped D:\Download\amphora-test\tmwxr\frame_001800.ppm (1680x1760 fmt 90)
+10:22:52.729 STATS frame=1809 fps=23.34 cpu_ms=42.85 gpu_ms=42.85 gpu_max=84.17 n=10
+10:22:53.110 STATS frame=1819 fps=26.24 cpu_ms=38.11 gpu_ms=38.12 gpu_max=40.63 n=10
+10:22:53.485 STATS frame=1829 fps=26.69 cpu_ms=37.47 gpu_ms=37.47 gpu_max=39.17 n=10
+10:22:53.854 STATS frame=1839 fps=27.13 cpu_ms=36.86 gpu_ms=36.86 gpu_max=39.57 n=10
+10:22:54.223 STATS frame=1849 fps=27.08 cpu_ms=36.93 gpu_ms=36.93 gpu_max=38.99 n=10
+10:22:54.579 STATS frame=1859 fps=28.11 cpu_ms=35.57 gpu_ms=35.57 gpu_max=37.70 n=10
+10:22:54.932 STATS frame=1869 fps=28.28 cpu_ms=35.36 gpu_ms=35.36 gpu_max=37.99 n=10
+10:22:55.284 STATS frame=1879 fps=28.46 cpu_ms=35.13 gpu_ms=35.13 gpu_max=38.03 n=10
+10:22:55.626 STATS frame=1889 fps=29.22 cpu_ms=34.23 gpu_ms=34.23 gpu_max=37.92 n=10
+10:22:55.966 STATS frame=1899 fps=29.37 cpu_ms=34.05 gpu_ms=34.05 gpu_max=37.83 n=10
+10:22:56.300 STATS frame=1909 fps=29.94 cpu_ms=33.39 gpu_ms=33.39 gpu_max=36.76 n=10
+10:22:56.633 STATS frame=1919 fps=30.02 cpu_ms=33.31 gpu_ms=33.31 gpu_max=36.22 n=10
+10:22:56.960 STATS frame=1929 fps=30.66 cpu_ms=32.62 gpu_ms=32.62 gpu_max=33.54 n=10
+10:22:57.270 STATS frame=1939 fps=32.21 cpu_ms=31.04 gpu_ms=31.04 gpu_max=33.03 n=10
+10:22:57.571 STATS frame=1949 fps=33.27 cpu_ms=30.06 gpu_ms=30.06 gpu_max=32.85 n=10
+10:22:57.662 dumped D:\Download\amphora-test\tmwxr\frame_001950.ppm (1680x1760 fmt 90)
+10:22:57.918 STATS frame=1959 fps=28.78 cpu_ms=34.75 gpu_ms=34.75 gpu_max=78.05 n=10
+10:22:58.210 STATS frame=1969 fps=34.24 cpu_ms=29.21 gpu_ms=29.21 gpu_max=31.46 n=10
+10:22:58.497 STATS frame=1979 fps=34.84 cpu_ms=28.70 gpu_ms=28.70 gpu_max=31.96 n=10
+10:22:58.774 STATS frame=1989 fps=36.12 cpu_ms=27.68 gpu_ms=27.68 gpu_max=28.24 n=10
+10:22:59.050 STATS frame=1999 fps=36.22 cpu_ms=27.61 gpu_ms=27.61 gpu_max=28.25 n=10
+10:22:59.328 STATS frame=2009 fps=36.02 cpu_ms=27.76 gpu_ms=27.76 gpu_max=29.01 n=10
+10:22:59.595 STATS frame=2019 fps=37.46 cpu_ms=26.69 gpu_ms=26.70 gpu_max=27.89 n=10
+10:22:59.857 STATS frame=2029 fps=38.05 cpu_ms=26.28 gpu_ms=26.28 gpu_max=27.97 n=10
+10:23:00.114 STATS frame=2039 fps=38.98 cpu_ms=25.65 gpu_ms=25.65 gpu_max=26.91 n=10
+10:23:00.358 STATS frame=2049 fps=40.91 cpu_ms=24.44 gpu_ms=24.44 gpu_max=26.40 n=10
+10:23:00.607 STATS frame=2059 fps=40.24 cpu_ms=24.85 gpu_ms=24.85 gpu_max=26.84 n=10
+10:23:00.856 STATS frame=2069 fps=40.20 cpu_ms=24.88 gpu_ms=24.88 gpu_max=31.38 n=10
+10:23:01.100 STATS frame=2079 fps=40.90 cpu_ms=24.45 gpu_ms=24.45 gpu_max=26.59 n=10
+10:23:01.346 STATS frame=2089 fps=40.75 cpu_ms=24.54 gpu_ms=24.51 gpu_max=26.94 n=10
+10:23:01.594 STATS frame=2099 fps=40.21 cpu_ms=24.87 gpu_ms=24.90 gpu_max=28.30 n=10
+10:23:01.677 dumped D:\Download\amphora-test\tmwxr\frame_002100.ppm (1680x1760 fmt 90)
+10:23:01.887 STATS frame=2109 fps=34.23 cpu_ms=29.22 gpu_ms=29.22 gpu_max=70.94 n=10
+10:23:02.132 STATS frame=2119 fps=40.79 cpu_ms=24.51 gpu_ms=24.51 gpu_max=26.37 n=10
+10:23:02.373 STATS frame=2129 fps=41.48 cpu_ms=24.11 gpu_ms=24.11 gpu_max=26.22 n=10
+10:23:02.620 STATS frame=2139 fps=40.37 cpu_ms=24.77 gpu_ms=24.77 gpu_max=26.96 n=10
+10:23:02.882 STATS frame=2149 fps=38.22 cpu_ms=26.16 gpu_ms=26.16 gpu_max=27.88 n=10

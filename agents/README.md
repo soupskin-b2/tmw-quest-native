@@ -6,8 +6,8 @@ and the reference pages that stay true across sessions. Project code and evidenc
 
 ## Start here
 
-**Current handoff: `sessions/03_2026-12-16_quick-smart/HANDOFF.md`** (task D1: measure the three floors, then stop
-at the gates). The plan it belongs to is `sessions/03_2026-12-16_quick-smart/PLAN.md`.
+**D1 results: `sessions/04_2026-12-16_deepseek-v4.1-flash-1214/RESULTS.md`** (the three floors measured; the gates
+in `sessions/03_2026-12-16_quick-smart/PLAN.md` section 4 are next, to be decided with the user).
 
 Before you touch the headset, read `reference/DEVICE.md`. For what each script does, read `reference/TOOLS.md`.
 
@@ -18,6 +18,7 @@ Before you touch the headset, read `reference/DEVICE.md`. For what each script d
 | 01 | `sessions/01_2026-12-15_quick-smart/` | [quick], AWS Quick, Smart mode | 12-15 19:00-23:20 | Stack bring-up: Turnip for Quest, DXVK ARM64EC, title screen on the Quest, FXAA and barrier fixes, headless OpenXR runtime tmwxr, first VR numbers |
 | 02 | `sessions/02_2026-12-15_deepseek-v4.1-flash-1214/` | [deepseek 1214], Deepseek V4.1 Flash 1214 | 12-15 23:20 to 12-16 04:45 | Presets through ini, ultra-low preset and resolution ladder to the floor, the big handoff/design brief |
 | 03 | `sessions/03_2026-12-16_quick-smart/` | [quick], AWS Quick, Smart mode | 12-16 05:00-09:30 | Direction and budget, DXVK hooks and profiler, headless probes, FEX CPU profiler, native-replacement prototype, plan with gates, D1 handoff |
+| 04 | `sessions/04_2026-12-16_deepseek-v4.1-flash-1214/` | [deepseek 1214], DeepSeek V4.1 Flash 1214 | 12-16 09:29-10:51 | D1 measured: GameThread 6.8 ms/frame at 72 fps (t.MaxFPS in Engine.ini was dead, cap moved to GameUserSettings FrameRateLimit), RenderThread 18.2/15.0 ms/frame (GPU still 27 ms with vsonly), GPU sp100 282 ms / vsonly floor 75.4 ms, multiview ceiling 22 ms, FEX settings no win |
 
 ## Conventions
 

@@ -1,0 +1,429 @@
+exe .pdata 453009 entries; code walk {'blocks': 149380, 'zero16': 6977495}; perf map 0 entries; exe base 0x140000000
+14126 samples
+
+== GameThread: 8736 samples (61.8%)
+    89.8%  guest:exe
+     2.3%  host:libarm64ecfex.dll
+     1.4%  host:ntdll.so
+     1.4%  host:libc.so
+     1.1%  host:ntdll.dll
+     1.0%  host:ucrtbase.dll
+     0.7%  host:win32u.so
+     0.6%  host:kernelbase.dll
+        2.2%  exe:0x39c3a70
+        1.0%  exe:0x101cf30
+        0.9%  exe:0x35fe960
+        0.8%  exe:0x3989d20
+        0.7%  exe:0x2ad4640
+        0.7%  exe:0x34861b0
+        0.7%  exe:0x35f8950
+        0.7%  exe:0x3987470
+        0.7%  exe:0xb93d60
+        0.6%  exe:0x2ff9c30
+        0.6%  exe:0xda1190
+        0.6%  exe:0xe9b360
+        0.5%  exe:0xb91e40
+        0.5%  exe:0x2db49b0
+        0.5%  exe:0x3604090
+        0.5%  exe:0xecd3e0
+        0.5%  exe:0xb68890
+        0.5%  exe:0xebcb50
+        0.5%  exe:0x3750a40
+        0.5%  exe:0x372cab0
+        0.4%  exe:0xb548b0
+        0.4%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+1bb88]
+        0.4%  exe:0x2757090
+        0.4%  exe:0xe9ab80
+        0.4%  exe:0x252fb40
+        0.4%  exe:0x375a010
+        0.4%  exe:0xb55640
+        0.4%  exe:0xb55210
+        0.4%  exe:0x101dc60
+        0.4%  exe:0x1013b50
+        0.4%  exe:0x119e6e0
+        0.4%  exe:0xea3b40
+        0.4%  exe:0xe90ee0
+        0.3%  exe:0x101de80
+        0.3%  exe:0xb483a0
+        0.3%  exe:0xf56380
+        0.3%  exe:0xf36d70
+        0.3%  exe:0x1fc47c0
+        0.3%  exe:0x5fca240
+        0.3%  exe:0xea2560
+
+== Foreground Work: 2423 samples (17.2%)
+    86.3%  guest:exe
+     2.7%  host:ntdll.so
+     2.2%  host:ntdll.dll
+     1.7%  host:libc.so
+     1.7%  host:libarm64ecfex.dll
+     1.4%  host:[vdso]
+     1.0%  guest:kernel32.dll
+     0.9%  host:kernelbase.dll
+       20.3%  exe:0xb5c250
+        1.8%  exe:0xb59960
+        1.4%  exe:0xb492e0
+        1.4%  host:[vdso]:__kernel_clock_gettime
+        1.0%  exe:0x168d650
+        1.0%  exe:0xb47af0
+        0.9%  exe:0x2cea720
+        0.9%  anon:0x7fdffMB
+        0.8%  exe:0x2c55b30
+        0.8%  exe:0xb3e190
+        0.8%  exe:0xb91e40
+        0.7%  exe:0xb5c7a0
+        0.7%  exe:0xb47d80
+        0.7%  kernel32.dll+0x56000
+        0.7%  exe:0xeba2b0
+        0.6%  exe:0xb93d60
+        0.6%  exe:0x355b0b0
+        0.5%  exe:0xb3da80
+        0.5%  exe:0x2bacf30
+        0.5%  exe:0x15f6940
+        0.5%  exe:0x178efe0
+        0.5%  exe:0xcf3f70
+        0.5%  exe:0x2c45580
+        0.5%  exe:0xb5ae60
+        0.5%  exe:0x29e4440
+        0.5%  host:ntdll.dll+0xb8d00
+        0.5%  host:libc.so:sigdelset64
+        0.5%  exe:0x2bb7510
+        0.4%  host:ntdll.dll+0xc3800
+        0.4%  exe:0xbae6c0
+        0.4%  exe:0xcfd100
+        0.4%  exe:0xb93370
+        0.4%  exe:0x2e61d20
+        0.4%  exe:0x517e6a0
+        0.4%  exe:0x2ceb200
+        0.4%  exe:0xb41790
+        0.4%  host:ntdll.so:NtWaitForSingleObject
+        0.4%  exe:0x2ceb5e0
+        0.3%  kernel32.dll+0x59000
+        0.3%  host:ntdll.so:*ntdll.so[+59410]
+
+== Background Work: 1007 samples (7.1%)
+    83.2%  guest:exe
+     4.6%  host:ntdll.so
+     2.5%  host:libarm64ecfex.dll
+     1.9%  host:ucrtbase.dll
+     1.7%  host:kernelbase.dll
+     1.5%  host:libc.so
+     1.4%  host:ntdll.dll
+     1.4%  host:[vdso]
+       30.0%  exe:0xb5c250
+        4.5%  exe:0xb59960
+        3.3%  exe:0x1424770
+        2.8%  exe:0xb492e0
+        2.6%  exe:0xb47af0
+        1.5%  exe:0xb3e190
+        1.4%  host:[vdso]:__kernel_clock_gettime
+        1.3%  exe:0x169ded0
+        1.3%  exe:0x16b05e0
+        0.8%  exe:0x7fe580
+        0.8%  exe:0x517e6a0
+        0.8%  anon:0x7fdffMB
+        0.7%  host:kernelbase.dll+0xe9000
+        0.7%  exe:0x168c1e0
+        0.7%  host:ucrtbase.dll+0xf0300
+        0.7%  exe:0x5b55460
+        0.6%  exe:0xb47d80
+        0.6%  exe:0xb3da80
+        0.6%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+1bb88]
+        0.6%  exe:0x16a2640
+        0.5%  host:ntdll.so:NtSetInformationThread
+        0.5%  exe:0x169d310
+        0.5%  host:libc.so:read
+        0.5%  host:kernelbase.dll+0xd8600
+        0.5%  exe:0x1893550
+        0.5%  host:ucrtbase.dll+0xf0200
+        0.5%  exe:0x2bacf30
+        0.5%  exe:0xb93370
+        0.5%  host:ucrtbase.dll+0xf0600
+        0.5%  kernel32.dll+0x59000
+        0.4%  host:ntdll.so:*ntdll.so[+59410]
+        0.4%  kernel32.dll+0x56000
+        0.4%  exe:0xbae6c0
+        0.4%  exe:0xb49030
+        0.4%  exe:0xb5ae60
+        0.4%  exe:0x2c87430
+        0.4%  exe:0x2c55b30
+        0.4%  exe:0x2bb7510
+        0.4%  exe:0xb5c7a0
+        0.4%  host:ntdll.so:*ntdll.so[+5a184]
+
+== RenderThread: 923 samples (6.5%)
+    58.9%  guest:exe
+    10.9%  host:ntdll.so
+     8.9%  host:libc.so
+     4.4%  host:ntdll.dll
+     4.2%  host:libarm64ecfex.dll
+     3.4%  jit:unresolved
+     3.1%  host:kernelbase.dll
+     2.7%  host:[vdso]
+        7.7%  exe:0xb54eb0
+        4.6%  exe:0xb548b0
+        3.4%  anon:0x7fdffMB
+        2.9%  exe:0x205fef0
+        2.7%  exe:0xcfd100
+        2.7%  host:[vdso]:__kernel_clock_gettime
+        2.2%  host:libc.so:sigdelset64
+        2.1%  exe:0xbae6c0
+        1.4%  exe:0x23d1300
+        1.3%  host:ntdll.dll+0xb8d00
+        1.3%  kernel32.dll+0x59000
+        1.2%  exe:0xb483a0
+        1.1%  host:ntdll.dll+0xba900
+        1.1%  host:kernelbase.dll+0xd8600
+        1.1%  exe:0x23d2100
+        1.1%  host:libc.so:read
+        1.0%  exe:0x24682f0
+        1.0%  host:ntdll.so:NtWaitForSingleObject
+        0.9%  host:libc.so:sigprocmask
+        0.9%  host:libc.so:writev
+        0.9%  exe:0x23d00b0
+        0.9%  exe:0x31c5940
+        0.9%  exe:0x23b2020
+        0.9%  kernel32.dll+0x56000
+        0.9%  exe:0x3546a90
+        0.9%  host:ntdll.so:*ntdll.so[+5a184]
+        0.8%  host:libc.so:__errno
+        0.8%  exe:0x2422ed0
+        0.8%  host:libc.so:sigprocmask64
+        0.7%  host:libc.so:clock_gettime
+        0.7%  exe:0x3680400
+        0.7%  exe:0xb66720
+        0.7%  exe:0x23adc10
+        0.7%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+11bd7c]
+        0.7%  exe:0x44fd7e0
+        0.7%  exe:0x23cc5f0
+        0.7%  exe:0x35688e0
+        0.7%  exe:0x2444900
+        0.7%  host:kernelbase.dll+0xe9000
+        0.5%  host:libc.so:__rt_sigprocmask
+
+== AudioMixerRende: 495 samples (3.5%)
+    68.7%  guest:exe
+    18.0%  host:ucrtbase.dll
+     3.4%  host:libarm64ecfex.dll
+     3.2%  host:ntdll.so
+     1.4%  host:libc.so
+     1.2%  host:ntdll.dll
+     1.2%  guest:kernel32.dll
+     1.0%  jit:unresolved
+       12.3%  exe:0x1899b90
+        7.7%  host:ucrtbase.dll+0xf0300
+        5.7%  host:ucrtbase.dll+0xf0600
+        5.1%  exe:0x29c7790
+        4.4%  exe:0x29d8550
+
+== UnknownThreadPo: 166 samples (1.2%)
+    40.4%  guest:exe
+    18.1%  guest:?
+     9.0%  host:ntdll.dll
+     7.2%  host:ntdll.so
+     6.6%  guest:kernel32.dll
+     6.0%  host:libarm64ecfex.dll
+     5.4%  host:libc.so
+     3.6%  jit:unresolved
+        9.0%  anon+0x5ffa2f0000
+        7.2%  anon+0x5ff91d0000
+        5.4%  kernel32.dll+0x56000
+        4.8%  exe:0xbdd850
+        4.2%  exe:0xb91ef0
+
+== AudioTrack: 84 samples (0.6%)
+    36.9%  host:libaudioclient.so
+    20.2%  host:libaaudio_internal.so
+     9.5%  host:libdl.so
+     9.5%  host:wineaaudio.so
+     8.3%  host:libc.so
+     8.3%  host:libutils.so
+     4.8%  host:libc++.so
+     2.4%  host:libcutils.so
+       10.7%  host:libaudioclient.so:android::ClientProxy::obtainBuffer(android::Proxy::Buffer*, timespec c
+        9.5%  host:libdl.so:__cfi_slowpath
+        9.5%  host:libaaudio_internal.so:AudioTapper_writeStream(void const*, void const*, int)
+        7.1%  host:libaudioclient.so:AudioTapper_writeStream(void const*, void const*, int)
+        6.0%  host:libaudioclient.so:@plt
+
+== FAudio_AudioCli: 80 samples (0.6%)
+    41.2%  host:xaudio2_9.dll
+    21.2%  host:ntdll.dll
+     7.5%  host:ntdll.so
+     7.5%  host:libc.so
+     5.0%  jit:unresolved
+     5.0%  guest:exe
+     5.0%  host:ucrtbase.dll
+     2.5%  guest:ntdll.dll
+       10.0%  host:xaudio2_9.dll+0x39c00
+        8.8%  host:ntdll.dll+0xb8d00
+        5.0%  host:ntdll.dll+0xc3200
+        5.0%  anon:0x7fdffMB
+        3.8%  host:xaudio2_9.dll+0x36800
+
+== RTHeartBeat: 70 samples (0.5%)
+    54.3%  guest:exe
+    18.6%  guest:kernel32.dll
+     5.7%  host:libc.so
+     5.7%  host:kernelbase.dll
+     4.3%  jit:unresolved
+     4.3%  host:ntdll.so
+     2.9%  guest:kernelbase.dll
+     1.4%  host:ntdll.dll
+       12.9%  exe:0xbba260
+       11.4%  kernel32.dll+0x59000
+        7.1%  exe:0x242e600
+        7.1%  kernel32.dll+0x56000
+        5.7%  exe:0xcfbfd0
+
+== Reserve Worker: 47 samples (0.3%)
+    40.4%  guest:exe
+    12.8%  guest:kernel32.dll
+    12.8%  jit:unresolved
+    10.6%  host:ntdll.so
+     6.4%  host:libarm64ecfex.dll
+     6.4%  host:libc.so
+     6.4%  host:kernelbase.dll
+     2.1%  host:[vdso]
+       21.3%  exe:0xcfd100
+       12.8%  anon:0x7fdffMB
+        8.5%  kernel32.dll+0x59000
+        8.5%  exe:0xb415c0
+        6.4%  exe:0xbae6c0
+
+== audio_client_ti: 27 samples (0.2%)
+    37.0%  host:libaudioclient.so
+    14.8%  host:libaaudio_internal.so
+    14.8%  host:libaaudio.so
+    14.8%  host:libc.so
+     7.4%  host:wineaaudio.so
+     7.4%  host:libdl.so
+     3.7%  host:ntdll.so
+       18.5%  host:libaudioclient.so:__cfi_check
+       14.8%  host:libaaudio.so:AAudioStream_getXRunCount.cfi
+       11.1%  host:libaudioclient.so:android::AudioTrackServerProxy::getUnderrunCount() const
+        7.4%  host:libaaudio_internal.so:aaudio::AudioStreamTrack::getXRunCount() const
+        7.4%  host:wineaaudio.so:@plt
+
+== FAsyncPurge: 22 samples (0.2%)
+    40.9%  guest:exe
+    18.2%  host:ntdll.so
+    13.6%  jit:unresolved
+     9.1%  host:libarm64ecfex.dll
+     9.1%  host:libc.so
+     4.5%  host:kernelbase.dll
+     4.5%  guest:kernel32.dll
+       18.2%  exe:0xe131f0
+       13.6%  exe:0xb8f030
+       13.6%  anon:0x7fdffMB
+        9.1%  host:ntdll.so:NtWaitForSingleObject
+        4.5%  host:ntdll.so:*ntdll.so[+5a184]
+
+== OnlineAsyncTask: 14 samples (0.1%)
+    28.6%  guest:exe
+    21.4%  host:kernelbase.dll
+    14.3%  guest:kernel32.dll
+    14.3%  host:ntdll.so
+     7.1%  host:libc.so
+     7.1%  guest:ntdll.dll
+     7.1%  jit:unresolved
+       14.3%  kernel32.dll+0x56000
+       14.3%  exe:0x47e5120
+       14.3%  host:kernelbase.dll+0xd8600
+        7.1%  host:kernelbase.dll+0xdd200
+        7.1%  host:libc.so:read
+
+== FAsyncLoadingTh: 12 samples (0.1%)
+    33.3%  guest:exe
+    16.7%  host:ntdll.dll
+    16.7%  jit:unresolved
+    16.7%  host:ntdll.so
+     8.3%  guest:kernel32.dll
+     8.3%  host:libc.so
+       16.7%  exe:0xd79bc0
+       16.7%  anon:0x7fdffMB
+        8.3%  exe:0xd78250
+        8.3%  host:ntdll.dll+0xd9000
+        8.3%  host:ntdll.dll+0xc3200
+
+== IoDispatcher: 7 samples (0.0%)
+    85.7%  guest:exe
+    14.3%  host:ntdll.dll
+       28.6%  exe:0x19ea540
+       14.3%  exe:0xcdee70
+       14.3%  host:ntdll.dll+0xc3b00
+       14.3%  exe:0xcd1a40
+       14.3%  exe:0xcb1540
+
+== IOThreadPool #: 7 samples (0.0%)
+    28.6%  guest:exe
+    28.6%  host:libc.so
+    14.3%  host:ntdll.so
+    14.3%  host:libarm64ecfex.dll
+    14.3%  host:ntdll.dll
+       14.3%  host:ntdll.so:*ntdll.so[+7dbdc]
+       14.3%  exe:0x1a0d880
+       14.3%  host:libc.so:__errno
+       14.3%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+1b5e0]
+       14.3%  exe:0xb58090
+
+== HttpManagerThre: 6 samples (0.0%)
+    66.7%  guest:exe
+    16.7%  host:libarm64ecfex.dll
+    16.7%  guest:ntdll.dll
+       50.0%  exe:0x12ac0b0
+       16.7%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+11bda0]
+       16.7%  ntdll.dll+0xe6000
+       16.7%  exe:0x12a9220
+
+== hottest, all threads
+    5.61%  exe:0xb5c250
+    1.37%  exe:0x39c3a70
+    0.79%  anon:0x7fdffMB
+    0.68%  exe:0xb54eb0
+    0.64%  host:[vdso]:__kernel_clock_gettime
+    0.63%  exe:0x101cf30
+    0.63%  exe:0xb59960
+    0.57%  exe:0xb548b0
+    0.56%  exe:0xb91e40
+    0.55%  exe:0x35fe960
+    0.52%  exe:0xb93d60
+    0.50%  host:ucrtbase.dll+0xf0300
+    0.48%  exe:0x3989d20
+    0.45%  exe:0xb492e0
+    0.44%  kernel32.dll+0x56000
+    0.43%  kernel32.dll+0x59000
+    0.43%  exe:0x1899b90
+    0.43%  exe:0x2ad4640
+    0.43%  exe:0x34861b0
+    0.42%  exe:0x35f8950
+    0.42%  exe:0x3987470
+    0.41%  exe:0xe9b360
+    0.38%  host:ntdll.dll+0xb8d00
+    0.38%  exe:0x2ff9c30
+    0.38%  exe:0xcfd100
+    0.37%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+1bb88]
+    0.36%  exe:0xda1190
+    0.35%  exe:0xb68890
+    0.35%  exe:0xb47af0
+    0.34%  exe:0x2db49b0
+    0.33%  exe:0xecd3e0
+    0.33%  exe:0xbae6c0
+    0.33%  exe:0x3604090
+    0.32%  exe:0xb483a0
+    0.30%  host:libc.so:sigdelset64
+    0.30%  exe:0xebcb50
+    0.30%  exe:0xe9ab80
+    0.30%  exe:0x3750a40
+    0.28%  exe:0x372cab0
+    0.28%  exe:0xb55640
+
+== categories (cores = samples / 15 s / 1000 Hz)
+   GameThread          0.58 cores | game code (FEX) 90% | Wine PE DLLs 4% | Wine unix + libc 3% | FEX runtime 3% | other 0% | timing/yield 0%
+   Foreground Work     0.16 cores | game code (FEX) 86% | Wine PE DLLs 5% | Wine unix + libc 4% | FEX runtime 3% | timing/yield 1% | other 0%
+   Background Work     0.07 cores | game code (FEX) 83% | Wine unix + libc 6% | Wine PE DLLs 6% | FEX runtime 3% | timing/yield 1% | other 0%
+   RenderThread        0.06 cores | game code (FEX) 59% | Wine unix + libc 19% | Wine PE DLLs 11% | FEX runtime 8% | timing/yield 3%
+   AudioMixerRende     0.03 cores | game code (FEX) 69% | Wine PE DLLs 22% | FEX runtime 4% | Wine unix + libc 4% | timing/yield 0%
+   UnknownThreadPo     0.01 cores | game code (FEX) 40% | Wine PE DLLs 19% | other 18% | Wine unix + libc 13% | FEX runtime 10%
+   AudioTrack          0.01 cores | other 92% | Wine unix + libc 8%
+   FAudio_AudioCli     0.01 cores | other 44% | Wine PE DLLs 29% | Wine unix + libc 15% | FEX runtime 8% | game code (FEX) 5%

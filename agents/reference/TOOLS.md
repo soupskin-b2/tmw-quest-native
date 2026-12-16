@@ -1,6 +1,6 @@
 # Tools: what each script does
 
-Living page. Last updated 2026-12-16 by [quick] (session 03). Older, more detailed notes on the trace and PC tools:
+Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless frame cap is in GameUserSettings.ini, not t.MaxFPS). Older, more detailed notes on the trace and PC tools:
 `sessions/02_2026-12-15_deepseek-v4.1-flash-1214/HANDOFF.md` section 7. Run everything from the repo root in Git Bash.
 
 ## Headset runs
@@ -10,9 +10,15 @@ Living page. Last updated 2026-12-16 by [quick] (session 03). Older, more detail
 - `scripts/bench_vr.sh <tag> <sg 0-4> [warm] [window] [k=v...]`: VR title scene through tmwxr, one result row in
   `captures/bench_vr.tsv` (fps, gpu_ms, gpu_mhz, game_cpu_cores, rss...). Env: `CVARS='a=1;b=2'`,
   `SCALABILITY_INI=<file>` (`scripts/Scalability.ultralow.ini` = the ultra-low preset), `TMWXR_EXTRA='A=1\nB=2'`.
-- `scripts/headless_quest.sh <tag> [cpu levels] [secs] [wine.env lines...]`: game with `-nullrhi`, t.MaxFPS=72,
+- `scripts/headless_quest.sh <tag> [cpu levels] [secs] [wine.env lines...]`: game with `-nullrhi`, capped to
+  72 fps (env `MAXFPS`, default 72, 0 = uncapped; written as `FrameRateLimit` in GameUserSettings.ini, see below),
   per-thread CPU at each cpuLevel -> `captures/bench/<tag>/threads.txt`. Extra args go into wine.env, so it is
   also the A/B tool for FEX settings (e.g. `FEX_PROFILESTATS=0`).
+- Frame cap of the game: `FrameRateLimit` in `Saved/Config/Windows/GameUserSettings.ini` (the game's
+  `ApplySettings -> SetFrameRateLimitCVar` -> `SetMaxFPS`). `t.MaxFPS=..` in `Engine.ini [SystemSettings]` is
+  overwritten at startup by that and does nothing (measured: 0/40/72 identical, FrameRateLimit=40 -> GT 25%).
+- For headless CPU work at 72 Hz, GameThread busy % x 13.9 ms = on-CPU per frame; the limiter itself spins ~10%
+  of the GameThread's samples (getrusage/sched_yield/clock_gettime/NtYieldExecution) after one Sleep per frame.
 - `scripts/threads.sh <secs>`: per-thread CPU of the running game.
 
 ## GPU: DXVK hooks (`patches/dxvk/tmw-hooks.patch`, built in `work/dxvk`, deployed by `scripts/deploy_dxvk.sh --local`)
@@ -29,6 +35,8 @@ Living page. Last updated 2026-12-16 by [quick] (session 03). Older, more detail
   JIT code buffers -> `captures/fexprof/<tag>/` (large files gitignored). Env: `SP=<screen %>` (vr, default
   6.25), `EXTRA_CVARS='a=1'`, `HOOKS_INI=<file>` (vr), `MAXFPS=<n>` (headless, default 72, 0 = uncapped),
   `CPULEVEL=<n>`, `NAMING=1` (FEX perf-map mode, cold cache; can hang the game, only for cross-checks).
+  Headless mode pushes GameUserSettings.ini with `FrameRateLimit=$MAXFPS` (plus Engine.ini) and writes `pid`;
+  the cap really applies only through GameUserSettings.ini.
 - `python scripts/fexprof.py captures/fexprof/<tag> [--top N] [--secs 15]`: per-thread breakdown, hottest exe
   functions (RVA = start of the function in the exe's `.pdata`), and a category table (game code, DXVK, Wine,
   driver, timing/yield, FEX runtime) with cores per thread. ms per frame = cores x frame time in ms.

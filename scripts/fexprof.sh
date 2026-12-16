@@ -39,7 +39,39 @@ if [ "$mode" = headless ]; then
   CFG="$PFX/drive_c/users/steamuser/AppData/Local/TheMidnightWalk/Saved/Config/Windows"
   cp "$ROOT/captures/bench/Engine.base.ini" "$O/Engine.ini"; printf '\n[SystemSettings]\nt.MaxFPS=%s\n' "${MAXFPS:-72}" >> "$O/Engine.ini"
   Q push "$WIN_ROOT/captures/fexprof/$tag/Engine.ini" /data/local/tmp/Engine.ini >/dev/null; Q shell chmod 644 /data/local/tmp/Engine.ini
-  RA "cp /data/local/tmp/Engine.ini $CFG/Engine.ini; rm -f $CFG/Scalability.ini"
+  # t.MaxFPS in Engine.ini is overridden when the game applies GameUserSettings (ApplySettings ->
+  # SetFrameRateLimitCVar): the cap has to come from FrameRateLimit there (0 = uncapped).
+  cat > "$O/GameUserSettings.ini" <<INI
+[ScalabilityGroups]
+sg.ResolutionQuality=100
+sg.ViewDistanceQuality=0
+sg.AntiAliasingQuality=0
+sg.ShadowQuality=0
+sg.GlobalIlluminationQuality=0
+sg.ReflectionQuality=0
+sg.PostProcessQuality=0
+sg.TextureQuality=0
+sg.EffectsQuality=0
+sg.FoliageQuality=0
+sg.ShadingQuality=0
+
+[/Script/TheMidnightWalk.MWGameUserSettings]
+bDLSS=False
+SuperResolution=0
+AmdFidelityFX=False
+bUseVSync=False
+bUseDynamicResolution=False
+ResolutionSizeX=1280
+ResolutionSizeY=720
+LastUserConfirmedResolutionSizeX=1280
+LastUserConfirmedResolutionSizeY=720
+FullscreenMode=2
+LastConfirmedFullscreenMode=2
+PreferredFullscreenMode=2
+FrameRateLimit=$(printf '%.6f' "${MAXFPS:-72}")
+INI
+  Q push "$WIN_ROOT/captures/fexprof/$tag/GameUserSettings.ini" /data/local/tmp/GameUserSettings.ini >/dev/null; Q shell chmod 644 /data/local/tmp/GameUserSettings.ini
+  RA "cp /data/local/tmp/Engine.ini $CFG/Engine.ini; cp /data/local/tmp/GameUserSettings.ini $CFG/GameUserSettings.ini; rm -f $CFG/Scalability.ini"
   bash "$ROOT/scripts/q.sh" start '/sdcard/Games/The Midnight Walk/TheMidnightWalk/Binaries/Win64/TheMidnightWalk-Win64-Shipping.exe' \
     "TheMidnightWalk -dx11 -nullrhi -windowed -ResX=1280 -ResY=720 -nosplash" 'wine.sync=wineserver' \
     "wine.env=XR_RUNTIME_JSON=Z:\\nonexistent.json
@@ -84,7 +116,7 @@ Q exec-out "cat /sdcard/tmp/perf-$pid.map" > "$O/perf.map" 2>/dev/null
 [ -s "$O/perf.map" ] || Q exec-out "run-as app.amphora cat $PFX/drive_c/tmp/perf-$pid.map" > "$O/perf.map"
 RA "simpleperf report -i files/fexprof.data --sort comm,dso -n --percent-limit 0.3" > "$O/report_dso.txt" 2>&1
 Q exec-out "run-as app.amphora simpleperf report-sample -i files/fexprof.data" > "$O/samples.txt" 2>"$O/report_sample.err"
-echo "$pid"; [ -n "$CPULEVEL" ] && Q shell "setprop debug.oculus.cpuLevel 4" > "$O/pid"
+echo "$pid" > "$O/pid"; [ -n "$CPULEVEL" ] && Q shell "setprop debug.oculus.cpuLevel 4" >/dev/null
 bash "$ROOT/scripts/q.sh" pull "$O/session.log"
 bash "$ROOT/scripts/q.sh" end >/dev/null; bash "$ROOT/scripts/q.sh" cleanup >/dev/null
 ls -la "$O"

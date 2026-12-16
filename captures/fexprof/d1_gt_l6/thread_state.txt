@@ -1,0 +1,48 @@
+30401 R 4131 831 0 GameThread
+30416 S 0 0 futex_wait TheMidnightWalk
+30420 S 0 0 pipe_read TheMidnightWalk
+30421 Work) 0 473 pipe_read Foreground Work
+30422 Work) 0 674 0 Foreground Work
+30423 Work) 0 176 pipe_read Background Work
+30424 Work) 0 202 pipe_read Background Work
+30425 Work) 0 218 pipe_read Background Work
+30426 S 0 0 pipe_read BackgroundThrea
+30427 S 1 0 pipe_read BackgroundThrea
+30430 Worker 0 0 pipe_read Reserve Worker
+30431 Worker 0 0 pipe_read Reserve Worker
+30432 Worker 0 0 pipe_read Reserve Worker
+30433 Worker 0 0 pipe_read Reserve Worker
+30434 Worker 0 0 pipe_read Reserve Worker
+30465 S 0 0 futex_wait wine_threadpool
+30466 S 0 0 pipe_read FMediaTicker
+30467 S 2 3 do_select HttpManagerThre
+30468 S 7 8 pipe_read OnlineAsyncTask
+30469 S 0 0 futex_wait OutputDeviceRed
+30470 #0) 0 4 pipe_read IOThreadPool #0
+30471 #1) 0 6 pipe_read IOThreadPool #1
+30474 #2) 0 4 pipe_read IOThreadPool #2
+30475 #3) 0 3 pipe_read IOThreadPool #3
+30476 0) 0 282 0 RenderThread 0
+30477 0) 0 29 do_select RTHeartBeat 0
+30478 S 1 0 pipe_read IoDispatcher
+30486 S 0 0 pipe_read UnknownThreadPo
+30487 S 0 0 pipe_read UnknownThreadPo
+30488 S 0 0 pipe_read UnknownThreadPo
+30489 S 0 0 pipe_read UnknownThreadPo
+30490 S 0 0 pipe_read UnknownThreadPo
+30491 S 0 0 pipe_read UnknownThreadPo
+30492 S 191 52 pipe_read FAsyncLoadingTh
+30493 S 0 0 do_select ScreenSaverInhi
+30494 S 0 0 binder_thread_read binder:30401_1
+30495 S 0 0 binder_thread_read binder:30401_2
+30496 S 0 0 pipe_read AudioMixerNullC
+30497 S 0 0 pipe_read wine_mmdevapi_n
+30499 S 45 0 futex_wait AudioTrack
+30500 S 9 44 0 FAudio_AudioCli
+30501 S 30 6 __arm64_sys_ppoll audio_client_ti
+30502 S 171 41 pipe_read AudioMixerRende
+30516 S 4 11 pipe_read FAsyncPurge
+30521 S 0 0 futex_wait GameThread
+30522 S 66 58 pipe_read UnknownThreadPo
+30532 S 0 0 pipe_read wine_xinput_hid
+30533 S 0 0 pipe_read wine_sechost_de

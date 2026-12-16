@@ -1,0 +1,417 @@
+exe .pdata 453009 entries; code walk {'blocks': 158272, 'zero16': 6035365}; perf map 0 entries; exe base 0x140000000
+20162 samples
+
+== RenderThread: 8183 samples (40.6%)
+    44.6%  guest:exe
+    17.4%  host:d3d11.dll
+     7.0%  host:libc.so
+     5.1%  host:ntdll.so
+     4.8%  host:[vdso]
+     4.0%  host:libarm64ecfex.dll
+     3.8%  host:ucrtbase.dll
+     3.1%  jit:unresolved
+        4.8%  host:[vdso]:__kernel_clock_gettime
+        4.3%  host:libc.so:getrusage
+        3.5%  exe:0x2251c50
+        3.1%  anon:0x7fdffMB
+        3.0%  host:ucrtbase.dll+0xf0300
+        2.0%  host:libc.so:sched_yield
+        1.8%  host:d3d11.dll:*d3d11.dll[+13b548]
+        1.4%  host:ntdll.dll+0xb8d00
+        1.1%  host:d3d11.dll:*d3d11.dll[+13ba04]
+        0.9%  host:ntdll.so:NtYieldExecution
+        0.9%  host:d3d11.dll:*d3d11.dll[+75dc4]
+        0.9%  exe:0x22410c0
+        0.9%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+11bdd4]
+        0.9%  host:d3d11.dll:*d3d11.dll[+13bb60]
+        0.9%  exe:0x2433c40
+        0.8%  host:d3d11.dll:*d3d11.dll[+13ae38]
+        0.7%  exe:0x2241550
+        0.7%  host:ntdll.so:*ntdll.so[+5c920]
+        0.7%  host:d3d11.dll:*d3d11.dll[+13add0]
+        0.7%  host:ntdll.so:@plt
+        0.7%  host:ntdll.so:*ntdll.so[+5c95c]
+        0.6%  exe:0x23d1300
+        0.6%  exe:0xb91e40
+        0.5%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+9d2d60]
+        0.5%  host:d3d11.dll:*d3d11.dll[+13aec8]
+
+== Foreground Work: 3695 samples (18.3%)
+    85.1%  guest:exe
+     2.9%  host:ntdll.so
+     2.2%  host:ntdll.dll
+     2.1%  host:libarm64ecfex.dll
+     1.7%  host:[vdso]
+     1.4%  host:libc.so
+     1.1%  guest:kernel32.dll
+     1.1%  host:ucrtbase.dll
+       18.0%  exe:0xb5c250
+        2.6%  exe:0xb59960
+        2.1%  exe:0x207a7a0
+        1.7%  host:[vdso]:__kernel_clock_gettime
+        1.7%  exe:0xb492e0
+        1.3%  exe:0xb47af0
+        1.2%  exe:0xb3e190
+        1.1%  exe:0x4208580
+        1.0%  exe:0x7c2a60
+        1.0%  exe:0x420c2c0
+        0.9%  exe:0xb47d80
+        0.8%  exe:0x7c34f0
+        0.8%  kernel32.dll+0x56000
+        0.8%  exe:0x3477310
+        0.8%  exe:0x7c1fa0
+        0.7%  exe:0x1d99cd0
+        0.7%  exe:0xb93370
+        0.7%  exe:0x2075210
+        0.6%  host:ntdll.dll+0xb8d00
+        0.6%  exe:0x1d78880
+        0.6%  exe:0xb49030
+        0.6%  exe:0xb5ae60
+        0.6%  exe:0xb93d60
+        0.5%  anon:0x7fdffMB
+        0.5%  exe:0xb3da80
+
+== Background Work: 2669 samples (13.2%)
+    84.5%  guest:exe
+     3.3%  host:ntdll.so
+     2.7%  host:libarm64ecfex.dll
+     2.2%  host:ntdll.dll
+     1.3%  host:libc.so
+     1.2%  host:[vdso]
+     1.2%  host:ucrtbase.dll
+     1.2%  guest:kernel32.dll
+       19.4%  exe:0xb5c250
+        4.1%  exe:0xb59960
+        2.2%  exe:0xb492e0
+        2.1%  exe:0x7c2a60
+        1.9%  exe:0xb3e190
+        1.9%  exe:0x7c1fa0
+        1.9%  exe:0xb47af0
+        1.9%  exe:0x420c2c0
+        1.7%  exe:0x4208580
+        1.6%  exe:0x7c34f0
+        1.2%  host:[vdso]:__kernel_clock_gettime
+        0.8%  anon:0x7fdffMB
+        0.8%  exe:0xb3da80
+        0.7%  kernel32.dll+0x56000
+        0.7%  exe:0x1d99cd0
+        0.7%  exe:0xb93d60
+        0.7%  exe:0x4207a90
+        0.6%  host:ntdll.dll+0xb8d00
+        0.6%  exe:0x43c7000
+        0.6%  exe:0xb47d80
+        0.6%  exe:0x1d95e40
+        0.5%  exe:0xb5c7a0
+        0.5%  host:ucrtbase.dll+0xf0300
+        0.5%  exe:0xb49030
+        0.4%  exe:0xbae6c0
+
+== GameThread: 2518 samples (12.5%)
+    81.8%  guest:exe
+     3.5%  host:libarm64ecfex.dll
+     3.2%  host:ntdll.so
+     2.2%  host:win32u.so
+     1.6%  host:ntdll.dll
+     1.4%  host:libc.so
+     1.2%  jit:unresolved
+     1.1%  host:kernelbase.dll
+        2.0%  exe:0x39c3a70
+        1.2%  anon:0x7fdffMB
+        0.9%  exe:0x3989d20
+        0.9%  exe:0xbae6c0
+        0.8%  exe:0x101cf30
+        0.8%  exe:0xcfd100
+        0.8%  exe:0xb93d60
+        0.6%  exe:0x2ad4640
+        0.6%  host:[vdso]:__kernel_clock_gettime
+        0.6%  exe:0xda1190
+        0.6%  exe:0x3604090
+        0.6%  exe:0xb68890
+        0.6%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+1bb88]
+        0.6%  exe:0xb548b0
+        0.6%  exe:0x35fe960
+        0.5%  host:ntdll.dll+0xb8d00
+        0.5%  kernel32.dll+0x56000
+        0.5%  exe:0xecd3e0
+        0.5%  exe:0x17f63d0
+        0.5%  exe:0x2ff9c30
+        0.5%  exe:0x2757090
+        0.4%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+11bdf8]
+        0.4%  exe:0xebcb50
+        0.4%  exe:0x35f8950
+        0.4%  exe:0xb55640
+
+== dxvk-cs: 1629 samples (8.1%)
+    43.2%  host:libvulkan_freedreno.so
+    42.2%  host:d3d11.dll
+     6.1%  host:libc.so
+     3.5%  host:ntdll.dll
+     2.6%  host:winevulkan.so
+     0.9%  host:winevulkan.dll
+     0.9%  host:ntdll.so
+     0.2%  host:kernelbase.dll
+        4.2%  host:libc.so:__memcpy_aarch64_simd
+        1.2%  host:ntdll.dll+0xb8d00
+        1.2%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+97bc58]
+        0.9%  host:libc.so:memset
+        0.9%  host:d3d11.dll:*d3d11.dll[+122088]
+        0.9%  host:d3d11.dll:*d3d11.dll[+11d8b8]
+        0.9%  host:d3d11.dll:*d3d11.dll[+120ec0]
+        0.7%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+c9e204]
+        0.7%  host:d3d11.dll:*d3d11.dll[+11d634]
+        0.7%  host:d3d11.dll:*d3d11.dll[+11d70c]
+        0.7%  host:d3d11.dll:*d3d11.dll[+1077ac]
+        0.7%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+9893d4]
+        0.7%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+988f9c]
+        0.6%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+9893a4]
+        0.6%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+9999b4]
+        0.6%  host:d3d11.dll:*d3d11.dll[+111824]
+        0.6%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+c4ae50]
+        0.6%  host:d3d11.dll:*d3d11.dll[+1175cc]
+        0.6%  host:d3d11.dll:*d3d11.dll[+107a34]
+        0.6%  host:d3d11.dll:*d3d11.dll[+106de8]
+        0.5%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+97c164]
+        0.5%  host:ntdll.dll+0xc3800
+        0.5%  host:d3d11.dll:*d3d11.dll[+d7e9c]
+        0.5%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+988f98]
+        0.5%  host:d3d11.dll:*d3d11.dll[+120ecc]
+
+== AudioMixerRende: 576 samples (2.9%)
+    70.7%  guest:exe
+    15.1%  host:ucrtbase.dll
+     3.1%  host:libarm64ecfex.dll
+     2.4%  host:ntdll.so
+     2.3%  host:ntdll.dll
+     2.1%  host:libc.so
+     0.9%  host:kernelbase.dll
+     0.9%  jit:unresolved
+       10.2%  exe:0x1899b90
+        8.0%  host:ucrtbase.dll+0xf0300
+        5.2%  exe:0x18972b0
+        4.9%  exe:0x29c7790
+        4.0%  host:ucrtbase.dll+0xf0600
+
+== dxvk-queue: 308 samples (1.5%)
+    32.1%  host:d3d11.dll
+    31.8%  host:libvulkan_freedreno.so
+    16.9%  host:ntdll.dll
+     9.7%  host:libc.so
+     4.5%  host:winevulkan.so
+     1.9%  host:winevulkan.dll
+     1.3%  host:win32u.so
+     0.6%  host:ntdll.so
+        5.8%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+a29938]
+        5.8%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+a2993c]
+        4.5%  host:d3d11.dll:*d3d11.dll[+1146c4]
+        4.2%  host:d3d11.dll:*d3d11.dll[+1db444]
+        3.2%  host:ntdll.dll+0xc3800
+
+== dxvk-submit: 134 samples (0.7%)
+    44.8%  host:libvulkan_freedreno.so
+    18.7%  host:libc.so
+    13.4%  host:d3d11.dll
+     7.5%  host:ntdll.dll
+     6.0%  host:win32u.so
+     3.0%  host:winevulkan.so
+     3.0%  host:ntdll.so
+     2.2%  host:[vdso]
+        3.0%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+a00d74]
+        3.0%  host:ntdll.dll+0xb8d00
+        2.2%  host:[vdso]:__kernel_clock_gettime
+        2.2%  host:libvulkan_freedreno.so:*libvulkan_freedreno.so[+9ff784]
+        2.2%  host:libc.so:__ioctl
+
+== FAudio_AudioCli: 102 samples (0.5%)
+    26.5%  host:xaudio2_9.dll
+    12.7%  host:ntdll.dll
+    10.8%  host:libc.so
+     8.8%  host:ntdll.so
+     6.9%  host:kernelbase.dll
+     6.9%  host:mmdevapi.dll
+     5.9%  host:combase.dll
+     5.9%  guest:exe
+        5.9%  host:ntdll.dll+0xb8d00
+        4.9%  host:xaudio2_9.dll+0x39c00
+        3.9%  host:libc.so:pthread_mutex_lock
+        3.9%  host:mmdevapi.dll+0x2b500
+        2.9%  anon:0x7fdffMB
+
+== AudioTrack: 101 samples (0.5%)
+    34.7%  host:libaudioclient.so
+    14.9%  host:libaaudio_internal.so
+    13.9%  host:libc.so
+    12.9%  host:wineaaudio.so
+     9.9%  host:libutils.so
+     5.9%  host:libdl.so
+     3.0%  host:libc++.so
+     3.0%  host:libcutils.so
+       17.8%  host:libaudioclient.so:android::ClientProxy::obtainBuffer(android::Proxy::Buffer*, timespec c
+        5.9%  host:libdl.so:__cfi_slowpath
+        5.9%  host:libc.so:__memcpy_aarch64_simd
+        4.0%  host:libaaudio_internal.so:@plt
+        4.0%  host:libaaudio_internal.so:AudioTapper_writeStream(void const*, void const*, int)
+
+== RTHeartBeat: 68 samples (0.3%)
+    47.1%  guest:exe
+    10.3%  guest:kernel32.dll
+     8.8%  jit:unresolved
+     8.8%  host:kernelbase.dll
+     7.4%  host:ntdll.so
+     5.9%  host:libc.so
+     5.9%  host:ntdll.dll
+     4.4%  host:libarm64ecfex.dll
+       19.1%  exe:0xcfbfd0
+        8.8%  anon:0x7fdffMB
+        8.8%  kernel32.dll+0x59000
+        5.9%  exe:0xbae6c0
+        4.4%  exe:0x242e600
+
+== audio_client_ti: 49 samples (0.2%)
+    28.6%  host:libaudioclient.so
+    22.4%  host:libc.so
+    18.4%  host:libaaudio_internal.so
+    12.2%  host:ntdll.so
+     8.2%  host:libdl.so
+     6.1%  host:wineaaudio.so
+     4.1%  host:libaaudio.so
+       12.2%  host:libaudioclient.so:__cfi_check
+        8.2%  host:libdl.so:__cfi_slowpath
+        8.2%  host:libaudioclient.so:android::AudioTrack::getUnderrunCount() const
+        8.2%  host:libaaudio_internal.so:__cfi_check
+        6.1%  host:libaaudio_internal.so:aaudio::AudioStreamTrack::getXRunCount() const
+
+== UnknownThreadPo: 31 samples (0.2%)
+    25.8%  guest:exe
+    19.4%  host:libarm64ecfex.dll
+    16.1%  guest:?
+    12.9%  host:ntdll.so
+     9.7%  host:libc.so
+     6.5%  host:ntdll.dll
+     6.5%  host:ucrtbase.dll
+     3.2%  host:kernelbase.dll
+        9.7%  anon+0x5ff8430000
+        6.5%  host:libc.so:read
+        6.5%  exe:0xb94a80
+        6.5%  host:ucrtbase.dll+0xf0300
+        6.5%  anon+0x5ff9550000
+
+== FAsyncPurge: 27 samples (0.1%)
+    29.6%  guest:exe
+    14.8%  host:ntdll.so
+    11.1%  host:libc.so
+    11.1%  jit:unresolved
+    11.1%  host:kernelbase.dll
+    11.1%  guest:kernel32.dll
+     7.4%  host:libarm64ecfex.dll
+     3.7%  host:ntdll.dll
+       14.8%  exe:0xe131f0
+       11.1%  anon:0x7fdffMB
+       11.1%  kernel32.dll+0x56000
+        7.4%  exe:0xcfd100
+        7.4%  exe:0xb8f030
+
+== FAsyncLoadingTh: 19 samples (0.1%)
+    36.8%  guest:exe
+    21.1%  host:ntdll.so
+    15.8%  host:kernelbase.dll
+    10.5%  host:libarm64ecfex.dll
+    10.5%  host:libc.so
+     5.3%  host:[vdso]
+       15.8%  host:kernelbase.dll+0xd8600
+       10.5%  exe:0xd6d4e0
+       10.5%  exe:0xd7e7e0
+        5.3%  host:[vdso]:__kernel_clock_gettime
+        5.3%  exe:0x5fca240
+
+== OnlineAsyncTask: 18 samples (0.1%)
+    27.8%  guest:exe
+    27.8%  host:kernelbase.dll
+    16.7%  jit:unresolved
+    11.1%  host:libc.so
+    11.1%  host:ntdll.so
+     5.6%  host:libarm64ecfex.dll
+       16.7%  exe:0x47e5120
+       16.7%  anon:0x7fdffMB
+       11.1%  host:kernelbase.dll+0xe9000
+        5.6%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+11bdf8]
+        5.6%  host:kernelbase.dll+0xe5800
+
+== Reserve Worker: 13 samples (0.1%)
+    38.5%  guest:exe
+    15.4%  host:libc.so
+    15.4%  host:kernelbase.dll
+    15.4%  host:ntdll.so
+     7.7%  jit:unresolved
+     7.7%  host:libarm64ecfex.dll
+       15.4%  host:kernelbase.dll+0xd8600
+       15.4%  exe:0xb415c0
+       15.4%  exe:0xcfd100
+        7.7%  host:libc.so:pthread_sigmask
+        7.7%  anon:0x7fdffMB
+
+== HttpManagerThre: 10 samples (0.0%)
+    30.0%  guest:kernel32.dll
+    20.0%  jit:unresolved
+    20.0%  guest:exe
+    10.0%  host:ntdll.so
+    10.0%  host:libc.so
+    10.0%  host:ntdll.dll
+       20.0%  anon:0x7fdffMB
+       20.0%  kernel32.dll+0x59000
+       10.0%  host:ntdll.so:*ntdll.so[+5c8e8]
+       10.0%  exe:0x12ac0b0
+       10.0%  host:libc.so:select
+
+== BackgroundThrea: 10 samples (0.0%)
+    90.0%  guest:exe
+    10.0%  jit:unresolved
+       20.0%  exe:0x35e4070
+       20.0%  exe:0x35d24d0
+       20.0%  exe:0x35b5e60
+       10.0%  exe:0x35c7440
+       10.0%  exe:0x35edf90
+
+== IoDispatcher: 1 samples (0.0%)
+   100.0%  guest:exe
+      100.0%  exe:0x19e9f20
+
+== dxvk-frame: 1 samples (0.0%)
+   100.0%  host:libc.so
+      100.0%  host:libc.so:syscall
+
+== hottest, all threads
+    5.88%  exe:0xb5c250
+    2.54%  host:[vdso]:__kernel_clock_gettime
+    1.77%  host:libc.so:getrusage
+    1.72%  anon:0x7fdffMB
+    1.60%  host:ucrtbase.dll+0xf0300
+    1.44%  exe:0x2251c50
+    1.02%  host:ntdll.dll+0xb8d00
+    1.02%  exe:0xb59960
+    0.83%  host:libc.so:sched_yield
+    0.74%  host:d3d11.dll:*d3d11.dll[+13b548]
+    0.60%  exe:0xb492e0
+    0.54%  exe:0x207a7a0
+    0.48%  exe:0xb47af0
+    0.48%  exe:0xb3e190
+    0.46%  exe:0x7c2a60
+    0.46%  exe:0xb93d60
+    0.46%  kernel32.dll+0x56000
+    0.46%  host:libarm64ecfex.dll:*libarm64ecfex.dll[+11bdd4]
+    0.43%  host:d3d11.dll:*d3d11.dll[+13ba04]
+    0.43%  exe:0x4208580
+    0.43%  exe:0x420c2c0
+    0.40%  exe:0x7c1fa0
+    0.38%  host:ntdll.so:NtYieldExecution
+    0.37%  host:libc.so:__memcpy_aarch64_simd
+    0.37%  exe:0x7c34f0
+
+== categories (cores = samples / 15 s / 1000 Hz)
+   RenderThread        0.55 cores | game code (FEX) 45% | DXVK 17% | timing/yield 12% | Wine PE DLLs 9% | FEX runtime 7% | Vulkan driver 5% | Wine unix + libc 5%
+   Foreground Work     0.25 cores | game code (FEX) 85% | Wine PE DLLs 6% | Wine unix + libc 4% | FEX runtime 3% | timing/yield 2% | DXVK 1% | other 0%
+   Background Work     0.18 cores | game code (FEX) 84% | Wine PE DLLs 6% | Wine unix + libc 4% | FEX runtime 4% | timing/yield 1% | DXVK 0% | other 0%
+   GameThread          0.17 cores | game code (FEX) 82% | Wine unix + libc 7% | Wine PE DLLs 6% | FEX runtime 5% | timing/yield 1% | other 0%
+   dxvk-cs             0.11 cores | Vulkan driver 47% | DXVK 42% | Wine unix + libc 7% | Wine PE DLLs 4% | other 0%
+   AudioMixerRende     0.04 cores | game code (FEX) 71% | Wine PE DLLs 20% | Wine unix + libc 4% | FEX runtime 4% | timing/yield 1% | other 0%
+   dxvk-queue          0.02 cores | Vulkan driver 38% | DXVK 32% | Wine PE DLLs 18% | Wine unix + libc 12% | timing/yield 0%
+   dxvk-submit         0.01 cores | Vulkan driver 49% | Wine unix + libc 28% | DXVK 13% | Wine PE DLLs 7% | timing/yield 2% | other 1%

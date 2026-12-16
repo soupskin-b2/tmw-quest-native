@@ -1,0 +1,23 @@
+Cmdline: /system/bin/simpleperf record -m 8 -p 30401 -e cpu-clock -f 1000 --duration 15 -o files/fexprof.data
+Arch: arm64
+Event: cpu-clock (type 1, config 0)
+Samples: 14126
+Event count: 14126000000
+
+Overhead  Sample  Command          Shared Object
+58.18%    8219    linker64         unknown
+15.86%    2240    Foreground Work  unknown
+6.42%     907     Background Work  unknown
+4.79%     676     RenderThread 0   unknown
+3.22%     455     AudioMixerRende  unknown
+1.43%     202     linker64         /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-windows/libarm64ecfex.dll
+0.96%     135     UnknownThreadPo  unknown
+0.87%     123     linker64         /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/ntdll.so
+0.84%     118     linker64         /apex/com.android.runtime/lib64/bionic/libc.so
+0.71%     101     RenderThread 0   /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/ntdll.so
+0.58%     82      RenderThread 0   /apex/com.android.runtime/lib64/bionic/libc.so
+0.47%     66      Foreground Work  /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/ntdll.so
+0.46%     65      FAudio_AudioCli  unknown
+0.44%     62      RTHeartBeat 0    unknown
+0.42%     59      linker64         /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/win32u.so
+0.33%     46      Background Work  /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/ntdll.so

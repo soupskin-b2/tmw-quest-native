@@ -1,0 +1,32 @@
+Cmdline: /system/bin/simpleperf record -m 8 -p 23345 -e cpu-clock -f 1000 --duration 15 -o files/fexprof.data
+Arch: arm64
+Event: cpu-clock (type 1, config 0)
+Samples: 20355
+Event count: 20355000000
+
+Overhead  Sample  Command          Shared Object
+23.09%    4699    RenderThread 0   unknown
+16.95%    3451    Foreground Work  unknown
+12.39%    2521    Background Work  unknown
+11.11%    2261    linker64         unknown
+6.57%     1338    RenderThread 0   /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/dxvk/aarch64-windows/d3d11.dll
+3.66%     745     dxvk-cs          /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/libvulkan_freedreno.so
+3.51%     715     dxvk-cs          /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/dxvk/aarch64-windows/d3d11.dll
+2.63%     536     AudioMixerRende  unknown
+2.63%     536     RenderThread 0   /apex/com.android.runtime/lib64/bionic/libc.so
+2.24%     455     RenderThread 0   /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/ntdll.so
+2.15%     437     RenderThread 0   [vdso]
+1.24%     253     RenderThread 0   /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-windows/libarm64ecfex.dll
+1.10%     223     RenderThread 0   /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/libvulkan_freedreno.so
+1.05%     214     RenderThread 0   /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/winevulkan.so
+0.58%     118     dxvk-queue       /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/libvulkan_freedreno.so
+0.48%     98      Foreground Work  /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/ntdll.so
+0.48%     98      dxvk-queue       /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/dxvk/aarch64-windows/d3d11.dll
+0.44%     89      linker64         /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-windows/libarm64ecfex.dll
+0.43%     87      Foreground Work  /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-windows/libarm64ecfex.dll
+0.42%     85      dxvk-cs          /apex/com.android.runtime/lib64/bionic/libc.so
+0.36%     74      Foreground Work  [vdso]
+0.35%     72      Background Work  /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/ntdll.so
+0.35%     71      FAudio_AudioCli  unknown
+0.32%     65      dxvk-queue       unknown
+0.31%     63      linker64         /data/data/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/ntdll.so
