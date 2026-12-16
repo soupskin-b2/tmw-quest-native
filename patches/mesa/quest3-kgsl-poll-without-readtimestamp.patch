@@ -1,0 +1,41 @@
+Subject: [PATCH] tu/kgsl: poll timestamps with WAITTIMESTAMP_CTXTID when READTIMESTAMP is denied (Horizon OS)
+
+---
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -881,11 +881,31 @@
+       .type = KGSL_TIMESTAMP_RETIRED,
+    };
+ 
+-   if (safe_ioctl(device->fd, IOCTL_KGSL_CMDSTREAM_READTIMESTAMP_CTXTID, &read))
+-      return vk_errorf(device, VK_ERROR_UNKNOWN, "KGSL timestamp read failed: context %u, timestamp %u, errno %d (%s)",
+-                       context_id, timestamp, errno, strerror(errno));
++   /* Horizon OS (Quest 3) SELinux denies CMDSTREAM_READTIMESTAMP_CTXTID (0x16)
++    * to untrusted apps. Once denied, poll with WAITTIMESTAMP_CTXTID and a 0 ms
++    * timeout instead: the kernel checks the retired timestamp once and returns
++    * -ETIMEDOUT without sleeping if it has not been reached.
++    */
++   static bool read_denied = false;
+ 
+-   return timestamp_cmp(read.timestamp, timestamp) ? VK_SUCCESS : VK_TIMEOUT;
++   if (!read_denied) {
++      if (!safe_ioctl(device->fd, IOCTL_KGSL_CMDSTREAM_READTIMESTAMP_CTXTID, &read))
++         return timestamp_cmp(read.timestamp, timestamp) ? VK_SUCCESS : VK_TIMEOUT;
++      if (errno != EACCES && errno != EPERM)
++         return vk_errorf(device, VK_ERROR_UNKNOWN, "KGSL timestamp read failed: context %u, timestamp %u, errno %d (%s)",
++                          context_id, timestamp, errno, strerror(errno));
++      mesa_logi("kgsl: READTIMESTAMP_CTXTID denied (errno %d), polling with WAITTIMESTAMP_CTXTID", errno);
++      read_denied = true;
++   }
++
++   struct kgsl_device_waittimestamp_ctxtid wait = {
++      .context_id = context_id,
++      .timestamp = timestamp,
++      .timeout = 0,
++   };
++   if (safe_ioctl(device->fd, IOCTL_KGSL_DEVICE_WAITTIMESTAMP_CTXTID, &wait) == 0)
++      return VK_SUCCESS;
++   return kgsl_timestamp_error(device, context_id, timestamp, "poll", errno);
+ }
+ 
+ /* safe_ioctl is not enough as restarted waits would not adjust the timeout

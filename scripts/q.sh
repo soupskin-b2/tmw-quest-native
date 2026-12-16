@@ -15,6 +15,8 @@ case "${1:-}" in
   top) sh "dumpsys activity activities | grep -m1 topResumedActivity" ;;
   start)
     "$0" prep >/dev/null
+    # Horizon's shell re-delivers to a live RunActivity panel, which ignores the new intent.
+    sh "am force-stop $PKG"
     exe="$2"; set_extra="$(IFS='|'; echo "${*:4}")"
     A logcat -c
     sh "am start -n $PKG/.debug.RunActivity --es exe '$exe' --es args '${3:-}' --es set '$set_extra'" >/dev/null
