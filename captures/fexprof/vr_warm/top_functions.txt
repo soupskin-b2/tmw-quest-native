@@ -1,0 +1,75 @@
+ 6.09%  exe:0xb5c250  (913 B, 253 insns, 10 distinct callees)
+    calls 0xb3e190 x3 (812 B)
+    calls 0xb5ae60 x2 (231 B)
+    calls 0xb9ccd0 x1 (164 B)
+    calls 0xbc3b10 x1 (39 B)
+    calls 0xb3da80 x1 (761 B)
+    calls 0xb3e4c0 x1 (761 B)
+ 1.50%  exe:0x2251c50  (863 B, 216 insns, 9 distinct callees)
+    str "G:\UEAS_Release_V6\Engine\Source\Runtime\Windows\D3D11RHI\Private\D3D11Query.cpp"
+    str "Result"
+ 1.03%  exe:0xb59960  (344 B, 103 insns, 0 distinct callees)
+ 0.67%  exe:0xb492e0  (512 B, 214 insns, 1 distinct callees)
+    calls 0x5fca240 x1 (30 B)
+ 0.53%  exe:0x207a7a0  (5235 B, 1290 insns, 32 distinct callees)
+    calls 0x2075210 x21 (456 B)
+    calls 0xb68090 x7 (40 B)  L"Trying to resize TArray to an invalid size of %llu" | "G:\UEAS_Release_V6\Engine\Source\Runtime\Core\Private\Containers\ContainerHelpers.cpp"
+    calls 0x1b1c580 x5 (106 B)
+    calls 0x1b1d540 x3 (512 B)
+    calls 0x347fc90 x2 (512 B)
+    calls 0x361a7e0 x2 (512 B)  L"PlayWorldBeingCreated" | L"Engine" | L"(World Being Created)"
+ 0.51%  exe:0x7c2a60  (512 B, 92 insns, 0 distinct callees)
+ 0.50%  exe:0xb47af0  (430 B, 113 insns, 2 distinct callees)
+    calls 0xb492e0 x1 (512 B)
+    calls 0xb652b0 x1 (349 B)
+ 0.45%  exe:0xb93d60  (485 B, 133 insns, 2 distinct callees)
+    calls 0x5fd66bb x1 (512 B)
+    calls 0xb93f50 x1 (683 B)  L"FMallocBinned2 Attempt to realloc an unrecognized block %p   canary == 0x%x != 0x%x" | "G:\UEAS_Release_V6\Engine\Source\Runtime\Core\Private\HAL\MallocBinned2.cpp" | L"FMallocBinned2 Attempt to realloc an unrecognized block %p"
+ 0.43%  exe:0x7c1fa0  (512 B, 90 insns, 0 distinct callees)
+ 0.40%  exe:0xb3e190  (812 B, 230 insns, 2 distinct callees)
+    calls 0xb49030 x2 (290 B)
+    calls 0x5fca2c8 x1 (512 B)
+ 0.39%  exe:0x2433c40  (4385 B, 1088 insns, 53 distinct callees)
+    str L"Graph Epilogue"
+    str L"FRDGBuilder::Compile"
+    str L"FRDGBuilder::CompilePassBarriers"
+    str L"FRDGBuilder::SetupParallelExecute"
+    str L"DispatchParallelExecute"
+ 0.38%  exe:0xb93370  (236 B, 65 insns, 0 distinct callees)
+ 0.35%  exe:0x4208580  (12536 B, 3039 insns, 227 distinct callees)
+    str L"Unknown op code 0x%02x"
+    str "G:\UEAS_Release_V6\Engine\Source\Runtime\VectorVM\Private\VectorVM.cpp"
+ 0.31%  exe:0xb91e40  (164 B, 49 insns, 0 distinct callees)
+ 0.31%  exe:0x22410c0  (1158 B, 296 insns, 1 distinct callees)
+    calls 0x2254ba0 x1 (264 B)
+ 0.31%  exe:0x1899b90  (2041 B, 540 insns, 2 distinct callees)
+    calls 0x5fd66bb x12 (512 B)
+    calls 0x18913e0 x4 (247 B)
+ 0.28%  exe:0x2241550  (1158 B, 295 insns, 1 distinct callees)
+    calls 0x2254ba0 x1 (264 B)
+ 0.28%  exe:0x7c34f0  (512 B, 99 insns, 0 distinct callees)
+ 0.26%  exe:0x23d1300  (478 B, 124 insns, 6 distinct callees)
+    str L"RHIThread"
+    str L"RenderingThread"
+    str L"GameThread"
+    str L"Parallel"
+ 0.24%  exe:0xcfd100  (164 B, 41 insns, 3 distinct callees)
+    calls 0xb3a3d0 x1 (512 B)
+    calls 0xccf6d0 x1 (154 B)
+    calls 0xbae6c0 x1 (244 B)
+ 0.24%  exe:0x420c2c0  (512 B, 137 insns, 0 distinct callees)
+ 0.23%  exe:0x39c3a70  (14228 B, 3153 insns, 26 distinct callees)
+    str "Overflow in exponent operation"
+    str "Null pointer access"
+    str "Invalid enum value passed to switch"
+    str "Unknown exception"
+    str "Unbound function called"
+    str "Divide by zero"
+    str "Overflow in integer division"
+ 0.22%  exe:0xbae6c0  (244 B, 67 insns, 2 distinct callees)
+    calls 0x5fca868 x1 (152 B)
+    calls 0xbbf970 x1 (176 B)
+ 0.21%  exe:0xb47d80  (258 B, 61 insns, 0 distinct callees)
+ 0.20%  exe:0xb68890  (1422 B, 397 insns, 5 distinct callees)
+    str L"Consumed %d lock free links; there are no more."
+    str "G:\UEAS_Release_V6\Engine\Source\Runtime\Core\Private\Containers\LockFreeList.cpp"
