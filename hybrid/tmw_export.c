@@ -1,0 +1,338 @@
+/* tmw_export.c - Branch B in-process exporter (injected into TheMidnightWalk-Win64-Shipping.exe by tmw_launch.exe).
+ *
+ * Bring-up (Stage 1a): locate FNamePool + GUObjectArray from data invariants (same method as the Python probe),
+ * find the live UGameEngine object, swap its vtable's Tick slot (slot 95, rva 0x2fbdc90) for PreTick/PostTick
+ * hooks, count ticks and log. Snapshot writing (tmw_contract.h) is added on top of this in Stage 1b.
+ *
+ * Env:
+ *   TMW_EXPORT_LOG=<file>       log path (default: <dll dir>\tmw_export.log)
+ *   TMW_SNAP_FRAME=<n>          frame n (1-based tick after hook install): log a one-line state summary
+ *   TMW_EXPORT_HOOK_TICK=0      do not install the Tick hook (reflection check only)
+ */
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdarg.h>
+
+#include "../contract/tmw_contract.h"
+
+#define EXPORT __declspec(dllexport)
+#define RVA_UGAMEENGINE_TICK 0x2fbdc90u   /* UGameEngine::Tick */
+#define UGE_TICK_SLOT 95u                  /* slot index of Tick in the UGameEngine vtable (live-verified) */
+#define VTBL_COPY_ENTRIES 0x400u
+
+static HMODULE g_self;
+static uint8_t *g_base;
+static size_t g_mod_size;
+static FILE *g_log;
+static volatile LONG g_inited;
+
+/* ------------------------------------------------------------------ logging */
+static void logf_(const char *fmt, ...) {
+    if (!g_log) return;
+    va_list ap; va_start(ap, fmt);
+    vfprintf(g_log, fmt, ap); va_end(ap);
+    fputc('\n', g_log); fflush(g_log);
+}
+
+static void open_log(void) {
+    wchar_t path[MAX_PATH * 2]; wchar_t env[MAX_PATH * 2];
+    DWORD n = GetEnvironmentVariableW(L"TMW_EXPORT_LOG", env, MAX_PATH * 2);
+    if (n > 0 && n < MAX_PATH * 2) wcscpy(path, env);
+    else {
+        GetModuleFileNameW(g_self, path, MAX_PATH * 2);
+        wchar_t *s = wcsrchr(path, L'\\'); if (s) *(s + 1) = 0;
+        wcscat(path, L"tmw_export.log");
+    }
+    g_log = _wfopen(path, L"w");
+}
+
+/* ------------------------------------------------------------------ FNamePool / GUObjectArray */
+#define CHUNK_SIZE 65536u
+#define OBJ_ITEM   24u
+
+static uint64_t g_name_blocks;   /* address of FNamePool::Entries.Blocks[0] */
+static uint64_t g_objects_struct; /* address of FObjectArray (FChunkedFixedUObjectArray) */
+static uint64_t g_objects_chunks; /* Objects pointer */
+static int32_t g_max_elements, g_num_elements;
+
+struct name_cache_slot { uint32_t ci; char *s; };
+static struct name_cache_slot *g_name_cache;   /* 1<<17 slots */
+
+/* Read a NUL-terminated-ish string name from FNamePool into buf (at most cap-1 chars). */
+static const char *ue_name_into(char *buf, size_t cap, uint32_t ci, uint32_t number) {
+    uint32_t block = ci >> 16, off = (ci & 0xFFFFu) * 2u;
+    uint64_t bp = 0;
+    memcpy(&bp, (void *)(uintptr_t)(g_name_blocks + 8ull * block), 8);
+    if (!bp) { snprintf(buf, cap, "?"); return buf; }
+    uint16_t hdr = 0; memcpy(&hdr, (void *)(uintptr_t)(bp + off), 2);
+    int wide = hdr & 1; uint32_t len = hdr >> 6;
+    if (len > 1023) len = 1023;
+    size_t o = 0;
+    if (wide) {
+        const uint16_t *w = (const uint16_t *)(uintptr_t)(bp + off + 2);
+        for (uint32_t i = 0; i < len && o + 2 < cap; i++) buf[o++] = (w[i] < 0x80) ? (char)w[i] : '?';
+    } else {
+        const char *c = (const char *)(uintptr_t)(bp + off + 2);
+        for (uint32_t i = 0; i < len && o + 1 < cap; i++) buf[o++] = c[i];
+    }
+    buf[o] = 0;
+    if (number > 0) { size_t l = o; snprintf(buf + l, cap - l, "_%u", number - 1); }
+    return buf;
+}
+
+static const char *ue_name(uint32_t ci, uint32_t number) {
+    static _Thread_local char tbuf[4][1100]; static _Thread_local int ti;
+    char *out = tbuf[ti = (ti + 1) & 3];
+    if (number == 0 && g_name_cache) {
+        uint32_t h = (ci * 2654435761u) >> 15 & ((1u << 17) - 1u);
+        for (int p = 0; p < 64; p++) {
+            struct name_cache_slot *sl = &g_name_cache[(h + p) & ((1u << 17) - 1u)];
+            if (sl->ci == ci + 1 && sl->s) return sl->s;
+            if (!sl->s) {
+                char tmp[1100]; ue_name_into(tmp, sizeof(tmp), ci, 0);
+                sl->ci = ci + 1; sl->s = _strdup(tmp);
+                return sl->s;
+            }
+        }
+    }
+    return ue_name_into(out, 1100, ci, number);
+}
+
+static void fname_str(uint64_t fname_ptr, char *buf, size_t cap, uint32_t *ci_out, uint32_t *num_out) {
+    uint32_t ci = 0, num = 0;
+    memcpy(&ci, (void *)(uintptr_t)fname_ptr, 4);
+    memcpy(&num, (void *)(uintptr_t)(fname_ptr + 4), 4);
+    if (ci_out) *ci_out = ci;
+    if (num_out) *num_out = num;
+    int n = snprintf(buf, cap, "%s", ue_name(ci, num));
+    (void)n;
+}
+
+/* scan helper: is [a, a+n) readable? (VirtualQuery walk) */
+struct region { uint8_t *base; size_t size; DWORD prot; };
+
+static int scan_module_for_block0(uint8_t **pat_addr_out) {
+    /* FNamePool block 0 lives on the process heap (allocated at engine start, not in the image): scan readable
+       committed regions. Layout: <hdr2>None<hdr2>ByteProperty<hdr2>IntProperty ... */
+    uint8_t *p = (uint8_t *)(uintptr_t)0x10000;
+    const uintptr_t limit = 0x7FFFFFFF0000ull;
+    while ((uintptr_t)p < limit) {
+        MEMORY_BASIC_INFORMATION mbi;
+        if (!VirtualQuery(p, &mbi, sizeof(mbi))) { p += 0x10000; continue; }
+        uint8_t *rb = (uint8_t *)mbi.BaseAddress, *re = rb + mbi.RegionSize;
+        DWORD prot = mbi.Protect;
+        int readable = (prot & (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) && !(prot & PAGE_GUARD) && !(prot & PAGE_NOACCESS);
+        if (mbi.State == MEM_COMMIT && readable && mbi.RegionSize >= 64) {
+            uint8_t *q = rb + 8;
+            while (q + 26 < re) {
+                uint8_t *b = (uint8_t *)memchr(q, 'B', (size_t)(re - q - 26));
+                if (!b) break;
+                if (memcmp(b, "ByteProperty", 12) == 0 && memcmp(b - 6, "None", 4) == 0 && memcmp(b + 14, "IntProperty", 11) == 0) {
+                    *pat_addr_out = b - 8; return 1;
+                }
+                q = b + 1;
+            }
+        }
+        if ((uintptr_t)re <= (uintptr_t)p) break;
+        p = re;
+    }
+    return 0;
+}
+
+static int find_name_pool(void) {
+    uint8_t *pat = NULL;
+    if (!scan_module_for_block0(&pat)) { static int once; if (!once++) logf_("name pool: block0 pattern not found"); return 0; }
+    uint64_t block0 = (uint64_t)(uintptr_t)pat;
+    /* search module writable regions for the pointer value block0, 8-byte aligned */
+    uint8_t *p = g_base, *end = g_base + g_mod_size;
+    while (p < end) {
+        MEMORY_BASIC_INFORMATION mbi;
+        if (!VirtualQuery(p, &mbi, sizeof(mbi))) break;
+        uint8_t *rb = (uint8_t *)mbi.BaseAddress, *re = rb + mbi.RegionSize;
+        if (mbi.State == MEM_COMMIT && mbi.Type == MEM_IMAGE && (mbi.Protect & (PAGE_READWRITE | PAGE_WRITECOPY)) && !(mbi.Protect & PAGE_GUARD)) {
+            for (uint8_t *q = rb; q + 8 <= re; q += 8) {
+                uint64_t v; memcpy(&v, q, 8);
+                if (v == block0) { g_name_blocks = (uint64_t)(uintptr_t)q; return 1; }
+            }
+        }
+        p = re;
+    }
+    { static int once; if (!once++) logf_("name pool: Blocks[0] pointer to %llx not found", (unsigned long long)block0); }
+    return 0;
+}
+
+static int find_guobjectarray(void) {
+    uint8_t *p = g_base, *end = g_base + g_mod_size;
+    while (p < end) {
+        MEMORY_BASIC_INFORMATION mbi;
+        if (!VirtualQuery(p, &mbi, sizeof(mbi))) break;
+        uint8_t *rb = (uint8_t *)mbi.BaseAddress, *re = rb + mbi.RegionSize;
+        if (mbi.State == MEM_COMMIT && mbi.Type == MEM_IMAGE && (mbi.Protect & (PAGE_READWRITE | PAGE_WRITECOPY)) && !(mbi.Protect & PAGE_GUARD)) {
+            for (uint8_t *q = rb; q + 32 <= re; q += 8) {
+                const int32_t *a = (const int32_t *)q;
+                int32_t mx = a[4], num = a[5], mxc = a[6], nc = a[7];
+                if (mx >= 100000 && mx <= (8 << 20) && num >= 10000 && num <= mx &&
+                    mxc == (mx + (int32_t)CHUNK_SIZE - 1) / (int32_t)CHUNK_SIZE && nc == (num + (int32_t)CHUNK_SIZE - 1) / (int32_t)CHUNK_SIZE) {
+                    uint64_t objs; memcpy(&objs, q, 8);
+                    if (objs < 0x10000) continue;
+                    g_objects_struct = (uint64_t)(uintptr_t)q; g_objects_chunks = objs;
+                    g_max_elements = mx; g_num_elements = num;
+                    return 1;
+                }
+            }
+        }
+        p = re;
+    }
+    { static int once; if (!once++) logf_("guobjectarray pattern not found"); }
+    return 0;
+}
+
+static uint32_t obj_num_now(void);
+static uint64_t obj_at(uint32_t idx) {
+    if (idx >= (uint32_t)g_max_elements) return 0;
+    if (idx >= obj_num_now()) return 0;
+    uint64_t chunk = 0;
+    memcpy(&chunk, (void *)(uintptr_t)(g_objects_chunks + 8ull * (idx / CHUNK_SIZE)), 8);
+    if (!chunk) return 0;
+    uint64_t o = 0; memcpy(&o, (void *)(uintptr_t)(chunk + (uint64_t)OBJ_ITEM * (idx % CHUNK_SIZE)), 8);
+    return o;
+}
+static uint32_t obj_num_now(void) { int32_t n = 0; memcpy(&n, (void *)(uintptr_t)(g_objects_struct + 20), 4); return (uint32_t)n; }
+static uint32_t obj_flags(uint64_t o) { uint32_t f; memcpy(&f, (void *)(uintptr_t)(o + 0x08), 4); return f; }
+static uint64_t obj_class(uint64_t o) { uint64_t c; memcpy(&c, (void *)(uintptr_t)(o + 0x10), 8); return c; }
+static uint64_t obj_outer(uint64_t o) { uint64_t c; memcpy(&c, (void *)(uintptr_t)(o + 0x20), 8); return c; }
+static const char *obj_name(uint64_t o) {
+    char b[1100]; fname_str(o + 0x18, b, sizeof(b), NULL, NULL);
+    static _Thread_local char t[4][1100]; static _Thread_local int ti;
+    char *out = t[ti = (ti + 1) & 3]; strcpy(out, b); return out;
+}
+static const char *class_name_of_obj(uint64_t o) { return obj_name(obj_class(o)); }
+static int class_chain_has(uint64_t cls, const char *want, int maxd) {
+    for (int d = 0; cls && d < maxd; d++) {
+        if (strcmp(obj_name(cls), want) == 0) return 1;
+        uint64_t sup; memcpy(&sup, (void *)(uintptr_t)(cls + 0x40), 8); cls = sup;
+    }
+    return 0;
+}
+static int is_a(uint64_t o, const char *cls) { return class_chain_has(obj_class(o), cls, 64); }
+
+static int reflection_init(void) {
+    if (!find_name_pool()) return 0;
+    if (!find_guobjectarray()) return 0;
+    uint64_t o0 = obj_at(0);
+    if (!o0) return 0;
+    char b[1100]; fname_str(o0 + 0x18, b, sizeof(b), NULL, NULL);
+    if (strcmp(b, "/Script/CoreUObject") != 0) return 0;
+    return 1;
+}
+
+/* ------------------------------------------------------------------ Tick hook */
+typedef void (*tick_fn)(void *self, float dt, unsigned char idle);
+static tick_fn g_orig_tick;
+static void *g_engine_obj;
+static void **g_vtable_copy;
+static volatile uint64_t g_tick_no;
+static uint64_t g_snap_frame;
+
+static void pretick(uint64_t n) {
+    if (g_snap_frame && n == g_snap_frame) logf_("pretick frame %llu", (unsigned long long)n);
+}
+
+static void posttick(uint64_t n) {
+    if (g_snap_frame && n == g_snap_frame) logf_("posttick frame %llu world=%s", (unsigned long long)n, "?");
+    if ((n % 600) == 0) logf_("tick %llu", (unsigned long long)n);
+}
+
+static void hook_tick(void *self, float dt, unsigned char idle) {
+    uint64_t n = ++g_tick_no;
+    pretick(n);
+    g_orig_tick(self, dt, idle);
+    posttick(n);
+    if (n == 1) logf_("first tick ok");
+}
+
+static void *find_game_engine(void) {
+    uint32_t num = obj_num_now();
+    if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
+    for (uint32_t i = 0; i < num; i++) {
+        uint64_t o = obj_at(i);
+        if (!o) continue;
+        uint32_t fl = obj_flags(o);
+        if (fl & 0x30) continue;                       /* CDO / archetype */
+        uint64_t cls = obj_class(o);
+        if (!cls) continue;
+        if (strcmp(obj_name(cls), "GameEngine") == 0) return (void *)(uintptr_t)o;
+    }
+    return NULL;
+}
+
+static int install_hook(void *engine) {
+    void **vp = *(void ***)engine;
+    if (!vp) return 0;
+    tick_fn cur = (tick_fn)vp[UGE_TICK_SLOT];
+    uint64_t rva = (uint64_t)(uintptr_t)cur - (uint64_t)(uintptr_t)g_base;
+    logf_("engine %p vtable %p slot %u -> rva %llx", engine, (void *)vp, UGE_TICK_SLOT, (unsigned long long)rva);
+    if (rva != RVA_UGAMEENGINE_TICK) { logf_("slot rva mismatch, aborting hook"); return 0; }
+    g_vtable_copy = (void **)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, VTBL_COPY_ENTRIES * sizeof(void *));
+    if (!g_vtable_copy) return 0;
+    memcpy(g_vtable_copy, vp, VTBL_COPY_ENTRIES * sizeof(void *));
+    g_orig_tick = cur;
+    g_vtable_copy[UGE_TICK_SLOT] = (void *)hook_tick;
+    *(void ***)engine = g_vtable_copy;
+    g_engine_obj = engine;
+    return 1;
+}
+
+static DWORD WINAPI init_thread(LPVOID param) {
+    (void)param;
+    wchar_t env[64];
+    if (GetEnvironmentVariableW(L"TMW_SNAP_FRAME", env, 64) > 0) g_snap_frame = _wtoi64(env);
+    int hook_ok = 1;
+    if (GetEnvironmentVariableW(L"TMW_EXPORT_HOOK_TICK", env, 64) > 0 && env[0] == L'0') hook_ok = 0;
+
+    uint64_t t0 = GetTickCount64();
+    while (!reflection_init()) {
+        if (GetTickCount64() - t0 > 120000) { logf_("reflection init timeout"); return 0; }
+        Sleep(500);
+    }
+    logf_("reflection ok: names_blocks=%llx objects=%llx num=%d base=%p", (unsigned long long)g_name_blocks,
+          (unsigned long long)g_objects_struct, g_num_elements, g_base);
+    if (!hook_ok) { logf_("hook disabled by env"); return 0; }
+    void *engine = NULL;
+    while (!engine) {
+        if (GetTickCount64() - t0 > 120000) { logf_("GameEngine object not found"); return 0; }
+        engine = find_game_engine();
+        if (!engine) {
+            static uint64_t last_log;
+            if (GetTickCount64() - last_log > 5000) { last_log = GetTickCount64(); logf_("waiting for GameEngine: objs=%u", obj_num_now()); }
+            Sleep(200);
+        }
+    }
+    if (!install_hook(engine)) { logf_("hook install failed"); return 0; }
+    logf_("hook installed at tick %llu (waiting for ticks)", (unsigned long long)g_tick_no);
+    KillTimer(NULL, 0);
+    return 0;
+}
+
+BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
+    (void)reserved;
+    if (reason == DLL_PROCESS_ATTACH) {
+        g_self = inst;
+        DisableThreadLibraryCalls(inst);
+        g_base = (uint8_t *)GetModuleHandleW(NULL);
+        {
+            IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)g_base;
+            IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(g_base + dos->e_lfanew);
+            g_mod_size = nt->OptionalHeader.SizeOfImage;
+        }
+        open_log();
+        logf_("tmw_export attached base=%p size=%zx", g_base, g_mod_size);
+        HANDLE th = CreateThread(NULL, 0, init_thread, NULL, 0, NULL);
+        if (th) CloseHandle(th);
+    }
+    return TRUE;
+}

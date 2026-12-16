@@ -22,7 +22,7 @@
 static const unsigned char RHIINIT_JE_BYTES[6] = {0x0f, 0x84, 0x2a, 0x01, 0x00, 0x00};
 
 typedef LONG (NTAPI *NtQueryInformationProcess_fn)(HANDLE, ULONG, PVOID, ULONG, PULONG);
-typedef struct { PVOID reserved; PVOID peb; ULONG_PTR a, b; } PBI;
+typedef struct { PVOID reserved; PVOID peb; ULONG_PTR a, b, c; PVOID d; } PBI;   /* 48 bytes on x64 */
 
 static int rva_to_off(const unsigned char *img, uint32_t rva, uint32_t *off) {
     uint32_t pe = *(const uint32_t *)(img + 0x3c);
@@ -148,7 +148,17 @@ int wmain(int argc, wchar_t **wargv) {
         printf("tmw_launch: patched (flag/guard %02x %02x %02x %02x %02x %02x %02x %02x)\n", back[0], back[1], back[2], back[3], back[4], back[5], back[6], back[7]);
         fflush(stdout);
     }
+    {
+        struct keep_args *ka = (struct keep_args *)calloc(1, sizeof(*ka));
+        ka->h = pi.hProcess; ka->addr = base + RVA_MAXGROUPS;
+        if (do_patch) { HANDLE t = CreateThread(NULL, 0, keep_groups_thread, ka, 0, NULL); if (t) CloseHandle(t); }
+    }
+    ResumeThread(pi.hThread);
+    CloseHandle(pi.hThread);
+    /* Inject after the loader has initialised the process (injecting into a process suspended at its very first
+       instruction crashes it: the remote LoadLibraryW runs before the loader has finished). */
     if (do_inject) {
+        Sleep(600);
         wchar_t dllpath[MAX_PATH * 2];
         if (inject) wcscpy(dllpath, inject);
         else {
@@ -174,13 +184,6 @@ int wmain(int argc, wchar_t **wargv) {
         printf("tmw_launch: injected %ls -> module %lx\n", dllpath, modh); fflush(stdout);
         if (!modh) { fprintf(stderr, "tmw_launch: LoadLibraryW in target failed (bad arch or missing deps?)\n"); rc = 6; goto fail; }
     }
-    {
-        struct keep_args *ka = (struct keep_args *)calloc(1, sizeof(*ka));
-        ka->h = pi.hProcess; ka->addr = base + RVA_MAXGROUPS;
-        if (do_patch) { HANDLE t = CreateThread(NULL, 0, keep_groups_thread, ka, 0, NULL); if (t) CloseHandle(t); }
-    }
-    ResumeThread(pi.hThread);
-    CloseHandle(pi.hThread);
     WaitForSingleObject(pi.hProcess, INFINITE);
     DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code);
     printf("tmw_launch: game exited %lu\n", code);

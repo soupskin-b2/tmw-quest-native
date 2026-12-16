@@ -256,3 +256,25 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   Resp saved as gemini_resp5.txt when it arrives.
 - Next: tmw_export.dll Stage 1 (in-process reflection walker in C, Tick hook, .tmwsnap writer), test tmw_launch
   on PC hidden desktop; solve PBO + GPU Niagara activation state.
+
+### Stage 1 exporter bring-up (14:10-15:00)
+- Exe analysis (capstone): `UGameEngine::Tick` root rva **0x2fbdc90** (found via its UE_LOG literals
+  "UGameEngine::Tick.ViewportClosed" / "causeevent=" / "Negative delta time"). Live UGameEngine object
+  (menu: name `GameEngine_2147482607`, flags 0x40, class `GameEngine`) vptr rva 0x6986138; **Tick is vtable slot
+  95** (verified live with .oak/tmp/temp5/find_vtable.py). PE: imagebase 0x140000000, TimeDateStamp 0xb37cbc81.
+- `hybrid/tmw_launch.c` fixed: PROCESS_BASIC_INFORMATION must be 48 bytes on x64; DLL injection must happen AFTER
+  ResumeThread (+600 ms) - injecting into a process suspended at its first instruction fast-fails 0xc0000409.
+  Verified: `--no-patch` normal run and patched (-nullrhi, nullrhi_render) run: exe byte check, patches
+  (flag/guard 00..80), inject ok, game runs.
+- `hybrid/tmw_export.c` Stage 1a verified on PC hidden desktop (normal + patched nullrhi_render): FNamePool
+  block0 must be found by scanning process memory (it lives on the heap, not in the image; pattern
+  <hdr>None<hdr>ByteProperty<hdr>IntProperty with 2-byte headers); blocks[0] pointer in module data;
+  GUObjectArray pattern in module data (builds over time: retry until valid); obj_at must not gate on the stale
+  initial num (GameEngine object is index ~33k, created after our init snapshot) - use max_elements + live num.
+  Hook install log: "engine ... vtable ... slot 95 -> rva 2fbdc90 / hook installed / first tick ok"; pretick/posttick
+  fire (TMW_SNAP_FRAME=150 logged). Tick rate uncapped at FrameRateLimit=0.
+- Test script: .oak/tmp/temp5/test_launch.py [normal|patch] (ensures hidden desktop, runs tmw_launch, reads log,
+  kills game).
+- Next (Stage 1b): snapshot writer per tmw_contract.h: props/transform/section extraction ported from
+  ue_runtime_scene.py + statediff extras; PreTick writeback: zero 0x7e69630 when patched (env flag from launcher),
+  ViewLocationsRenderedLastFrame, UpdateLevelStreaming; PostTick: write `.tmwsnap` at TMW_SNAP_FRAME.

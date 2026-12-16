@@ -7,7 +7,7 @@ Design and data contract: `agents/reference/STATE_CONTRACT.md` (normative page),
 |---|---|
 | `contract/tmw_contract.h` | shared wire format (snapshot sections + feedback packet) |
 | `tmw_launch.c` | launcher: starts the game exe suspended, verifies the exe build, applies the in-memory `nullrhi_render` patches (CanEverRender static, RHIInit branch, dispatch limits), injects `tmw_export.dll`, resumes and waits. `--desktop <name>` starts the game on a hidden desktop (PC probes). |
-| `tmw_export.c` | (next) in-process exporter: GameThread hook, snapshot writer `.tmwsnap` / shared slot, feedback apply, LastRenderTime + view-location writeback, `UpdateLevelStreaming` call. |
+| `tmw_export.c` | in-process exporter. Stage 1a done: FNamePool/GUObjectArray discovery from data invariants, live `GameEngine` object lookup, vtable swap of the `UGameEngine::Tick` slot (slot 95, rva 0x2fbdc90) -> PreTick/PostTick hooks, tick counting, log (`TMW_EXPORT_LOG`). Stage 1b next: `.tmwsnap` writer + LastRenderTime/viewloc writeback + `UpdateLevelStreaming`. |
 
 Build: `bash hybrid/build.sh` -> `out/hybrid/`.
 
