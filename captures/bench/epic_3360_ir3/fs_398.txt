@@ -1,0 +1,1544 @@
+unnamed FRAG shader fs.43acf3496d949d26e19ce6bcd204e536 with blake3 c8df20e8066a564aa485b3800ebd45ae0d9c03d46f7e3e1fded2de22264b5f02:
+; num_ubos:           0
+; num_driver_params:  0
+; offsets:
+;   push_consts                c0.x (4 vec4)
+;   ubo_ranges                 c24.x (12 vec4)
+;   preamble                   c4.x (20 vec4)
+; ubo_state:
+;   num_enabled:      3
+;   range[0]:
+;     block:          1
+;     bindless_base:  2
+;     offset:         c24.x
+;     size:           4 vec4 (128b -> 192b)
+;   range[1]:
+;     block:          1
+;     bindless_base:  2
+;     offset:         c28.x
+;     size:           4 vec4 (0b -> 64b)
+;   range[2]:
+;     block:          2
+;     bindless_base:  2
+;     offset:         c32.x
+;     size:           4 vec4 (0b -> 64b)
+@in(r0.x)	in1 (wrmask=0xf)
+@const(c36.x)	0x0000ffff, 0x3a83126f, 0x3f7fbe77, 0x37c2a3f3
+@const(c37.x)	0x37f4b8f4, 0xb7a43a30, 0x38b1c0c2, 0xb8bd670c
+@const(c38.x)	0x38349bd4, 0xb8d42ac7, 0xb84f11ed, 0xb7e2da5b
+@const(c39.x)	0xb90010a1, 0x38b5aeb8, 0xb8e03793, 0x391d69a2
+@const(c40.x)	0x35b721a3, 0x38d1e2a8, 0x39066f52, 0xb82bd750
+@const(c41.x)	0x3932939e, 0xb93266f2, 0x38a627ff, 0xb93bd091
+@const(c42.x)	0xb8bb8c6a, 0xb838f532, 0xb95a3457, 0x39165955
+@const(c43.x)	0xb9362361, 0x397942d5, 0x36910154, 0x391f9840
+@const(c44.x)	0x39505283, 0xb885c449, 0x3985a83b, 0xb983658a
+@const(c45.x)	0x38eef769, 0xb9866467, 0xb9094476, 0xb879f094
+@const(c46.x)	0xb99a5606, 0x395321c4, 0xb97b1708, 0x39aa877d
+@const(c47.x)	0x3714d2d1, 0x3954e885, 0x398d9a9b, 0xb8b8d808
+@const(c48.x)	0x39b1cfe8, 0xb9aded4f, 0x391a5bb1, 0xb9ae7c78
+@const(c49.x)	0xb9363c7b, 0xb89a2c92, 0xb9c7b911, 0x39889676
+@const(c50.x)	0xb99f791d, 0x39d86423, 0x377bd9a4, 0x39846f4b
+@const(c51.x)	0x39b38969, 0xb8ef2369, 0x39ddbe0e, 0xb9d8c820
+@const(c52.x)	0x393bb181, 0xb9d62de9, 0xb964ab98, 0xb8b416b0
+@const(c53.x)	0xb9f5405a, 0x39a83b98, 0xb9c0d83a, 0x3a00ba29
+@const(c54.x)	0x36493181, 0x3d800000, 0x3f000000, 0x3f800000
+@const(c55.x)	0x3d17f7e5, 0x3d17bb73, 0x3d1784c0, 0x3d173bfe
+@const(c56.x)	0x3d16dd3e, 0x3d166652, 0x3d15d4ce, 0x3d1525f4
+@const(c57.x)	0x3d14568b, 0x3d1362c1, 0x3d1245f2, 0x3d10fa65
+@const(c58.x)	0x3d0f78db, 0x3d0db804, 0x3d0baf20, 0x3d095909
+@const(c59.x)	0x3d06b08d, 0x3d03b001, 0x3d00513b, 0x3cf91b01
+@const(c60.x)	0x3cf0bb09, 0x3ce772c1, 0x3cdd3120, 0x3cd1e405
+@const(c61.x)	0x3cc5784e, 0x3cb7da34, 0x3ca8f690, 0x3c98c755
+@const(c62.x)	0x3c8750bf, 0x3c692d6b, 0x3c413a74, 0x3c16d62c
+@const(c63.x)	0x3bd44f5f, 0x3b6fa1c1, 0x3b43e042, 0xd0d0d0d0
+shps #l156
+getone #l156
+stsc.u32 c[0], 0, 4
+(ss)nop
+stsc.u32 c[0], 0, 4
+ldc.u.offset0.4.imm.base2 r48.x, 10, 1
+ldc.u.offset0.4.imm.base2 r49.x, 0, 1
+ldc.u.offset0.1.imm.base2 r51.y, 1, 2
+mov.u32u32 r1.x, 0
+mova1 a1.x, 0
+(ss)and.b hr54.x, c0.x, c36.x
+(sy)(rpt1)cov.u32f32 (even)r50.z, (r)r48.x
+add.f r50.x, r49.x, r49.z
+add.f r50.y, r49.w, r49.y
+mul.f r51.z, r50.x, c36.y
+mul.f r52.x, r50.x, c36.z
+mul.f r51.w, r50.y, c36.y
+mul.f r52.y, r50.y, c36.z
+shr.b hr48.x, c0.x, 16
+mul.f r50.x, r50.x, r51.y
+cov.u16u32 r48.y, hr48.x
+(rpt3)mul.f r48.z, r50.x, (r)c36.w
+mul.f r50.y, r50.x, c37.w
+mul.f r51.y, r50.x, c38.w
+(rpt2)mul.f r52.z, r50.x, (r)c40.x
+(rpt3)mul.f r53.y, r50.x, (r)c40.w
+(rpt3)mul.f r54.y, r50.x, (r)c41.w
+(rpt1)mul.f r49.z, r50.x, (r)c44.y
+(ss)cov.u16u32 r1.y, hr54.x
+mul.f r51.x, r50.x, c38.z
+mul.f r48.x, r50.x, c42.w
+stc.u32 c[16], r50.z, 1
+stc.u32 c[17], r50.w, 1
+stc.u32 c[19], r51.z, 1
+stc.u32 c[21], r52.x, 1
+stc.u32 c[20], r51.w, 1
+stc.u32 c[22], r52.y, 1
+(ss)(rpt1)mul.f r50.z, r50.x, (r)c38.x
+mul.f r51.z, r50.x, c39.x
+mul.f r52.x, r50.x, c39.z
+mul.f r51.w, r50.x, c39.y
+mul.f r52.y, r50.x, c39.w
+stc.u32 c[23], r48.y, 1
+stc.u32 c[24], r48.z, 1
+stc.u32 c[25], r48.w, 1
+stc.u32 c[26], r49.x, 1
+stc.u32 c[27], r49.y, 1
+stc.u32 c[28], r50.y, 1
+(ss)(rpt2)mul.f r48.y, r50.x, (r)c43.x
+(rpt1)mul.f r49.x, r50.x, (r)c43.w
+mul.f r50.y, r50.x, c44.w
+stc.u32 c[32], r51.y, 1
+stc.u32 c[37], r52.z, 1
+stc.u32 c[31], r51.x, 1
+stc.u32 c[29], r50.z, 1
+stc.u32 c[30], r50.w, 1
+stc.u32 c[33], r51.z, 1
+(ss)mul.f r51.y, r50.x, c45.w
+mul.f r52.z, r50.x, c47.x
+mul.f r51.x, r50.x, c45.z
+(rpt1)mul.f r50.z, r50.x, (r)c45.x
+mul.f r51.z, r50.x, c46.x
+stc.u32 c[35], r52.x, 1
+stc.u32 c[34], r51.w, 1
+stc.u32 c[36], r52.y, 1
+stc.u32 c[38], r52.w, 1
+stc.u32 c[39], r53.x, 1
+stc.u32 c[40], r53.y, 1
+(ss)mul.f r52.x, r50.x, c46.z
+mul.f r51.w, r50.x, c46.y
+mul.f r52.y, r50.x, c46.w
+(rpt1)mul.f r52.w, r50.x, (r)c47.y
+mul.f r53.y, r50.x, c47.w
+stc.u32 c[41], r53.z, 1
+stc.u32 c[42], r53.w, 1
+stc.u32 c[43], r54.x, 1
+stc.u32 c[44], r54.y, 1
+stc.u32 c[45], r54.z, 1
+stc.u32 c[46], r54.w, 1
+(ss)(rpt2)mul.f r53.z, r50.x, (r)c48.x
+(rpt2)mul.f r54.y, r50.x, (r)c48.w
+stc.u32 c[47], r55.x, 1
+stc.u32 c[54], r49.z, 1
+stc.u32 c[55], r49.w, 1
+stc.u32 c[48], r48.x, 1
+stc.u32 c[49], r48.y, 1
+stc.u32 c[50], r48.z, 1
+(ss)mul.f r55.x, r50.x, c49.z
+(rpt1)mul.f r49.z, r50.x, (r)c51.y
+(rpt2)mul.f r48.x, r50.x, (r)c49.w
+stc.u32 c[51], r48.w, 1
+stc.u32 c[52], r49.x, 1
+stc.u32 c[53], r49.y, 1
+stc.u32 c[56], r50.y, 1
+stc.u32 c[60], r51.y, 1
+stc.u32 c[65], r52.z, 1
+(ss)mul.f r48.w, r50.x, c50.z
+(rpt1)mul.f r49.x, r50.x, (r)c50.w
+mul.f r50.y, r50.x, c51.w
+mul.f r51.y, r50.x, c52.w
+mul.f r52.z, r50.x, c54.x
+stc.u32 c[59], r51.x, 1
+stc.u32 c[57], r50.z, 1
+stc.u32 c[58], r50.w, 1
+stc.u32 c[61], r51.z, 1
+stc.u32 c[63], r52.x, 1
+stc.u32 c[62], r51.w, 1
+(ss)mul.f r51.x, r50.x, c52.z
+(rpt1)mul.f r50.z, r50.x, (r)c52.x
+mul.f r51.z, r50.x, c53.x
+mul.f r52.x, r50.x, c53.z
+mul.f r51.w, r50.x, c53.y
+stc.u32 c[64], r52.y, 1
+stc.u32 c[66], r52.w, 1
+stc.u32 c[67], r53.x, 1
+stc.u32 c[68], r53.y, 1
+stc.u32 c[69], r53.z, 1
+stc.u32 c[70], r53.w, 1
+(ss)mul.f r52.y, r50.x, c53.w
+stc.u32 c[71], r54.x, 1
+stc.u32 c[72], r54.y, 1
+stc.u32 c[73], r54.z, 1
+stc.u32 c[74], r54.w, 1
+stc.u32 c[75], r55.x, 1
+stc.u32 c[82], r49.z, 1
+stc.u32 c[83], r49.w, 1
+stc.u32 c[76], r48.x, 1
+stc.u32 c[77], r48.y, 1
+stc.u32 c[78], r48.z, 1
+stc.u32 c[79], r48.w, 1
+stc.u32 c[80], r49.x, 1
+stc.u32 c[81], r49.y, 1
+stc.u32 c[84], r50.y, 1
+stc.u32 c[88], r51.y, 1
+stc.u32 c[93], r52.z, 1
+stc.u32 c[87], r51.x, 1
+stc.u32 c[85], r50.z, 1
+stc.u32 c[86], r50.w, 1
+stc.u32 c[89], r51.z, 1
+stc.u32 c[91], r52.x, 1
+stc.u32 c[90], r51.w, 1
+(ss)nop
+stc.u32 c[92], r52.y, 1
+(rpt3)nop
+sam.s2en.uniform.base1 (f32)(xyzw)r63.x, r48.x, r1.x, a1.x
+(ss)mova1 a1.x, 96
+stc.u32 c[18], r1.y, 1
+(rpt4)nop
+ldc.4.k.imm.base2 c[a1.x], 8, 1
+(ss)mova1 a1.x, 112
+(rpt4)nop
+ldc.4.k.imm.base2 c[a1.x], 0, 1
+(ss)mova1 a1.x, 128
+(rpt4)nop
+ldc.4.k.imm.base2 c[a1.x], 0, 2
+(sy)(ss)shpe
+l156:
+(jp)(rpt1)cov.u32f32 r0.x, (last)(r)r0.x
+mova1 a1.x, 0
+(rpt1)mul.f r0.x, (last)(r)r0.x, c54.y
+nop
+add.f r1.x, r0.x, (neg)c4.x
+(nop1) add.f r1.y, r0.y, (neg)c4.y
+mul.f r1.x, (last)r1.x, c26.z
+(nop1) mul.f r1.y, (last)r1.y, c26.w
+max.f (sat)r1.z, r1.x, r1.x
+max.f (sat)r1.w, r1.y, r1.y
+mad.f32 r1.x, c28.z, r1.x, c28.x
+mad.f32 r1.z, c28.z, r1.z, c28.x
+mad.f32 r1.w, c28.w, r1.w, c28.y
+mad.f32 r1.y, c28.w, r1.y, c28.y
+max.f r1.z, (last)r1.z, c29.x
+max.f r1.w, (last)r1.w, c29.y
+dsx (f32)(x)r3.y, r1.x
+dsy (f32)(x)r3.z, r1.x
+cmps.f.lt hr4.x, r1.x, c4.w
+min.f r1.z, (last)r1.z, c29.z
+min.f r1.w, (last)r1.w, c29.w
+dsy (f32)(x)r3.w, r1.y
+dsx (f32)(x)r4.x, r1.y
+cmps.f.lt hr4.y, r1.y, c5.x
+cmps.f.lt hr6.x, c5.y, r1.x
+cmps.f.lt p0.x, c5.z, r1.y
+(nop1) or.b hr4.x, (last)hr4.x, (last)hr4.y
+alias.tex.b32.1 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c4.z
+sam.s2en.uniform.base1 (f32)(xyz)r2.y, r1.z, r40.x, a1.x
+nop
+(nop3) or.b p0.y, (last)hr6.x, (last)hr4.x
+(rpt1)nop
+brao p0.x, p0.y, #l203
+(ss)mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r1.z, (0x0)
+alias.tex.b32.0 r1.w, (0x0)
+alias.tex.b32.0 r2.x, r3.y
+alias.tex.b32.0 r2.y, r4.x
+alias.tex.b32.0 r2.z, r3.z
+alias.tex.b32.0 r2.w, r3.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r4.y, r1.x, r40.x, a1.x
+(sy)(rpt2)mul.f r5.x, (last)(r)r4.y, c55.x
+jump #l206
+l203:
+(jp)mov.u32u32 r5.x, 0
+mov.u32u32 r5.z, 0
+mov.u32u32 r5.y, 0
+l206:
+(jp)add.f r5.w, c6.x, r1.x
+add.f r0.z, c6.y, r1.y
+add.f r0.w, c6.z, r1.x
+(ss)add.f r1.z, c6.w, r1.y
+cmps.f.lt hr3.z, r5.w, c4.w
+cmps.f.lt hr3.w, r0.z, c5.x
+cmps.f.lt hr4.x, r0.w, c4.w
+cmps.f.lt hr4.y, r1.z, c5.x
+cmps.f.lt hr6.x, c5.y, r5.w
+cmps.f.lt hr6.y, c5.y, r0.w
+or.b hr3.z, (last)hr3.z, (last)hr3.w
+or.b hr4.y, (last)hr4.y, (last)hr4.x
+cmps.f.lt p0.x, c5.z, r0.z
+cmps.f.lt p0.y, c5.z, r1.z
+or.b p0.z, (last)hr3.z, (last)hr6.x
+or.b p0.w, (last)hr6.y, (last)hr4.y
+(sy)dsy (f32)(x)r3.y, r5.w
+dsx (f32)(x)r3.z, r5.w
+dsy (f32)(x)r3.w, r0.z
+dsx (f32)(x)r4.x, r0.z
+(rpt3)nop
+brao p0.x, p0.z, #l241
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.8 r6.x, r0.z
+alias.tex.b32.0 r6.y, (0x0)
+alias.tex.b32.0 r6.z, (0x0)
+alias.tex.b32.0 r6.w, r3.z
+alias.tex.b32.0 r7.x, r4.x
+alias.tex.b32.0 r7.y, r3.y
+alias.tex.b32.0 r7.z, r3.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r4.y, r5.w, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c55.x, (r)r4.y, (r)(last)r5.x
+l241:
+(ss)(jp)nop
+dsy (f32)(x)r5.w, r0.w
+dsy (f32)(x)r0.z, r1.z
+dsx (f32)(x)r1.w, r1.z
+dsx (f32)(x)r2.x, r0.w
+brao p0.y, p0.w, #l267
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.8 r1.x, r1.z
+alias.tex.b32.0 r1.y, (0x0)
+alias.tex.b32.0 r1.z, (0x0)
+alias.tex.b32.0 r1.w, r2.x
+alias.tex.b32.0 r2.x, r1.w
+alias.tex.b32.0 r2.y, r5.w
+alias.tex.b32.0 r2.z, r0.z
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r3.x, r0.w, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c55.y, (r)r3.x, (r)(last)r5.x
+l267:
+(jp)add.f r4.y, c7.z, r1.x
+(nop2) add.f r4.z, c7.w, r1.y
+cmps.f.lt p0.y, c5.z, r4.z
+(sy)add.f r3.w, c7.x, r1.x
+add.f r4.x, c7.y, r1.y
+cmps.f.lt hr11.z, r4.y, c4.w
+cmps.f.lt hr11.w, r4.z, c5.x
+cmps.f.lt hr9.z, r3.w, c4.w
+cmps.f.lt hr9.w, r4.x, c5.x
+dsy (f32)(x)r0.w, r3.w
+dsx (f32)(x)r1.z, r3.w
+cmps.f.lt hr1.y, c5.y, r4.y
+dsy (f32)(x)r1.w, r4.x
+dsx (f32)(x)r2.x, r4.x
+cmps.f.lt hr1.x, c5.y, r3.w
+or.b hr11.w, (last)hr11.w, (last)hr11.z
+or.b hr9.z, (last)hr9.z, (last)hr9.w
+cmps.f.lt p0.x, c5.z, r4.x
+or.b p0.w, (last)hr1.y, (last)hr11.w
+(nop3) or.b p0.z, (last)hr9.z, (last)hr1.x
+(rpt1)nop
+brao p0.x, p0.z, #l301
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r4.y, (0x0)
+alias.tex.b32.0 r4.z, (0x0)
+alias.tex.b32.0 r4.w, r1.z
+alias.tex.b32.0 r5.x, r2.x
+alias.tex.b32.0 r5.y, r0.w
+alias.tex.b32.0 r5.z, r1.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r3.x, r3.w, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c55.z, (r)r3.x, (r)(last)r5.x
+l301:
+(ss)(jp)nop
+dsx (f32)(x)r3.w, r4.z
+dsx (f32)(x)r4.x, r4.y
+dsy (f32)(x)r4.w, r4.z
+dsy (f32)(x)r5.w, r4.y
+brao p0.y, p0.w, #l318
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.6 r4.w, (0x0)
+alias.tex.b32.0 r5.x, (0x0)
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r5.z, r3.w
+alias.tex.b32.0 r6.x, r4.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r4.y, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c55.w, (r)r1.z, (r)(last)r5.x
+l318:
+(jp)add.f r3.x, c8.x, r1.x
+add.f r3.y, c8.y, r1.y
+add.f r3.z, c8.z, r1.x
+(ss)cmps.f.lt hr9.x, c5.y, r3.x
+cmps.f.lt p0.x, c5.z, r3.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr9.y, c5.y, r3.z
+dsx (f32)(x)r0.z, r3.y
+(sy)add.f r3.w, c8.w, r1.y
+dsx (f32)(x)r4.w, r3.x
+dsy (f32)(x)r5.w, r3.x
+dsy (f32)(x)r0.w, r3.y
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt p0.y, c5.z, r3.w
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+(nop1) or.b hr8.z, (last)hr8.z, (last)hr8.w
+or.b p0.z, (last)hr8.x, (last)hr9.x
+(nop3) or.b p0.w, (last)hr9.y, (last)hr8.z
+nop
+brao p0.z, p0.x, #l353
+mova1 a1.x, 0
+(rpt3)nop
+nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r4.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r5.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c56.x, (r)r1.z, (r)(last)r5.x
+l353:
+(ss)(jp)nop
+dsy (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.z
+dsx (f32)(x)r4.y, r3.z
+brao p0.w, p0.y, #l378
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r4.y
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.x
+alias.tex.b32.0 r5.y, r3.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c56.y, (r)r1.z, (r)(last)r5.x
+l378:
+(ss)(jp)add.f r3.z, c9.z, r1.x
+(nop1) add.f r3.w, c9.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c9.x, r1.x
+add.f r3.y, c9.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsy (f32)(x)r4.w, r3.x
+dsx (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.z, (last)hr8.z, (last)hr8.w
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.z
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.x, p0.z, #l412
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r5.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r4.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c56.z, (r)r1.z, (r)(last)r5.x
+l412:
+(ss)(jp)nop
+dsx (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.z
+dsy (f32)(x)r4.x, r3.w
+dsy (f32)(x)r4.y, r3.z
+brao p0.w, p0.y, #l430
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r3.y
+alias.tex.b32.0 r4.w, r3.x
+alias.tex.b32.0 r5.x, r4.y
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c56.w, (r)r1.z, (r)(last)r5.x
+l430:
+(ss)(jp)add.f r3.z, c10.z, r1.x
+(nop1) add.f r3.w, c10.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c10.x, r1.x
+add.f r3.y, c10.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsx (f32)(x)r4.w, r3.x
+dsy (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.z, (last)hr8.z, (last)hr8.w
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr8.z, (last)hr9.y
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.z, p0.x, #l465
+mova1 a1.x, 0
+(rpt3)nop
+nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r4.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r5.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c57.x, (r)r1.z, (r)(last)r5.x
+l465:
+(ss)(jp)nop
+dsy (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.z
+dsx (f32)(x)r4.y, r3.z
+brao p0.y, p0.w, #l490
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r4.y
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.x
+alias.tex.b32.0 r5.y, r3.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c57.y, (r)r1.z, (r)(last)r5.x
+l490:
+(ss)(jp)add.f r3.z, c11.z, r1.x
+(nop1) add.f r3.w, c11.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c11.x, r1.x
+add.f r3.y, c11.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsy (f32)(x)r4.w, r3.x
+dsx (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.w
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.x, p0.z, #l524
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r5.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r4.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c57.z, (r)r1.z, (r)(last)r5.x
+l524:
+(ss)(jp)nop
+dsx (f32)(x)r3.x, r3.z
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.w
+dsy (f32)(x)r4.y, r3.z
+brao p0.y, p0.w, #l542
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r3.x
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.y
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c57.w, (r)r1.z, (r)(last)r5.x
+l542:
+(ss)(jp)add.f r3.z, c12.z, r1.x
+(nop1) add.f r3.w, c12.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c12.x, r1.x
+add.f r3.y, c12.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsx (f32)(x)r4.w, r3.x
+dsy (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.w
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.z, p0.x, #l577
+mova1 a1.x, 0
+(rpt3)nop
+nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r4.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r5.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c58.x, (r)r1.z, (r)(last)r5.x
+l577:
+(ss)(jp)nop
+dsy (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.z
+dsx (f32)(x)r4.y, r3.z
+brao p0.w, p0.y, #l602
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r4.y
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.x
+alias.tex.b32.0 r5.y, r3.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c58.y, (r)r1.z, (r)(last)r5.x
+l602:
+(ss)(jp)add.f r3.z, c13.z, r1.x
+(nop1) add.f r3.w, c13.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c13.x, r1.x
+add.f r3.y, c13.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsy (f32)(x)r4.w, r3.x
+dsx (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.z, (last)hr8.z, (last)hr8.w
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.z
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.x, p0.z, #l636
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r5.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r4.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c58.z, (r)r1.z, (r)(last)r5.x
+l636:
+(ss)(jp)nop
+dsx (f32)(x)r3.x, r3.z
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.w
+dsy (f32)(x)r4.y, r3.z
+brao p0.w, p0.y, #l654
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r3.x
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.y
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c58.w, (r)r1.z, (r)(last)r5.x
+l654:
+(ss)(jp)add.f r3.z, c14.z, r1.x
+(nop1) add.f r3.w, c14.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c14.x, r1.x
+add.f r3.y, c14.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsx (f32)(x)r4.w, r3.x
+dsy (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.z, (last)hr8.z, (last)hr8.w
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr8.z, (last)hr9.y
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.z, p0.x, #l689
+mova1 a1.x, 0
+(rpt3)nop
+nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r4.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r5.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c59.x, (r)r1.z, (r)(last)r5.x
+l689:
+(ss)(jp)nop
+dsy (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.z
+dsx (f32)(x)r4.y, r3.z
+brao p0.w, p0.y, #l714
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r4.y
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.x
+alias.tex.b32.0 r5.y, r3.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c59.y, (r)r1.z, (r)(last)r5.x
+l714:
+(ss)(jp)add.f r3.z, c15.z, r1.x
+(nop1) add.f r3.w, c15.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c15.x, r1.x
+add.f r3.y, c15.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsy (f32)(x)r4.w, r3.x
+dsx (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.z, (last)hr8.z, (last)hr8.w
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr8.z, (last)hr9.y
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.z, p0.x, #l748
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r5.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r4.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c59.z, (r)r1.z, (r)(last)r5.x
+l748:
+(ss)(jp)nop
+dsx (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.z
+dsy (f32)(x)r4.x, r3.w
+dsy (f32)(x)r4.y, r3.z
+brao p0.y, p0.w, #l766
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r3.y
+alias.tex.b32.0 r4.w, r3.x
+alias.tex.b32.0 r5.x, r4.y
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c59.w, (r)r1.z, (r)(last)r5.x
+l766:
+(ss)(jp)add.f r3.z, c16.z, r1.x
+(nop1) add.f r3.w, c16.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c16.x, r1.x
+add.f r3.y, c16.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsx (f32)(x)r4.w, r3.x
+dsy (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr8.w, (last)hr9.y
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.z, p0.x, #l801
+mova1 a1.x, 0
+(rpt3)nop
+nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r4.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r5.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c60.x, (r)r1.z, (r)(last)r5.x
+l801:
+(ss)(jp)nop
+dsy (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.z
+dsx (f32)(x)r4.y, r3.z
+brao p0.w, p0.y, #l826
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r4.y
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.x
+alias.tex.b32.0 r5.y, r3.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c60.y, (r)r1.z, (r)(last)r5.x
+l826:
+(ss)(jp)add.f r3.z, c17.z, r1.x
+(nop1) add.f r3.w, c17.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c17.x, r1.x
+add.f r3.y, c17.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsy (f32)(x)r4.w, r3.x
+dsx (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.w
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.x, p0.z, #l860
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r5.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r4.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c60.z, (r)r1.z, (r)(last)r5.x
+l860:
+(ss)(jp)nop
+dsx (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.z
+dsy (f32)(x)r4.x, r3.w
+dsy (f32)(x)r4.y, r3.z
+brao p0.y, p0.w, #l878
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r3.y
+alias.tex.b32.0 r4.w, r3.x
+alias.tex.b32.0 r5.x, r4.y
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c60.w, (r)r1.z, (r)(last)r5.x
+l878:
+(ss)(jp)add.f r3.z, c18.z, r1.x
+(nop1) add.f r3.w, c18.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c18.x, r1.x
+add.f r3.y, c18.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsx (f32)(x)r4.w, r3.x
+dsy (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.x, (last)hr8.x, (last)hr8.y
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.w
+(nop3) or.b p0.z, (last)hr8.x, (last)hr9.x
+(rpt1)nop
+brao p0.x, p0.z, #l913
+mova1 a1.x, 0
+(rpt3)nop
+nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r4.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r5.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c61.x, (r)r1.z, (r)(last)r5.x
+l913:
+(ss)(jp)nop
+dsy (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.z
+dsx (f32)(x)r4.y, r3.z
+brao p0.w, p0.y, #l938
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r4.y
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.x
+alias.tex.b32.0 r5.y, r3.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c61.y, (r)r1.z, (r)(last)r5.x
+l938:
+(ss)(jp)add.f r3.z, c19.z, r1.x
+(nop1) add.f r3.w, c19.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c19.x, r1.x
+add.f r3.y, c19.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsy (f32)(x)r4.w, r3.x
+dsx (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.y, (last)hr8.y, (last)hr8.x
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.w
+(nop3) or.b p0.z, (last)hr8.y, (last)hr9.x
+(rpt1)nop
+brao p0.z, p0.x, #l972
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r5.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r4.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c61.z, (r)r1.z, (r)(last)r5.x
+l972:
+(ss)(jp)nop
+dsx (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.z
+dsy (f32)(x)r4.x, r3.w
+dsy (f32)(x)r4.y, r3.z
+brao p0.w, p0.y, #l990
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r3.y
+alias.tex.b32.0 r4.w, r3.x
+alias.tex.b32.0 r5.x, r4.y
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c61.w, (r)r1.z, (r)(last)r5.x
+l990:
+(ss)(jp)add.f r3.z, c20.z, r1.x
+(nop1) add.f r3.w, c20.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c20.x, r1.x
+add.f r3.y, c20.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsx (f32)(x)r4.w, r3.x
+dsy (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.y, (last)hr8.y, (last)hr8.x
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.w
+(nop3) or.b p0.z, (last)hr8.y, (last)hr9.x
+(rpt1)nop
+brao p0.x, p0.z, #l1025
+mova1 a1.x, 0
+(rpt3)nop
+nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r4.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r5.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c62.x, (r)r1.z, (r)(last)r5.x
+l1025:
+(ss)(jp)nop
+dsy (f32)(x)r3.x, r3.w
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.z
+dsx (f32)(x)r4.y, r3.z
+brao p0.y, p0.w, #l1050
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r4.y
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.x
+alias.tex.b32.0 r5.y, r3.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c62.y, (r)r1.z, (r)(last)r5.x
+l1050:
+(ss)(jp)add.f r3.z, c21.z, r1.x
+(nop1) add.f r3.w, c21.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c21.x, r1.x
+add.f r3.y, c21.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsy (f32)(x)r4.w, r3.x
+dsx (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.y, (last)hr8.y, (last)hr8.x
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.w
+(nop3) or.b p0.z, (last)hr8.y, (last)hr9.x
+(rpt1)nop
+brao p0.x, p0.z, #l1084
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r5.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r4.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c62.z, (r)r1.z, (r)(last)r5.x
+l1084:
+(ss)(jp)nop
+dsx (f32)(x)r3.x, r3.z
+dsx (f32)(x)r3.y, r3.w
+dsy (f32)(x)r4.x, r3.w
+dsy (f32)(x)r4.y, r3.z
+brao p0.y, p0.w, #l1102
+mova1 a1.x, 0
+(rpt4)nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r3.x
+alias.tex.b32.0 r4.w, r3.y
+alias.tex.b32.0 r5.x, r4.y
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c62.w, (r)r1.z, (r)(last)r5.x
+l1102:
+(ss)(jp)add.f r3.z, c22.z, r1.x
+(nop1) add.f r3.w, c22.w, r1.y
+cmps.f.lt hr9.y, c5.y, r3.z
+cmps.f.lt p0.y, c5.z, r3.w
+(sy)add.f r3.x, c22.x, r1.x
+add.f r3.y, c22.y, r1.y
+cmps.f.lt hr8.z, r3.z, c4.w
+cmps.f.lt hr8.w, r3.w, c5.x
+cmps.f.lt hr8.x, r3.x, c4.w
+cmps.f.lt hr8.y, r3.y, c5.x
+dsx (f32)(x)r4.w, r3.x
+dsy (f32)(x)r5.w, r3.x
+cmps.f.lt hr9.x, c5.y, r3.x
+dsx (f32)(x)r0.z, r3.y
+dsy (f32)(x)r0.w, r3.y
+or.b hr8.w, (last)hr8.w, (last)hr8.z
+or.b hr8.y, (last)hr8.y, (last)hr8.x
+cmps.f.lt p0.x, c5.z, r3.y
+or.b p0.w, (last)hr9.y, (last)hr8.w
+(nop3) or.b p0.z, (last)hr8.y, (last)hr9.x
+(rpt1)nop
+brao p0.x, p0.z, #l1137
+mova1 a1.x, 0
+(rpt3)nop
+nop
+alias.tex.b32.7 r3.z, (0x0)
+alias.tex.b32.0 r3.w, (0x0)
+alias.tex.b32.0 r4.x, r4.w
+alias.tex.b32.0 r4.y, r0.z
+alias.tex.b32.0 r4.z, r5.w
+alias.tex.b32.0 r4.w, r0.w
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.x, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c63.x, (r)r1.z, (r)(last)r5.x
+l1137:
+(ss)(jp)nop
+dsy (f32)(x)r3.x, r3.z
+dsx (f32)(x)r3.y, r3.z
+dsy (f32)(x)r4.x, r3.w
+dsx (f32)(x)r4.y, r3.w
+brao p0.y, p0.w, #l1162
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r4.x, (0x0)
+alias.tex.b32.0 r4.y, (0x0)
+alias.tex.b32.0 r4.z, r3.y
+alias.tex.b32.0 r4.w, r4.y
+alias.tex.b32.0 r5.x, r3.x
+alias.tex.b32.0 r5.y, r4.x
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r1.z, r3.z, r40.x, a1.x
+(sy)(rpt2)mad.f32 r5.x, c63.y, (r)r1.z, (r)(last)r5.x
+l1162:
+(jp)add.f r1.x, c23.x, (last)r1.x
+(nop2) add.f r1.y, c23.y, (last)r1.y
+cmps.f.lt p0.x, c5.z, r1.y
+(ss)(eq)nop
+dsx (f32)(x)r3.z, r1.x
+dsy (f32)(x)r3.w, r1.x
+(sy)cmps.f.lt hr6.x, r1.x, c4.w
+dsx (f32)(x)r4.x, r1.y
+dsy (f32)(x)r4.y, r1.y
+cmps.f.lt hr6.y, r1.y, c5.x
+(nop1) cmps.f.lt hr6.z, c5.y, r1.x
+(nop2) or.b hr6.y, (last)hr6.y, (last)hr6.x
+(nop3) or.b p0.y, (last)hr6.y, (last)hr6.z
+nop
+nop
+brao p0.x, p0.y, #l1195
+mova1 a1.x, 0
+nop
+nop
+nop
+nop
+nop
+alias.tex.b32.7 r1.z, (0x0)
+alias.tex.b32.0 r1.w, (0x0)
+alias.tex.b32.0 r2.x, r3.z
+alias.tex.b32.0 r2.y, r4.x
+alias.tex.b32.0 r2.z, r3.w
+alias.tex.b32.0 r2.w, r4.y
+alias.tex.b32.0 r40.x, (0x0)
+alias.tex.b32.0 r40.y, c5.w
+(sy)samgq.s2en.uniform.base1 (f32)(xyz)r0.z, r1.x, r40.x, a1.x
+(eogm)nop
+(sy)(rpt2)mad.f32 r5.x, c63.z, (r)r0.z, (r)(last)r5.x
+l1195:
+(jp)(eogm)nop
+add.f r0.x, c4.x, (last)(neg)r0.x
+add.f r0.y, c4.y, (last)(neg)r0.y
+max.f (sat)r2.y, (last)r2.y, r2.y
+mad.f32 r0.x, c26.z, r0.x, c54.z
+mad.f32 r0.y, c26.w, r0.y, c54.z
+max.f (sat)r2.z, (last)r2.z, r2.z
+mul.f r0.x, (last)r0.x, r0.x
+max.f (sat)r2.w, (last)r2.w, r2.w
+mad.f32 r0.y, (last)r0.y, r0.y, (last)r0.x
+(rpt2)add.f r2.y, (last)(r)r2.y, (neg)(r)r5.x
+(rpt1)nop
+sqrt r0.y, (last)r0.y
+(ss)(nop2) mad.f32 r0.y, c33.w, (neg)r0.y, c54.w
+(nop2) mul.f (sat)r0.y, (last)r0.y, c34.w
+(rpt2)mad.f32 r2.y, (last)r0.y, (r)r2.y, (r)(last)r5.x
+(rpt2)add.f r1.y, (r)c35.y, (neg)(r)r2.y
+(rpt2)mad.f32 r1.y, c35.x, (r)r1.y, (r)(last)r2.y
+(rpt2)max.f r2.x, (last)(r)r1.y, (0.0)
+mov.u32u32 r2.w, 0
+end
+nop
+nop
+nop
+nop
+; FRAG: outputs: r2.x (FRAG_RESULT_DATA0)
+; FRAG: inputs: r63.x (SYSTEM_VALUE_BARYCENTRIC_PERSP_PIXEL slot=59 cm=3,il=0,b=0) r0.x (SYSTEM_VALUE_FRAG_COORD slot=19 cm=f,il=0,b=0)
+; FRAG prog 398/1: 1343 instr, 353 nops, 990 non-nops, 41 mov, 2 cov, 2440 dwords
+; FRAG prog 398/1: 0 last-baryf, 1269 last-helper, 0 half, 6 full, 64 constlen
+; FRAG prog 398/1: 391 cat0, 43 cat1, 317 cat2, 119 cat3, 1 cat4, 181 cat5, 0 cat6, 291 cat7
+; FRAG prog 398/1: 10 sstall, 36 (ss), 2079 systall, 90 (sy), 0 loops
+; FRAG prog 398/1: 16 max_waves, 1 double_threadsize
+; 199 preamble-instr, 0 early-preamble
+; data0: r2.x
+; fragcoord: r0.x
+
+----------------------
+shader: MESA_SHADER_VERTEX
+source_blake3: {0x64faf64f, 0x994b36f7, 0xefb5a8cf, 0xa53090c4, 0x0346bb6e, 0x652f14ee, 0xac6a8616, 0x00abf154}
+name: vs.7078e7cf5dc5afb3f3e0c7ff2074a084
+next_stage: MESA_SHADER_FRAGMENT
+inputs_read: 15
+outputs_written: 0
+float_controls_execution_mode: 0x00000090
+max_subgroup_size: 128
+min_subgroup_size: 64
+bit_sizes_float: 0x20
+bit_sizes_int: 0x20
+known_interpolation_qualifiers: true
+flrp_lowered: true
+io_lowered: true
+inputs: 1
+outputs: 1
+decl_function main () (entrypoint)
+
+impl main {
+    decl_var  INTERP_MODE_NONE none vec2 in@ATTRIBUTE-temp
+    decl_var invariant  INTERP_MODE_NONE none vec4 out@SV_POSITION-temp
+    block b0:   // preds:
+    32    %61 = load_const (0x00000000 = 0.000000)
+    32x2  %62 = @load_input (%61 (0x0)) (base=0, range=1, component=0, dest_type=float32, io location=VERT_ATTRIB_GENERIC0 slots=1 no_signed_zero)  // ATTRIBUTE
+    32    %10 = load_const (0x40000000 = 2.000000)
+    32    %11 = load_const (0xbf800000 = -1.000000)
+    32    %53 = fmul %62.x, %10 (2.000000) // exact, preserve:inf,nan
+    32    %54 = fadd %53, %11 (-1.000000) // exact, preserve:inf,nan
+    32    %13 = load_const (0xc0000000 = -2.000000)
+    32    %14 = load_const (0x3f800000 = 1.000000)
+    32    %51 = fmul %62.y, %13 (-2.000000) // exact, preserve:inf,nan
+    32    %52 = fadd %51, %14 (1.000000) // exact, preserve:inf,nan
+    32x4  %78 = vec4 %54, %52, %61 (0x0), %14 (0x3f800000)
+                @store_output (%78, %61 (0x0)) (base=0, range=0, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1 no_signed_zero, xfb())  // SV_POSITION
+                // succs: b1
+    block b1:
+}
+
+----------------------
+----------------------
+shader: MESA_SHADER_VERTEX
+source_blake3: {0x64faf64f, 0x994b36f7, 0xefb5a8cf, 0xa53090c4, 0x0346bb6e, 0x652f14ee, 0xac6a8616, 0x00abf154}
+name: vs.7078e7cf5dc5afb3f3e0c7ff2074a084
+next_stage: MESA_SHADER_FRAGMENT
+inputs_read: 15
+outputs_written: 0
+float_controls_execution_mode: 0x00000090
+max_subgroup_size: 128
+min_subgroup_size: 64
+bit_sizes_float: 0x20
+bit_sizes_int: 0x20
+known_interpolation_qualifiers: true
+flrp_lowered: true
+io_lowered: true
+inputs: 1
+outputs: 1
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:   // preds:
+    32    %61 = load_const (0x00000000 = 0.000000)
+    32x2  %62 = @load_input (%61 (0x0)) (base=0, range=1, component=0, dest_type=float32, io location=VERT_ATTRIB_GENERIC0 slots=1 no_signed_zero)  // ATTRIBUTE
+    32    %10 = load_const (0x40000000 = 2.000000)
+    32    %11 = load_const (0xbf800000 = -1.000000)
+    32    %53 = fmul %62.x, %10 (2.000000) // exact, preserve:inf,nan
+    32    %54 = fadd %53, %11 (-1.000000) // exact, preserve:inf,nan
+    32    %13 = load_const (0xc0000000 = -2.000000)
+    32    %14 = load_const (0x3f800000 = 1.000000)
+    32    %51 = fmul %62.y, %13 (-2.000000) // exact, preserve:inf,nan
+    32    %52 = fadd %51, %14 (1.000000) // exact, preserve:inf,nan
+    32x4  %78 = vec4 %54, %52, %61 (0x0), %14 (0x3f800000)
+                @store_output (%78, %61 (0x0)) (base=0, range=0, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1 no_signed_zero, xfb())  // SV_POSITION
+                // succs: b1
+    block b1:
+}
+
+----------------------
+dump nir399: type=0
+shader: MESA_SHADER_VERTEX
+source_blake3: {0x64faf64f, 0x994b36f7, 0xefb5a8cf, 0xa53090c4, 0x0346bb6e, 0x652f14ee, 0xac6a8616, 0x00abf154}
+name: vs.7078e7cf5dc5afb3f3e0c7ff2074a084
+next_stage: MESA_SHADER_FRAGMENT
+inputs_read: 15
+outputs_written: 0
+float_controls_execution_mode: 0x00000090
+max_subgroup_size: 128
+min_subgroup_size: 64
+bit_sizes_float: 0x20
+bit_sizes_int: 0x20
+known_interpolation_qualifiers: true
+flrp_lowered: true
+io_lowered: true
+inputs: 1
+outputs: 1
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:   // preds:
+    32    %61 = load_const (0x00000000 = 0.000000)
+    32x2  %62 = @load_input (%61 (0x0)) (base=0, range=1, component=0, dest_type=float32, io location=VERT_ATTRIB_GENERIC0 slots=1 no_signed_zero)  // ATTRIBUTE
+    32    %10 = load_const (0x40000000 = 2.000000)
+    32    %11 = load_const (0xbf800000 = -1.000000)
+    32    %53 = fmul %62.x, %10 (2.000000) // exact, preserve:inf,nan
+    32    %54 = fadd %53, %11 (-1.000000) // exact, preserve:inf,nan
+    32    %13 = load_const (0xc0000000 = -2.000000)
+    32    %14 = load_const (0x3f800000 = 1.000000)
+    32    %51 = fmul %62.y, %13 (-2.000000) // exact, preserve:inf,nan
+    32    %52 = fadd %51, %14 (1.000000) // exact, preserve:inf,nan
+    32x4  %78 = vec4 %54, %52, %61 (0x0), %14 (0x3f800000)
+                @store_output (%78, %61 (0x0)) (base=0, range=0, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1 no_signed_zero, xfb())  // SV_POSITION
+                // succs: b1
+    block b1:
+}
+
+----------------------
+shader: MESA_SHADER_VERTEX
+source_blake3: {0x64faf64f, 0x994b36f7, 0xefb5a8cf, 0xa53090c4, 0x0346bb6e, 0x652f14ee, 0xac6a8616, 0x00abf154}
+name: vs.7078e7cf5dc5afb3f3e0c7ff2074a084
+next_stage: MESA_SHADER_FRAGMENT
+inputs_read: 15
+outputs_written: 0
+float_controls_execution_mode: 0x00000090
+max_subgroup_size: 128
+min_subgroup_size: 64
+bit_sizes_float: 0x20
+bit_sizes_int: 0x20
+known_interpolation_qualifiers: true
+flrp_lowered: true
+io_lowered: true
+inputs: 1
+outputs: 1
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:   // preds:
+    32     %0 = load_const (0x00000000 = 0.000000)
+    32x2   %1 = @load_input (%0 (0x0)) (base=0, range=1, component=0, dest_type=float32, io location=VERT_ATTRIB_GENERIC0 slots=1 no_signed_zero)  // ATTRIBUTE
+    32     %2 = load_const (0x40000000 = 2.000000)
+    32     %3 = load_const (0xbf800000 = -1.000000)
+    32     %4 = fmul %1.x, %2 (2.000000) // exact, preserve:inf,nan
+    32     %5 = fadd %4, %3 (-1.000000) // exact, preserve:inf,nan
+    32     %6 = load_const (0xc0000000 = -2.000000)
+    32     %7 = load_const (0x3f800000 = 1.000000)
+    32     %8 = fmul %1.y, %6 (-2.000000) // exact, preserve:inf,nan
+    32     %9 = fadd %8, %7 (1.000000) // exact, preserve:inf,nan
+    32x4  %10 = vec4 %5, %9, %0 (0x0), %7 (0x3f800000)
+                @store_output (%10, %0 (0x0)) (base=0, range=0, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1 no_signed_zero, xfb())  // SV_POSITION
+                // succs: b1
+    block b1:
+}
+
+----------------------
+----------------------
+shader: MESA_SHADER_VERTEX
+source_blake3: {0x64faf64f, 0x994b36f7, 0xefb5a8cf, 0xa53090c4, 0x0346bb6e, 0x652f14ee, 0xac6a8616, 0x00abf154}
+name: vs.7078e7cf5dc5afb3f3e0c7ff2074a084
+next_stage: MESA_SHADER_FRAGMENT
+inputs_read: 15
+outputs_written: 0
+float_controls_execution_mode: 0x00000090
+max_subgroup_size: 128
+min_subgroup_size: 64
+bit_sizes_float: 0x20
+bit_sizes_int: 0x20
+known_interpolation_qualifiers: true
+flrp_lowered: true
+io_lowered: true
+inputs: 1
+outputs: 1
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:   // preds:
+    32     %0 = load_const (0x00000000 = 0.000000)
+    32x2   %1 = @load_input (%0 (0x0)) (base=0, range=1, component=0, dest_type=float32, io location=VERT_ATTRIB_GENERIC0 slots=1 no_signed_zero)  // ATTRIBUTE
+    32     %2 = load_const (0x40000000 = 2.000000)
+    32     %3 = load_const (0xbf800000 = -1.000000)
+    32    %12 = fmad %1.x, %2 (2.000000), %3 (-1.000000) // exact, preserve:inf,nan
+    32     %6 = load_const (0xc0000000 = -2.000000)
+    32     %7 = load_const (0x3f800000 = 1.000000)
+    32    %11 = fmad %1.y, %6 (-2.000000), %7 (1.000000) // exact, preserve:inf,nan
+    32x4  %10 = vec4 %12, %11, %0 (0x0), %7 (0x3f800000)
+                @store_output (%10, %0 (0x0)) (base=0, range=0, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1 no_signed_zero, xfb())  // SV_POSITION
+                // succs: b1
+    block b1:
+}
+
+----------------------
+NIR (final form) for VERT shader vs.7078e7cf5dc5afb3f3e0c7ff2074a084:
+shader: MESA_SHADER_VERTEX
+source_blake3: {0x64faf64f, 0x994b36f7, 0xefb5a8cf, 0xa53090c4, 0x0346bb6e, 0x652f14ee, 0xac6a8616, 0x00abf154}
+name: vs.7078e7cf5dc5afb3f3e0c7ff2074a084
+next_stage: MESA_SHADER_FRAGMENT
+inputs_read: 15
+outputs_written: 0
+float_controls_execution_mode: 0x00000090
+max_subgroup_size: 128
+min_subgroup_size: 64
+bit_sizes_float: 0x20
+bit_sizes_int: 0x20
+known_interpolation_qualifiers: true
+flrp_lowered: true
+io_lowered: true
+inputs: 1
+outputs: 1
+decl_function main () (entrypoint)
+
+impl main {
+    con block b0:       // preds:
+    con 32     %0 = load_const (0x00000000 = 0.000000)
+    div 32x2   %1 = @load_input (%0 (0x0)) (base=0, range=1, component=0, dest_type=float32, io location=VERT_ATTRIB_GENERIC0 slots=1 no_signed_zero)  // ATTRIBUTE
+    con 32x2  %13 = load_const (0x40000000, 0xc0000000) = (2.000000, -2.000000)
+    con 32x2  %14 = load_const (0xbf800000, 0x3f800000) = (-1.000000, 1.000000)
+    div 32x2  %15 = fmad %1, %13 (2.000000, -2.000000), %14 (-1.000000, 1.000000) // exact, preserve:inf,nan
+    con 32     %7 = load_const (0x3f800000 = 1.000000)
+    div 32x4  %10 = vec4 %15.x, %15.y, %0 (0x0), %7 (0x3f800000)
+                    @store_output (%10, %0 (0x0)) (base=0, range=0, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1 no_signed_zero, xfb())  // SV_POSITION
+                    // succs: b1
+    block b1:
+}
+
