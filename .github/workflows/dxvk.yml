@@ -1,0 +1,35 @@
+name: dxvk
+on:
+  push:
+    paths: ["patches/dxvk/**", "scripts/build_dxvk.sh", ".github/workflows/dxvk.yml"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ninja-build cmake python3 bison flex
+          pip install --user --break-system-packages 'meson>=1.6'
+      - name: llvm-mingw 20260721 (same as amphora-engine)
+        run: |
+          v=20260721; t=llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64
+          curl -fsSL https://github.com/mstorsjo/llvm-mingw/releases/download/$v/$t.tar.xz | tar -xJ -C /opt
+          echo "LLVM_MINGW_ROOT=/opt/$t" >> $GITHUB_ENV
+      - name: glslang df7fec2 (same as amphora-engine)
+        run: |
+          git clone -q https://github.com/KhronosGroup/glslang /tmp/glslang
+          git -C /tmp/glslang checkout -q df7fec2cfa966919172ee83bfcae6c9c9b3f91b8
+          cmake -S /tmp/glslang -B /tmp/glslang/b -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_OPT=OFF -DGLSLANG_TESTS=OFF -DCMAKE_INSTALL_PREFIX=/opt/glslang
+          ninja -C /tmp/glslang/b install
+          echo "/opt/glslang/bin" >> $GITHUB_PATH
+          /opt/glslang/bin/glslangValidator --version | head -2
+      - name: Build
+        run: bash scripts/build_dxvk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dxvk-arm64ec
+          path: out/dxvk/

@@ -1,0 +1,17 @@
+Subject: [PATCH] dxvk: force alpha = 1 at present (Horizon OS panels composite swapchain alpha)
+
+---
+--- a/src/dxvk/shaders/dxvk_present_common.glsl
++++ b/src/dxvk/shaders/dxvk_present_common.glsl
+@@ -90,6 +90,11 @@
+ 
+ 
+ vec4 sc_rgb_to_output(vec4 color) {
++  // TMW Quest: Horizon OS's panel compositor applies the swapchain's alpha
++  // even on an opaque layer, and D3D games leave alpha undefined (UE: 0 in
++  // the 3D scene). Windows ignores it; force it opaque here. Every present
++  // shader (plain, blit, MS, MS blit) ends in this function.
++  color.a = 1.0f;
+   if (c_gamma) {
+     // If we need to apply a gamma curve, convert to sRGB, perform
+     // the lookup, and then convert back to scRGB as necessary
