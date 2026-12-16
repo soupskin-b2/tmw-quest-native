@@ -177,7 +177,7 @@ conservative frustum test for the first frames of new entities (bootstrap rule, 
 ```c
 struct TmwBoneTRS { float pos[3]; float quat[4]; float scale[3]; };   /* 40 bytes per bone */
 struct TmwMorphWeight { uint32_t name_id; float weight; };
-struct TmwSkeletonHeader { uint32_t entity_id; uint16_t bone_count; uint16_t morph_count; uint32_t _pad; };
+struct TmwSkeletonHeader { uint32_t entity_id; uint16_t bone_count; uint16_t morph_count; uint32_t _pad[2]; };
 ```
 Source: the component's component-space transforms (the array the renderer uses; in this exe build
 `ComponentSpaceTransformsArray[2]` at component offsets 0x608 / 0x618, index by `CurrentReadComponentTransforms`;
@@ -284,8 +284,9 @@ v0.1 semantic-first:
 ```c
 struct TmwWidget { uint32_t widget_id; uint32_t class_name_id; uint32_t owner_entity_id; /* 0 = screen HUD */
                    int32_t z_order; uint32_t visibility; /* ESlateVisibility */
-                   float rect[4]; /* x,y,w,h if known, else 0 */ };
+                   float rect[4]; /* x,y,w,h if known, else 0 */ uint32_t _pad; };
 ```
+The C layout is `hybrid/contract/tmw_contract.h` (compiled and size-checked against this page).
 The Godot port has its own UMG reconstruction; the exporter reports live widget object state (class, visibility)
 and, where available, semantic text (subtitles, interaction prompts) as `TmwWidgetText { widget_id, text_len,
 UTF-8 }`. Under null RHI Slate uses its null renderer: `CachedGeometry`/`SlatePrepass` may be zero, so rects are
@@ -315,7 +316,7 @@ session can call `xrApplyHapticFeedback`. Without it the Quest controllers have 
 ## 5. Feedback packet (Godot → UE)
 
 ```c
-struct TmwFeedbackPacket {     /* 368 bytes + vis id arrays */
+struct TmwFeedbackPacket {     /* 384 bytes + vis id arrays */
     uint32_t magic;            /* "TMWF" */
     uint32_t flags;            /* bit0 REQ_KEYFRAME, bit1 PAUSE, bit2 SHUTDOWN */
     uint64_t ack_frame_id;     /* Godot finished frame with this frame_id; lockstep token (0 = PC free-run) */

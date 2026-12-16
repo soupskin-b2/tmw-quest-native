@@ -56,8 +56,8 @@ def _scan_world(ue, o):
     return None
 
 
-def find_world_time(ue, retries: int = 1):
-    """Return (address_of_TimeSeconds, value) in the game process, or (None, None)."""
+def find_world(ue, retries: int = 1):
+    """Return (world_object_address, TimeSeconds_address, value) of the live game UWorld, or (None, None, None)."""
     RF_CDO = 0x10 | 0x20
     for attempt in range(retries):
         for _idx, o in ue.iter_objects():
@@ -81,9 +81,73 @@ def find_world_time(ue, retries: int = 1):
             except MemoryError:
                 continue
             if t1 > t0 and abs((t1 - t0) - (w1 - w0)) < 0.15:
-                return addr, t1
+                return o, addr, t1
         time.sleep(0.5)
-    return None, None
+    return None, None, None
+
+
+def find_world_time(ue, retries: int = 1):
+    """Return (address_of_TimeSeconds, value) in the game process, or (None, None)."""
+    _o, addr, t = find_world(ue, retries)
+    return addr, t
+
+
+class ViewLocWriter:
+    """Probe-only: emulate the skipped viewport draw's `World->ViewLocationsRenderedLastFrame.Add(ViewLocation)`
+    (UWorld+0x110, TArray<FVector>) so level-streaming volumes and Niagara scalability see a camera view.
+
+    The array's data buffer is allocated inside the game process with VirtualAllocEx (never freed; process is
+    killed by the probe). Only safe while nothing on the UE side appends to or resets the array (it does not in
+    nullrhi_render: UGameViewportClient::Draw never runs)."""
+
+    def __init__(self, h, pid: int, loc, interval_ms: float = 50.0, start_delay: float = 20.0):
+        self.h = h
+        self.pid = pid
+        self.loc = tuple(float(x) for x in loc)
+        self.interval = max(1.0, float(interval_ms)) / 1000.0
+        self.start_delay = start_delay
+        self.stop_evt = threading.Event()
+        self.info: dict = {}
+        self.thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self):
+        self.thread.start()
+
+    def stop(self):
+        self.stop_evt.set()
+        self.thread.join(timeout=3.0)
+
+    def _run(self):
+        if self.start_delay > 0 and self.stop_evt.wait(self.start_delay):
+            return
+        import ue_mem
+        import ue_runtime
+        try:
+            self.ue = ue_runtime.UE(ue_mem.Proc(self.pid))
+        except Exception as ex:  # noqa: BLE001
+            self.info["error"] = f"open {type(ex).__name__}: {ex}"
+            return
+        world, _taddr, _t = find_world(self.ue, retries=3)
+        self.info["world"] = hex(world) if world else None
+        if not world:
+            self.info["error"] = "UWorld not found"
+            return
+        k32.VirtualAllocEx.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wt.DWORD, wt.DWORD]
+        k32.VirtualAllocEx.restype = ctypes.c_void_p
+        buf = k32.VirtualAllocEx(self.h, None, 0x1000, 0x3000, 0x04)
+        self.info["buf"] = hex(buf) if buf else None
+        if not buf:
+            self.info["error"] = "VirtualAllocEx failed"
+            return
+        k32.WriteProcessMemory(self.h, buf, struct.pack("<3d", *self.loc), 24, None)
+        hdr = struct.pack("<Qii", buf, 1, 32)  # ptr, num, max
+        n = 0
+        while not self.stop_evt.is_set():
+            k32.WriteProcessMemory(self.h, world + 0x110, hdr, 16, None)
+            k32.WriteProcessMemory(self.h, buf, struct.pack("<3d", *self.loc), 24, None)
+            n += 1
+            self.stop_evt.wait(self.interval)
+        self.info["writes"] = n
 
 
 def lrt_offsets(ue, o):

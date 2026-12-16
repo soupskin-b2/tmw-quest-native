@@ -225,6 +225,7 @@ ap.add_argument("--maxfps", type=float, default=72, help="FrameRateLimit written
 ap.add_argument("--direct", action="store_true", help="checkpoint scenes: boot straight into TMW_TheSpark_Persistent via a GameDefaultMap override in Engine.ini instead of pressing Enter on the main menu (the menu ignores synthetic input under -nullrhi)")
 ap.add_argument("--lrt-approx", type=float, default=0, help="probe-side LastRenderTime approximation: every N ms write UWorld::TimeSeconds into LastRenderTime/OnScreen of visible skinned components (0 = off; real fix is the exporter)")
 ap.add_argument("--stream-fix", action="store_true", help="nullrhi_render: zero FViewport::bIsGameRenderingEnabled (rva 0x7e69630) 2 s after start so FViewport::Draw takes its headless branch and calls UWorld::UpdateLevelStreaming(); without it streamed sublevels never load because the viewport draw path never runs under the null RHI")
+ap.add_argument("--viewloc", default="", help="probe-only diagnostic 'x,y,z': keep UWorld::ViewLocationsRenderedLastFrame populated with this camera position (emulates the skipped viewport draw for streaming volumes / Niagara scalability)")
 a = ap.parse_args()
 od = ROOT / "captures" / "pc" / "statediff" / a.tag
 shutil.rmtree(od, ignore_errors=True); od.mkdir(parents=True)
@@ -267,10 +268,15 @@ if a.stream_fix:
     af = (ctypes.c_uint8 * 1)(); k32.ReadProcessMemory(h, fv, af, 1, None)
     info["bIsGameRenderingEnabled"] = [int(b4[0]), int(af[0])]
 approx = None
-if a.lrt_approx > 0:
+viewloc = None
+if a.viewloc or a.lrt_approx > 0:
     import worldtime as _wt
+if a.lrt_approx > 0:
     approx = _wt.LrtApprox(h, pid, interval_ms=a.lrt_approx, start_delay=20)
     approx.start()
+if a.viewloc:
+    viewloc = _wt.ViewLocWriter(h, pid, [float(x) for x in a.viewloc.split(",")], interval_ms=50, start_delay=20)
+    viewloc.start()
 try:
     if a.scene == "menu":
         time.sleep(a.warm)
@@ -298,6 +304,8 @@ try:
 finally:
     if approx is not None:
         approx.stop(); res["lrt_approx_info"] = approx.info
+    if viewloc is not None:
+        viewloc.stop(); res["viewloc_info"] = viewloc.info
     hd.kernel32.TerminateProcess(h, 1); uhg.kill_game(); flog.close()
     shutil.copy2(ORIG, CFG)
     if gus_orig.exists(): shutil.copy2(gus_orig, gus)
