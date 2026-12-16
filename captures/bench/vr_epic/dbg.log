@@ -1,0 +1,394 @@
+amphora: session 20261215-225431-themidnightwalk-win64-sh · TheMidnightWalk-Win64-Shipping
+amphora: runtime amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774
+amphora: prefix /data/user/0/app.amphora/files/amphora/prefixes/10b7b3cacdbb
+amphora: cwd /storage/emulated/0/Games/The Midnight Walk/TheMidnightWalk/Binaries/Win64
+amphora: desktop 1280x720 scale=fit dpi=96 frameRate=screen
+amphora: env WINEPREFIX=/data/user/0/app.amphora/files/amphora/prefixes/10b7b3cacdbb  [engine]
+amphora: env LD_LIBRARY_PATH=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib  [engine]
+amphora: env HOME=/data/user/0/app.amphora/files/amphora/home  [engine]
+amphora: env USER=steamuser  [engine]
+amphora: env TMPDIR=/data/user/0/app.amphora/cache/amphora/tmp  [engine]
+amphora: env WINE_COW_STORE=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774  [engine]
+amphora: env WINE_DISABLE_FULLSCREEN_HACK=1  [engine]
+amphora: env WINE_ANDROID_RESOLV_CONF=/data/user/0/app.amphora/files/amphora/prefixes/10b7b3cacdbb/.amphora/resolv.conf  [engine]
+amphora: env WINE_ANDROID_VULKAN_HAL=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/libvulkan_freedreno.so  [engine]
+amphora: env GALLIUM_DRIVER=zink  [engine]
+amphora: env MESA_SHADER_CACHE_DIR=/data/user/0/app.amphora/cache/amphora/games/10b7b3cacdbb  [engine]
+amphora: env MESA_DISK_CACHE_DATABASE=1  [engine]
+amphora: env WINE_ANDROID_VULKAN_LAYER=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/libVkLayer_fossilize.so  [engine]
+amphora: env FOSSILIZE_DUMP_PATH=/data/user/0/app.amphora/cache/amphora/games/10b7b3cacdbb/fossilize/record/app_cache  [engine]
+amphora: env VKD3D_SHADER_CACHE_PATH=Z:\data\user\0\app.amphora\cache\amphora\games\10b7b3cacdbb  [engine]
+amphora: env DXVK_SHADER_CACHE_PATH=Z:\data\user\0\app.amphora\cache\amphora\games\10b7b3cacdbb  [engine]
+amphora: env FEX_APP_CONFIG_LOCATION=Z:\data\user\0\app.amphora\files\amphora\runtimes\amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774\share\fex-emu\  [engine]
+amphora: env FEX_DISKCACHEPATH=Z:\data\user\0\app.amphora\cache\amphora\games\10b7b3cacdbb\fex-emu\  [engine]
+amphora: env GST_PLUGIN_SYSTEM_PATH_1_0=/data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/gstreamer-1.0  [engine]
+amphora: env WINE_GST_REGISTRY_DIR=/data/user/0/app.amphora/cache/amphora/games/10b7b3cacdbb  [engine]
+amphora: env WINE_ANDROID_FRAME_RATE=screen  [display.frameRate]
+amphora: env LC_ALL=en_US.UTF-8  [wine.locale]
+amphora: env LANG=en_US.UTF-8  [wine.locale]
+amphora: env WINEFSYNC=0  [wine.sync]
+amphora: env PROTON_NO_FSYNC=1  [wine.sync]
+amphora: env WINE_AAUDIO_BUFFER=auto  [audio.buffer]
+amphora: env MESA_SHADER_CACHE_MAX_SIZE=1024M  [cache.shaderSize]
+amphora: env FEX_DISKCACHE=1  [cache.fex]
+amphora: env WINEDEBUG=err+all,+loaddll,warn+module  [debug.wineLog]
+amphora: env MESA_SHADER_CACHE_DISABLE=false  [debug.shaderCache]
+amphora: env DXVK_LOG_LEVEL=none  [debug.dxvkLog]
+amphora: env VKD3D_DEBUG=none  [debug.dxvkLog]
+amphora: env FEX_SILENTLOG=1  [debug.fexLog]
+amphora: env WINEDLLOVERRIDES=d3d10core=n;d3d11=n;d3d8=n;d3d9=n;dxgi=n;d3d12=n;d3d12core=n;opengl32=n;icu=  [WINEDLLOVERRIDES]
+amphora: env DXVK_CONFIG=dxvk.numCompilerThreads = 4  [DXVK_CONFIG]
+amphora: env XR_RUNTIME_JSON=D:\Download\amphora-test\tmwxr\tmwxr.json  [wine.env]
+amphora: env TMWXR_LOG=D:\Download\amphora-test\tmwxr\tmwxr.log  [wine.env]
+amphora: env XR_LOADER_DEBUG=all  [wine.env]
+amphora: DXVK_CONFIG dxvk.numCompilerThreads = 4  [d3d.compilerThreads]
+$ /system/bin/linker64 /data/user/0/app.amphora/files/amphora/runtimes/amphora-wine-11.0-ef4ea8d32f17-fex-727948a-gfx-9c31f774/lib/wine/aarch64-unix/wine c:\windows\system32\explorer.exe /desktop=amphora,1280x720,android 'D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe' TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720 -nosplash
+amphora: shader-cache sync: mode=sync bucket=- status=circuit_open bytes=0 sha=- 0ms
+amphora: fossilize-replay: skipped (up to date)
+amphora: audio focus request: GRANTED
+amphora: dns updated: 4 server(s)
+amphora: session process pid 5175, screen 1280x800, desktop 1280x720
+amphora: gamepad connected id=6 vid=2833 pid=160 name=Device 0x6D8F39AF282D3F09
+wineserver: using server-side synchronization.
+amphora: wine started
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\wineboot.exe" at 0000000140000000: builtin
+002c:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ws2_32.dll" at 0000005FFF720000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\services.exe" at 0000000140000000: builtin
+0034:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\userenv.dll" at 0000005FFF5C0000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cfgmgr32.dll" at 0000005FFF470000: builtin
+0034:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\setupapi.dll" at 0000005FFF4E0000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\winedevice.exe" at 0000000140000000: builtin
+0040:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ntoskrnl.exe" at 0000005FFF390000: builtin
+0040:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\mountmgr.sys" at 0000005FFF340000: builtin
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cfgmgr32.dll" at 0000005FFF470000: builtin
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\setupapi.dll" at 0000005FFF4E0000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\plugplay.exe" at 0000000140000000: builtin
+0068:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\win32u.dll" at 0000005FFEEE0000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\gdi32.dll" at 0000005FFEF90000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\user32.dll" at 0000005FFF0B0000: builtin
+0068:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\imm32.dll" at 0000005FFEE80000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\svchost.exe" at 0000000140000000: builtin
+0080:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\wevtsvc.dll" at 0000005FFEE40000: builtin
+0080:warn:module:LdrGetProcedureAddress "SvchostPushServiceGlobals" (ordinal 0) not found in L"C:\\windows\\system32\\wevtsvc.dll"
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+0080:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\nsiproxy.sys" at 0000005FFEE00000: builtin
+0090:err:nsi:poll_events bind failed, errno 13.
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\dnsapi.dll" at 0000005FFECE0000: builtin
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\nsi.dll" at 0000005FFECA0000: builtin
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ws2_32.dll" at 0000005FFF720000: builtin
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\iphlpapi.dll" at 0000005FFED30000: builtin
+004c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\ndis.sys" at 0000005FFEDB0000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\winedevice.exe" at 0000000140000000: builtin
+009c:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ntoskrnl.exe" at 0000005FFF390000: builtin
+009c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+00a4:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\hidparse.sys" at 0000005FFEC10000: builtin
+00a4:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\winebus.sys" at 0000005FFEC50000: builtin
+00a4:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cfgmgr32.dll" at 0000005FFF470000: builtin
+00a4:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\setupapi.dll" at 0000005FFF4E0000: builtin
+00ac:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\win32u.dll" at 0000005FFEEE0000: builtin
+00ac:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\gdi32.dll" at 0000005FFEF90000: builtin
+00ac:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\user32.dll" at 0000005FFF0B0000: builtin
+00ac:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\hidclass.sys" at 0000005FFEB90000: builtin
+00ac:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\winehid.sys" at 0000005FFEBD0000: builtin
+00ac:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\imm32.dll" at 0000005FFEE80000: builtin
+00a4:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\winebth.sys" at 0000005FFEB30000: builtin
+00a4:err:ntoskrnl:ZwLoadDriver failed to create driver L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\winebth": c00000e5
+0034:fixme:service:scmdatabase_autostart_services Auto-start service L"winebth" failed to start: 1359
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shcore.dll" at 0000005FFE0B0000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\win32u.dll" at 0000005FFEEE0000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\gdi32.dll" at 0000005FFEF90000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\user32.dll" at 0000005FFF0B0000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shlwapi.dll" at 0000005FFE100000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shell32.dll" at 0000005FFE1A0000: builtin
+00ac:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\drivers\\winexinput.sys" at 0000005FFE070000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\imm32.dll" at 0000005FFEE80000: builtin
+00ac:fixme:xinput:pdo_pnp code 0xc, not implemented!
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\combase.dll" at 0000005FFDE60000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\coml2.dll" at 0000005FFDE10000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ole32.dll" at 0000005FFDF10000: builtin
+00ac:fixme:xinput:pdo_pnp code 0xc, not implemented!
+002c:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\C:\\windows\\system32\\xtajit64.dll"
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\mpr.dll" at 0000005FFD480000: builtin
+002c:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\wininet.dll" at 0000005FFD4D0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\explorer.exe" at 0000000140000000: builtin
+0024:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\win32u.dll" at 0000005FFEEE0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\gdi32.dll" at 0000005FFEF90000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\user32.dll" at 0000005FFF0B0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\imm32.dll" at 0000005FFEE80000: builtin
+0024:warn:module:import_dll Skipping unused import ucrtbase.dll
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\wineandroid.drv" at 0000005FFD570000: builtin
+amphora: desktop 1280x720
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\uxtheme.dll" at 0000005FFD4E0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shcore.dll" at 0000005FFE0B0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shlwapi.dll" at 0000005FFE100000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shell32.dll" at 0000005FFE1A0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\combase.dll" at 0000005FFDE60000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\coml2.dll" at 0000005FFDE10000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ole32.dll" at 0000005FFDF10000: builtin
+0024:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\TheMidnightWalk\\Binaries\\Win64\\TheMidnightWalk-Win64-Shipping.exe"
+0024:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\TheMidnightWalk\\Binaries\\Win64\\TheMidnightWalk-Win64-Shipping.exe"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\TheMidnightWalk\\Binaries\\Win64\\TheMidnightWalk-Win64-Shipping.exe" at 0000000140000000: native
+00f0:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+0024:warn:module:LdrGetProcedureAddress "DllCanUnloadNow" (ordinal 0) not found in L"C:\\windows\\system32\\ole32.dll"
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\libarm64ecfex.dll" at 0000005FFD0C0000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\oleaut32.dll" at 0000005FFD960000: builtin
+0024:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\actxprxy.dll" at 0000005FFD030000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcss.exe" at 0000000140000000: builtin
+0100:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+0100:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\tabtip.exe" at 0000000140000000: builtin
+0128:trace:loaddll:build_ntdll_module Loaded L"C:\\windows\\system32\\ntdll.dll" at 0000005FFFE80000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\win32u.dll" at 0000005FFEEE0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\gdi32.dll" at 0000005FFEF90000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\user32.dll" at 0000005FFF0B0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\combase.dll" at 0000005FFDE60000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\coml2.dll" at 0000005FFDE10000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ole32.dll" at 0000005FFDF10000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shcore.dll" at 0000005FFE0B0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shlwapi.dll" at 0000005FFE100000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shell32.dll" at 0000005FFE1A0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\oleaut32.dll" at 0000005FFD960000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernelbase.dll" at 0000005FFFBD0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\kernel32.dll" at 0000005FFFDC0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\imm32.dll" at 0000005FFEE80000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\oleacc.dll" at 0000005FFCEB0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\uiautomationcore.dll" at 0000005FFCF10000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ucrtbase.dll" at 0000005FFF920000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\hid.dll" at 0000005FFCE60000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\sechost.dll" at 0000005FFFAE0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msvcrt.dll" at 0000005FFF7D0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\advapi32.dll" at 0000005FFFB40000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cfgmgr32.dll" at 0000005FFF470000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\cryptbase.dll" at 0000005FFF790000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rpcrt4.dll" at 0000005FFF600000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\setupapi.dll" at 0000005FFF4E0000: builtin
+0128:warn:module:import_dll Skipping unused import ucrtbase.dll
+0128:trace:loaddll:build_module Loaded L"c:\\windows\\system32\\wineandroid.drv" at 0000005FFD570000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\win32u.dll" at 0000005FFEEE0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\gdi32.dll" at 0000005FFEF90000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\user32.dll" at 0000005FFF0B0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\XINPUT1_3.dll" at 0000005FFCFF0000: builtin
+0128:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\uxtheme.dll" at 0000005FFD4E0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\VERSION.dll" at 0000005FFCCF0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\dxgi.dll" at 0000005FFCD30000: native
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\combase.dll" at 0000005FFDE60000: builtin
+0128:fixme:oleacc:find_class_data unhandled window class: L"#32769"
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\coml2.dll" at 0000005FFDE10000: builtin
+0128:fixme:uiautomation:uia_get_providers_for_hwnd Override provider callback currently unimplemented.
+0128:fixme:uiautomation:default_uia_provider_callback Default ProviderType_NonClientArea provider unimplemented.
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\ole32.dll" at 0000005FFDF10000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\DSOUND.dll" at 0000005FFCC40000: builtin
+0128:warn:module:LdrGetProcedureAddress "DllCanUnloadNow" (ordinal 0) not found in L"C:\\windows\\system32\\ole32.dll"
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\WS2_32.dll" at 0000005FFF720000: builtin
+0128:fixme:oleacc:find_class_data unhandled window class: L"#32769"
+0128:fixme:uiautomation:base_hwnd_fragment_get_FragmentRoot 000000000070AD18, 000000000011FC18: stub!
+0128:fixme:uiautomation:base_hwnd_fragment_GetEmbeddedFragmentRoots 000000000070AD18, 000000000011FC08: stub!
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msacm32.dll" at 0000005FFCB30000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\WINMM.dll" at 0000005FFCB90000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shcore.dll" at 0000005FFE0B0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\shlwapi.dll" at 0000005FFE100000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\SHELL32.dll" at 0000005FFE1A0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\OLEAUT32.dll" at 0000005FFD960000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\dnsapi.dll" at 0000005FFECE0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\nsi.dll" at 0000005FFECA0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\IPHLPAPI.DLL" at 0000005FFED30000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\dwmapi.dll" at 0000005FFCAF0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\IMM32.dll" at 0000005FFEE80000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\oleacc.dll" at 0000005FFCEB0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\UIAutomationCore.DLL" at 0000005FFCF10000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\bcrypt.dll" at 0000005FFC960000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\CRYPT32.dll" at 0000005FFC9C0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\jsproxy.dll" at 0000005FFC860000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\WINHTTP.dll" at 0000005FFC8C0000: builtin
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\C:\\windows\\system32\\libgallium_wgl.dll"
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\libgallium_wgl.dll" at 0000005FFB6A0000: native
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\OPENGL32.dll" at 0000005FFC830000: native
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\vcruntime140.dll" at 0000005FFB4B0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\MSVCP140.dll" at 0000005FFB4F0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\UxTheme.dll" at 0000005FFD4E0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\VCRUNTIME140_1.dll" at 0000005FFB470000: builtin
+00f0:trace:loaddll:build_module Loaded L"c:\\windows\\system32\\wineandroid.drv" at 0000005FFD570000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\concrt140.dll" at 0000005FFB400000: builtin
+00f0:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+00f0:warn:module:LdrGetProcedureAddress "RtlAreLongPathsEnabled" (ordinal 0) not found in L"C:\\windows\\system32\\ntdll.dll"
+00f0:fixme:nls:get_dummy_preferred_ui_language (0x8 0x409 0000000000B9EAB4 0000000000000000 0000000000B9EAB0) returning a dummy value (current locale)
+00f0:fixme:nls:get_dummy_preferred_ui_language (0x8 0x409 0000000000B9EAB4 000000000BF43670 0000000000B9EAB0) returning a dummy value (current locale)
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\DbgHelp\\dbghelp.dll"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\DbgHelp\\dbghelp.dll" at 0000005FFB1B0000: native
+00f0:warn:module:LdrGetProcedureAddress "BaseSetLastNTError" (ordinal 0) not found in L"C:\\windows\\system32\\kernel32.dll"
+00f0:warn:module:LdrGetProcedureAddress "GetMappedFileNameW" (ordinal 0) not found in L"C:\\windows\\system32\\kernel32.dll"
+00f0:warn:module:LdrGetProcedureAddress "GetProcessImageFileNameW" (ordinal 0) not found in L"C:\\windows\\system32\\kernel32.dll"
+00f0:warn:module:LdrGetProcedureAddress "GetProcessMemoryInfo" (ordinal 0) not found in L"C:\\windows\\system32\\kernel32.dll"
+00f0:warn:module:LdrGetProcedureAddress "GetPackageApplicationIds" (ordinal 0) not found in L"C:\\windows\\system32\\kernel32.dll"
+00f0:warn:module:LdrGetProcedureAddress "OpenPackageInfoByFullName" (ordinal 0) not found in L"C:\\windows\\system32\\kernel32.dll"
+00f0:warn:module:LdrGetProcedureAddress "OpenPackageInfoByFullNameForUser" (ordinal 0) not found in L"C:\\windows\\system32\\kernel32.dll"
+00f0:warn:module:LdrGetProcedureAddress "ClosePackageInfo" (ordinal 0) not found in L"C:\\windows\\system32\\kernel32.dll"
+00f0:fixme:file:GetTempPath2W (261, 0000005FFB3AAE38) semi-stub
+amphora: app window timeout; revealing desktop
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\propsys.dll" at 0000005FFAF60000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rtworkq.dll" at 0000005FFAF20000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\mfplat.dll" at 0000005FFAFE0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\mf.dll" at 0000005FFB0C0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\mfplay.dll" at 0000005FFAEB0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\rsaenh.dll" at 0000005FFAE00000: builtin
+00f0:trace:loaddll:free_modref Unloaded module L"C:\\windows\\system32\\rsaenh.dll" : builtin
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Steamworks\\Steamv153\\Win64\\steam_api64.dll"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Steamworks\\Steamv153\\Win64\\steam_api64.dll" at 0000005FFAE50000: native
+00f0:warn:module:load_dll Failed to load module L"C:\\Program Files (x86)\\Steam\\steamclient64.dll"; status=c0000135
+00f0:warn:module:load_dll Failed to load module L"C:\\Program Files (x86)\\Steam\\steamclient64.dll"; status=c0000135
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\NVIDIA\\NVaftermath\\Win64\\GFSDK_Aftermath_Lib.x64.dll"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\NVIDIA\\NVaftermath\\Win64\\GFSDK_Aftermath_Lib.x64.dll" at 0000005FFAC60000: native
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\winevulkan.dll" at 0000005FFABD0000: builtin
+00f0:warn:module:load_dll Failed to load module L"openvr_api_dxvk.dll"; status=c0000135
+00f0:warn:module:load_dll Failed to load module L"wineopenxr.dll"; status=c0000135
+ATTENTION: default value of option tu_override_uncached_as_cache_coherent overridden by environment.
+ATTENTION: default value of option tu_override_uncached_as_cache_coherent overridden by environment.
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\d3d11.dll" at 0000005FFA6F0000: native
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\OpenXR\\win64\\openxr_loader.dll"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\OpenXR\\win64\\openxr_loader.dll" at 0000005FFA4F0000: native
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\gameux.dll" at 0000005FFA490000: builtin
+00f0:fixme:gameux:GameExplorerImpl_VerifyAccess (00000000116811E0, L"D:\\Games\\The Midnight Walk\\TheMidnightWalk\\Binaries\\Win64\\TheMidnightWalk-Win64-Shipping.exe", 0000000000B9E650)
+00f0:fixme:win:DisableProcessWindowsGhosting : stub
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msctf.dll" at 0000005FFDB10000: builtin
+00f0:fixme:msctf:EnumTfInputProcessorProfiles_Next (000000001169A960)->(32 0000000000B9E290 0000000000B9E170)
+00f0:fixme:msctf:InputProcessorProfileMgr_GetActiveProfile (0000000009D6D6A0)->({34745c63-b2f0-4784-8b67-5e12c8701a31} 0000000000B9E230)
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\winsxs\\arm64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.2600.2982_none_deadbeef\\comctl32.dll" at 0000005FFA200000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\explorerframe.dll" at 0000005FFA430000: builtin
+00f0:fixme:system:NtUserSystemParametersInfo Unimplemented action: 59 (SPI_SETSTICKYKEYS)
+00f0:fixme:system:NtUserSystemParametersInfo Unimplemented action: 53 (SPI_SETTOGGLEKEYS)
+00f0:fixme:system:NtUserSystemParametersInfo Unimplemented action: 51 (SPI_SETFILTERKEYS)
+00f0:warn:module:LdrGetProcedureAddress "SetWindowFeedbackSetting" (ordinal 0) not found in L"C:\\windows\\system32\\user32.dll"
+00f0:warn:module:LdrGetProcedureAddress "DllCanUnloadNow" (ordinal 0) not found in L"C:\\windows\\system32\\ole32.dll"
+amphora: app window ready
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msmpeg2vdec.dll" at 0000005FFA1A0000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\MSAudDecMFT.dll" at 0000005FFA140000: builtin
+01dc:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\winedmo.dll" at 0000005FFA090000: builtin
+01dc:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\mfmp4srcsnk.dll" at 0000005FFA0D0000: builtin
+01dc:warn:module:LdrGetProcedureAddress "DllCanUnloadNow" (ordinal 0) not found in L"C:\\windows\\system32\\mfmp4srcsnk.dll"
+01e0:err:dmo:create_placeholder_file Creating tag file h264-used.
+01e0:err:dmo:create_placeholder_file Env STEAM_COMPAT_TRANSCODED_MEDIA_PATH not set.
+0170:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\mmdevapi.dll" at 0000005FFA010000: builtin
+0170:warn:module:load_dll Failed to load module L"winepulse.drv"; status=c0000135
+0170:warn:module:load_dll Failed to load module L"winealsa.drv"; status=c0000135
+0170:warn:module:load_dll Failed to load module L"wineoss.drv"; status=c0000135
+0170:warn:module:load_dll Failed to load module L"winecoreaudio.drv"; status=c0000135
+0170:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\wineaaudio.drv" at 0000005FF9FE0000: builtin
+0170:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\msdmo.dll" at 0000005FF9E80000: builtin
+0170:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\winegstreamer.dll" at 0000005FF9EE0000: builtin
+0:00:00.012194116  5354 0xb400006d341a70e0 ERROR               aacparse gstaacparse.c:358:gst_aac_parse_sink_setcaps:<aacparse0> Need codec_data for raw AAC
+0:00:00.012226460  5354 0xb400006d341a70e0 ERROR               aacparse gstaacparse.c:358:gst_aac_parse_sink_setcaps:<aacparse0> Need codec_data for raw AAC
+0170:fixme:mfplat:transform_GetAttributes iface 0000000002183F38, attributes 0000000010A9FD20 semi-stub!
+0170:fixme:mfplat:transform_ProcessMessage Ignoring message 0x10000000.
+0170:fixme:mfplat:transform_ProcessMessage Ignoring message 0x10000000.
+0170:fixme:mfplat:audio_renderer_get_service_GetService Unsupported service {866fa297-b802-4bf8-9dc9-5e3b6a9f53c9}, interface {0a9ccdbc-d797-4563-9667-94ec5d79292d}.
+0170:fixme:mfplat:transform_ProcessMessage Ignoring message 0x10000003.
+0170:fixme:mfplat:media_source_QueryInterface Unsupported interface {6ef2a662-47c0-4666-b13d-cbb717f2fa2c}
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\TheMidnightWalk\\Plugins\\SteamAudio\\Source\\SteamAudioSDK\\lib\\windows-x64\\phonon.dll"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\TheMidnightWalk\\Plugins\\SteamAudio\\Source\\SteamAudioSDK\\lib\\windows-x64\\phonon.dll" at 0000005FF81A0000: native
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Windows\\XAudio2_9\\x64\\xaudio2_9redist.dll"
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\AVRT.dll" at 0000005FF8070000: builtin
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Windows\\XAudio2_9\\x64\\xaudio2_9redist.dll" at 0000005FF80B0000: native
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\mfreadwrite.dll" at 0000005FF7F50000: builtin
+00f0:trace:loaddll:build_module Loaded L"C:\\windows\\system32\\xaudio2_9.dll" at 0000005FF7FC0000: builtin
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Ogg\\Win64\\VS2015\\libogg_64.dll"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Ogg\\Win64\\VS2015\\libogg_64.dll" at 0000005FF7F20000: native
+00f0:fixme:vcruntime:__telemetry_main_invoke_trigger (0000005FF7F20000)
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Vorbis\\Win64\\VS2015\\libvorbis_64.dll"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Vorbis\\Win64\\VS2015\\libvorbis_64.dll" at 0000005FF7D60000: native
+00f0:fixme:vcruntime:__telemetry_main_invoke_trigger (0000005FF7D60000)
+00f0:warn:module:find_builtin_dll cannot find builtin library for L"\\??\\D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Vorbis\\Win64\\VS2015\\libvorbisfile_64.dll"
+00f0:trace:loaddll:build_module Loaded L"D:\\Games\\The Midnight Walk\\Engine\\Binaries\\ThirdParty\\Vorbis\\Win64\\VS2015\\libvorbisfile_64.dll" at 0000005FF7D40000: native
+00f0:fixme:vcruntime:__telemetry_main_invoke_trigger (0000005FF7D40000)
+00f0:fixme:mmdevapi:control_RegisterAudioSessionNotification (000000001866D4F0)->(000000001A0B3C48) - stub
+01ac:fixme:mfplat:bytestream_file_Close 000000001843B270
+01ac:fixme:mfplat:transform_GetAttributes iface 0000000002183F38, attributes 0000000019C4FAB0 semi-stub!
+01dc:err:dmo:create_placeholder_file Creating tag file h264-used.
+01dc:err:dmo:create_placeholder_file Env STEAM_COMPAT_TRANSCODED_MEDIA_PATH not set.
+0170:fixme:mfplat:transform_GetAttributes iface 0000000002183EB8, attributes 0000000010A9FD20 semi-stub!
+0170:fixme:mfplat:transform_ProcessMessage Ignoring message 0x10000000.
+0170:fixme:mfplat:media_source_QueryInterface Unsupported interface {6ef2a662-47c0-4666-b13d-cbb717f2fa2c}
+0138:fixme:uiautomation:msaa_provider_GetPatternProvider Unimplemented patternId 10002
+0138:fixme:uiautomation:base_hwnd_provider_GetPatternProvider 000000000076B000, 10002, 000000000155F980: stub
+01ac:fixme:mfplat:bytestream_file_Close 000000001851D160
+01ac:fixme:mfplat:transform_GetAttributes iface 0000000002183EB8, attributes 0000000019C4FAB0 semi-stub!
+0238:fixme:ver:GetCurrentPackageId (000000004760FF80 0000000000000000): stub
+00f0:warn:module:load_dll Failed to load module L"C:\\Program Files (x86)\\Steam\\steamclient64.dll"; status=c0000135
+00f0:warn:module:load_dll Failed to load module L"C:\\Program Files (x86)\\Steam\\steamclient64.dll"; status=c0000135
+amphora: pointer capture=true
+amphora: pointer capture=false

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One-frame pass table from a Turnip u_trace CSV. Frames are delimited by the 8-draw UI pass at the
-swapchain size (title screen). Consecutive passes with the same shape are merged (xN).
+swapchain size (title screen), or with ui=prepass at the depth prepass (VR). Consecutive passes with the same shape are merged (xN).
     python scripts/utrace_frame.py trace.csv [frame_back=2] [min_ms=0.1] [ui=3360x1760]"""
 import re, sys
 path = sys.argv[1]; back = int(sys.argv[2]) if len(sys.argv) > 2 else 2
@@ -28,7 +28,10 @@ for t, ev, a in rows:
     elif ev in ("end_compute", "end_compute_indirect") and cs:
         seq.append((cs, t, "CS", 0)); cs = None
 seq.sort()
-uis = [i for i, s in enumerate(seq) if s[2].startswith("RP " + ui + " att=1 d=f") and s[3] == 8]
+if ui == "prepass":  # VR / no UI pass: frames start at the depth prepass (depth-only, many draws, > 2 ms)
+    uis = [i - 1 for i, s in enumerate(seq) if " att=1 d=t" in s[2] and s[3] >= 50 and s[1] - s[0] > 2e6]
+else:
+    uis = [i for i, s in enumerate(seq) if s[2].startswith("RP " + ui + " att=1 d=f") and s[3] == 8]
 a, b = uis[-back - 1], uis[-back]
 fr = seq[a + 1:b + 1]
 print("frame: %d items, %.1f ms GPU busy, span %.1f ms" % (len(fr), sum(e - s for s, e, _, _ in fr) / 1e6, (fr[-1][1] - fr[0][0]) / 1e6))

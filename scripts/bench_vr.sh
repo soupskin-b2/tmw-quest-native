@@ -75,6 +75,13 @@ bash "$ROOT/scripts/q.sh" start "$E" "TheMidnightWalk -dx11 -vr -windowed -ResX=
   'wine.sync=wineserver' "wine.env=$XENV" "${REST[@]}" >/dev/null || { echo "[$tag] start failed"; exit 1; }
 i=0; until Q shell "grep -q xrBeginSession $XRD/tmwxr.log 2>/dev/null" || [ $i -gt 150 ]; do sleep 1; i=$((i+1)); done
 [ $i -gt 150 ] && echo "[$tag] no xrBeginSession after 150s"
+# pass the welcome card (same as the flat bench): gamepad A
+wait_s 20
+R='-n app.amphora/app.amphora.sdk.internal.session.DebugInputReceiver'
+Q shell am broadcast $R --es cmd gp_connect --ei id 9001 --es name Testpad >/dev/null
+wait_s 2
+Q shell am broadcast $R --es cmd gp_state --ei id 9001 --ei buttons 1 >/dev/null
+Q shell am broadcast $R --es cmd gp_state --ei id 9001 --ei buttons 0 >/dev/null
 wait_s "$warm"
 pid=$(Q shell "ps -A -o PID,ARGS | grep -i 'shipping.exe' | grep -v -e grep -e explorer" | awk '{print $1}' | head -1)
 [ -z "$pid" ] && { echo "[$tag] game not running"; Q pull "$XRD/tmwxr.log" "$WIN_ROOT/captures/bench/$tag/tmwxr.log" >/dev/null 2>&1; exit 1; }
