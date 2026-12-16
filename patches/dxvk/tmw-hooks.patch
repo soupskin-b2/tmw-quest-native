@@ -281,14 +281,37 @@ index 18d466fa..4560a772 100644
      std::atomic<bool>             m_needsCompile = { true };
  
      std::optional<DxvkShaderMetadata> m_metadata;
+diff --git a/src/dxvk/dxvk_shader_ir.cpp b/src/dxvk/dxvk_shader_ir.cpp
+index 2fdf0c34..af7ed9a3 100644
+--- a/src/dxvk/dxvk_shader_ir.cpp
++++ b/src/dxvk/dxvk_shader_ir.cpp
+@@ -9,6 +9,7 @@
+ #include "../util/util_env.h"
+ 
+ #include "dxvk_shader_ir.h"
++#include "dxvk_tmw_hooks.h"
+ 
+ namespace dxvk {
+ 
+@@ -2157,7 +2158,7 @@ namespace dxvk {
+     dxbc_spv::spirv::SpirvBuilder spirvBuilder(irBuilder, mapping, options);
+     spirvBuilder.buildSpirvBinary();
+ 
+-    return SpirvCodeBuffer(spirvBuilder.getSpirvBinary());
++    return tmw::filterCode(m_debugName, SpirvCodeBuffer(spirvBuilder.getSpirvBinary()));
+   }
+ 
+ 
 diff --git a/src/dxvk/dxvk_tmw_hooks.cpp b/src/dxvk/dxvk_tmw_hooks.cpp
 new file mode 100644
-index 00000000..2327b6d9
+index 00000000..7a57b53f
 --- /dev/null
 +++ b/src/dxvk/dxvk_tmw_hooks.cpp
-@@ -0,0 +1,300 @@
+@@ -0,0 +1,358 @@
 +#include <algorithm>
 +#include <atomic>
++#include <cstring>
++#include <iterator>
 +#include <chrono>
 +#include <filesystem>
 +#include <fstream>
@@ -534,6 +557,62 @@ index 00000000..2327b6d9
 +    s.windowStart = now;
 +  }
 +
++  static uint64_t fnv1a(const uint32_t* words, size_t count) {
++    uint64_t h = 0xcbf29ce484222325ull;
++    const uint8_t* bytes = reinterpret_cast<const uint8_t*>(words);
++
++    for (size_t i = 0; i < count * sizeof(uint32_t); i++) {
++      h ^= bytes[i];
++      h *= 0x100000001b3ull;
++    }
++
++    return h;
++  }
++
++
++  SpirvCodeBuffer filterCode(const std::string& name, SpirvCodeBuffer&& code) {
++    static const std::string s_dir  = env::getEnvVar("TMW_SHADER_DIR");
++    static const bool        s_dump = env::getEnvVar("TMW_SHADER_DUMP") == "1";
++
++    if (s_dir.empty() || name.empty())
++      return std::move(code);
++
++    char hash[17];
++    std::snprintf(hash, sizeof(hash), "%016llx", (unsigned long long)fnv1a(code.data(), code.dwords()));
++
++    std::string base = str::format(s_dir, "/", name, ".", hash);
++    std::ifstream rep(str::topath((base + ".rep.spv").c_str()).c_str(), std::ios_base::binary);
++
++    if (rep) {
++      std::vector<char> bytes((std::istreambuf_iterator<char>(rep)), std::istreambuf_iterator<char>());
++
++      if (!bytes.empty() && bytes.size() % 4u == 0u) {
++        std::vector<uint32_t> words(bytes.size() / 4u);
++        std::memcpy(words.data(), bytes.data(), bytes.size());
++
++        if (words[0] == 0x07230203u) {
++          Logger::info(str::format("TMW: replaced ", name, ".", hash, " (", words.size(), " words)"));
++          return SpirvCodeBuffer(std::move(words));
++        }
++      }
++
++      Logger::err(str::format("TMW: invalid replacement for ", name, ".", hash));
++    }
++
++    if (s_dump) {
++      std::string path = base + ".spv";
++      std::error_code ec;
++
++      if (!std::filesystem::exists(str::topath(path.c_str()), ec)) {
++        std::ofstream file(str::topath(path.c_str()).c_str(), std::ios_base::binary | std::ios_base::trunc);
++        file.write(reinterpret_cast<const char*>(code.data()), code.size());
++      }
++    }
++
++    return std::move(code);
++  }
++
++
 +  void ContextProfiler::push(Rc<DxvkQuery>&& query, uint32_t key, const DxvkCommandList* cmd) {
 +    m_pending.push_back({ std::move(query), key, cmd });
 +  }
@@ -589,10 +668,10 @@ index 00000000..2327b6d9
 +}
 diff --git a/src/dxvk/dxvk_tmw_hooks.h b/src/dxvk/dxvk_tmw_hooks.h
 new file mode 100644
-index 00000000..d94f5c2f
+index 00000000..70c8df8a
 --- /dev/null
 +++ b/src/dxvk/dxvk_tmw_hooks.h
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,91 @@
 +#pragma once
 +
 +// TMW (The Midnight Walk on Quest 3) shader hooks and per-draw GPU profiler.
@@ -609,6 +688,13 @@ index 00000000..d94f5c2f
 +//
 +// <name> is DXVK's shader debug name (vs.<hash>, fs.<hash>, cs.<hash>, as in DXVK_SHADER_DUMP_PATH
 +// file names). A trailing '*' matches a prefix.
++//
++// Shader replacement (independent of TMW_HOOKS, read at pipeline compile time): TMW_SHADER_DIR names a
++// folder. For each final SPIR-V module (after DXVK's per-pipeline lowering) with debug name N and
++// FNV-1a-64 hash H of its words:
++//   <dir>/N.H.rep.spv exists      -> that module is used instead (exact-hash match only, so a changed
++//                                    lowering or linkage falls back to the original)
++//   TMW_SHADER_DUMP=1             -> <dir>/N.H.spv is written (the exact module the driver gets)
 +
 +#include <cstdint>
 +#include <deque>
@@ -616,6 +702,8 @@ index 00000000..d94f5c2f
 +
 +#include "dxvk_gpu_query.h"
 +#include "dxvk_include.h"
++
++#include "../spirv/spirv_code_buffer.h"
 +
 +namespace dxvk {
 +
@@ -640,6 +728,9 @@ index 00000000..d94f5c2f
 +    uint32_t shaderFlags(DxvkShader* shader);
 +
 +    bool profiling();
++
++    /** Shader replacement / final-SPIR-V dump, see above. */
++    SpirvCodeBuffer filterCode(const std::string& name, SpirvCodeBuffer&& code);
 +
 +    /** Interns a profile key, returns its id. */
 +    uint32_t internKey(const std::string& key);

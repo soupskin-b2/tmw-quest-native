@@ -1,0 +1,5 @@
+mapped exe at 0000000009570000, kernel 0000000009D31D10, first bytes 41 57 41 56
+cases 20000, lanes 3065341, in-place cases 1627: MISMATCHING CASES 0 (fast chunks 43863, handed back 14086)
+info: pure-native (no hand-back) lane mismatches vs original: 0, of which on clean inputs: 0
+bench original x64 AVX1: 76.67 ns/instance (4777 calls of 4096)
+bench native vf_sample: 76.63 ns/instance (4779 calls of 4096)
