@@ -234,3 +234,25 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
 - (session start) ce50e2f was HEAD; next commit: statediff/pose/CPU/LastRenderTime probe fixes.
 
 ## Left open
+
+### B.1d checkpoint matrix (done 13:56) + diagnostics (14:00) -> B1_RESULTS.md
+- 24 runs (4 scenes x normal/nullrhi/nullrhi_render x r1/r2, `--direct`, `--gap 1.37`, `--maxfps 72`, nrr adds
+  `--stream-fix` + Niagara GPU cvars) all rc=0, r1/r2 identical. Full tables in `B1_RESULTS.md`; summary in
+  `.oak/tmp/temp5/matrix_summary.txt` (matrix_analyse.py).
+- nrr vs normal: components/transform/MIDs/widgets/levels match except Persistent_Background_Objects (40 comps: 10
+  ExponentialHeightFog, SkyLight_0, SpotLight_0, 8 StaticMeshActors, BP_FogControl*, BP_HeightFogPlacement,
+  BP_LevelUtil) never loads (LevelStreamingDynamic_2 keeps bShouldBeLoaded/bShouldBeVisible/bShouldBlockOnLoad=true,
+  LoadedLevel=0; siblings _1/_5/_8 load; loads in plain -nullrhi). 5 fewer MIDs in every scene
+  (DefaultTextMaterialOpaque, MI_Eyelids, PP_VignetteBlur5_Spiral_Inst x2, MI_SkySphereBlue). Widgets identical
+  (385/697/644/479). Cascade active identical; Niagara active only 1/75, 6/76, 13/151, 13/123 (CPU-looking
+  NS_DrippingWaterMasked, NS_Marker, NS_BirdFlyingAcross1; dust/cloud/smoke/fire all off -> GPU-sim auto-complete
+  hypothesis). tick_opt=3 meshes stop posing without LRT (fireplace 7 frozen, puzzle 2, midnightwalk 2, potboy 0).
+- Diagnostics: `--viewloc` (ViewLocationsRenderedLastFrame = POV, 1353 writes) and `fx.Niagara.Scalability.Enabled=0`
+  do NOT load PBO nor reactivate Niagara. ViewLocWriter/`find_world` live in scripts/pc/worldtime.py.
+- CPU cores normal 1.52-2.12, nullrhi 0.43-0.80, nrr 0.36-0.61; RSS 1336-1474 / 1294-1537 / 939-1060 MB.
+- `hybrid/`: contract/tmw_contract.h (size-checked), tmw_launch.c (built out/hybrid/tmw_launch.exe; untested yet),
+  build.sh, README.md. `agents/reference/STATE_CONTRACT.md` v0.1 reviewed by Neon (resp4) -> doc + header committed.
+- Prompt5 sent to Neon (matrix + diag results; questions: GPU-sim gate/hook, PBO stall, minimal Tick-hook sketch).
+  Resp saved as gemini_resp5.txt when it arrives.
+- Next: tmw_export.dll Stage 1 (in-process reflection walker in C, Tick hook, .tmwsnap writer), test tmw_launch
+  on PC hidden desktop; solve PBO + GPU Niagara activation state.

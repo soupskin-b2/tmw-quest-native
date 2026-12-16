@@ -74,6 +74,10 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
   nullrhi_render. `--lrt-approx <ms>` (scripts/pc/worldtime.py): probe-only approximation of the renderer's
   writeback; finds UWorld::TimeSeconds by layout signature and writes it into LastRenderTime/OnScreen of every
   visible SkinnedMeshComponent every N ms (over-ticks poses; the real fix is the exporter + drawn-list feedback).
+  `--viewloc=x,y,z`: probe-only diagnostic; keeps `UWorld::ViewLocationsRenderedLastFrame` (world+0x110)
+  populated with a camera position (allocates the TArray data with VirtualAllocEx; process is killed by the probe).
+  Hybrid pieces: `hybrid/` (`tmw_launch.exe`, `tmw_export.dll`, `contract/tmw_contract.h`), design in
+  `agents/reference/STATE_CONTRACT.md`.
 - `python scripts/pc/worldtime.py` (module): `find_world_time(ue)` -> (address, value) of UWorld::TimeSeconds
   (4 near-equal doubles + 2 float deltas inside UWorld, verified to advance at wall rate); `LrtApprox` thread
   class used by statediff. UWorld layout anchors found so far (from normal gameplay dump): +0x110
