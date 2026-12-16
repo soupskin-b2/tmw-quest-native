@@ -6,8 +6,9 @@ and the reference pages that stay true across sessions. Project code and evidenc
 
 ## Start here
 
-**D1 results: `sessions/04_2026-12-16_deepseek-v4.1-flash-1214/RESULTS.md`** (the three floors measured; the gates
-in `sessions/03_2026-12-16_quick-smart/PLAN.md` section 4 are next, to be decided with the user).
+**Current handoff: `sessions/05_2026-12-16_quick-smart/HANDOFF.md`** (Branch B, the hybrid, approved by the user
+2026-12-16; DeepSeek has full control from B.1 onwards). Findings so far: `sessions/05_2026-12-16_quick-smart/B1_FINDINGS.md`.
+D1 results (why Branch B): `sessions/04_2026-12-16_deepseek-v4.1-flash-1214/RESULTS.md`.
 
 Before you touch the headset, read `reference/DEVICE.md`. For what each script does, read `reference/TOOLS.md`.
 
@@ -19,6 +20,7 @@ Before you touch the headset, read `reference/DEVICE.md`. For what each script d
 | 02 | `sessions/02_2026-12-15_deepseek-v4.1-flash-1214/` | [deepseek 1214], Deepseek V4.1 Flash 1214 | 12-15 23:20 to 12-16 04:45 | Presets through ini, ultra-low preset and resolution ladder to the floor, the big handoff/design brief |
 | 03 | `sessions/03_2026-12-16_quick-smart/` | [quick], AWS Quick, Smart mode | 12-16 05:00-09:30 | Direction and budget, DXVK hooks and profiler, headless probes, FEX CPU profiler, native-replacement prototype, plan with gates, D1 handoff |
 | 04 | `sessions/04_2026-12-16_deepseek-v4.1-flash-1214/` | [deepseek 1214], DeepSeek V4.1 Flash 1214 | 12-16 09:29-10:51 | D1 measured: GameThread 6.8 ms/frame at 72 fps (t.MaxFPS in Engine.ini was dead, cap moved to GameUserSettings FrameRateLimit), RenderThread 18.2/15.0 ms/frame (GPU still 27 ms with vsonly), GPU sp100 282 ms / vsonly floor 75.4 ms, multiview ceiling 22 ms, FEX settings no win |
+| 05 | `sessions/05_2026-12-16_quick-smart/` | [quick], AWS Quick, Smart mode | 12-16 10:57-11:22 | Gates read (A out, B approved by the user); B.1 started on the PC: -nullrhi stops FX/some animation; forced-on mode (null RHI + CanEverRender patched in memory) runs crash-free on the menu; handoff of Branch B to DeepSeek |
 
 ## Conventions
 

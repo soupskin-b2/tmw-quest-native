@@ -48,6 +48,17 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
   branch `release`, via `curl https://raw.githubusercontent.com/Mccrae15/Unreal-engine-5.3.2/release/<path>`.
   Don't download all of UE.
 
+## Hybrid (Branch B), PC
+- `python scripts/pc/statediff.py <tag> normal|nullrhi|nullrhi_render [--scene menu|potboy_valley|the_fireplace|
+  puzzle_area|midnightwalk] [--cvars 'a=1;b=2'] [--warm 45] [--gap 4]`: launches the PC exe on the hidden desktop
+  (suspended, so in-memory patches go in before any code runs), measures CPU/GPU, takes two live state dumps
+  (Godot project's `ue_runtime_scene` + skinned/FX/widget extras) -> `captures/pc/statediff/<tag>/`.
+  `nullrhi_render` patches: CanEverRender static 0x80059c8/guard 0x80059cc, RHIInit je 0x23c13bb NOP, dispatch
+  limits 0x8202e88; needs `--cvars 'fx.NiagaraAllowGPUParticles=0;fx.NiagaraAllowComputeShaders=0'` (else crash).
+  Restores Engine.ini and Slot01.sav on exit. Details: `sessions/05_2026-12-16_quick-smart/B1_FINDINGS.md`.
+- `python scripts/pc/statediff_cmp.py <ref tag> <tag>...`: per-run live components/MIDs/poses/FX, and differences
+  against the reference run.
+
 ## Native replacements
 - `native/vectorfield/`: the method's reference example (C rewrite of Niagara's `SampleVectorField`, oracle test
   `vf_test.c` that maps the game exe and calls the original kernel, `run_quest.sh` to run it on the headset
