@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <math.h>
 
 #include "../contract/tmw_contract.h"
 
@@ -126,7 +127,7 @@ static int scan_module_for_block0(uint8_t **pat_addr_out) {
         uint8_t *rb = (uint8_t *)mbi.BaseAddress, *re = rb + mbi.RegionSize;
         DWORD prot = mbi.Protect;
         int readable = (prot & (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) && !(prot & PAGE_GUARD) && !(prot & PAGE_NOACCESS);
-        if (mbi.State == MEM_COMMIT && readable && mbi.RegionSize >= 64) {
+        if (mbi.State == MEM_COMMIT && mbi.Type == MEM_PRIVATE && readable && mbi.RegionSize >= 64) {
             uint8_t *q = rb + 8;
             while (q + 26 < re) {
                 uint8_t *b = (uint8_t *)memchr(q, 'B', (size_t)(re - q - 26));
@@ -230,6 +231,8 @@ static int reflection_init(void) {
     return 1;
 }
 
+#include "tmw_snap.h"
+
 /* ------------------------------------------------------------------ Tick hook */
 typedef void (*tick_fn)(void *self, float dt, unsigned char idle);
 static tick_fn g_orig_tick;
@@ -237,13 +240,31 @@ static void *g_engine_obj;
 static void **g_vtable_copy;
 static volatile uint64_t g_tick_no;
 static uint64_t g_snap_frame;
+static uint64_t g_snap_delay_ms; static int g_snap_at_ms_set;
 
 static void pretick(uint64_t n) {
     if (g_snap_frame && n == g_snap_frame) logf_("pretick frame %llu", (unsigned long long)n);
 }
 
+static void snap_now(uint64_t n, uint32_t seq) {
+    wchar_t env[MAX_PATH * 2], path[MAX_PATH * 4];
+    if (GetEnvironmentVariableW(L"TMW_SNAP_PATH", env, MAX_PATH * 2) > 0) wcscpy(path, env);
+    else {
+        GetModuleFileNameW(g_self, path, MAX_PATH * 2);
+        wchar_t *s = wcsrchr(path, L'\\'); if (s) *(s + 1) = 0;
+        wchar_t wn[64]; swprintf(wn, 64, L"frame_%llu.tmwsnap", (unsigned long long)n); wcscat(path, wn);
+    }
+    char an[MAX_PATH * 4]; wcstombs(an, path, sizeof(an));
+    if (seq > 1 && GetEnvironmentVariableW(L"TMW_SNAP_PATH", env, MAX_PATH * 2) > 0) {
+        char *dot = strrchr(an, '.'); if (dot) snprintf(dot, 24, "_%u.tmwsnap", seq);
+    }
+    snap_write(an);
+    logf_("snapshot written at tick %llu (seq %u)", (unsigned long long)n, seq);
+}
+static uint64_t g_snap_at_ms; static int g_snap_done; static uint32_t g_snap_seq_act;
 static void posttick(uint64_t n) {
-    if (g_snap_frame && n == g_snap_frame) logf_("posttick frame %llu world=%s", (unsigned long long)n, "?");
+    if (g_snap_frame && n == g_snap_frame) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; }
+    else if (!g_snap_done && g_snap_at_ms && GetTickCount64() >= g_snap_at_ms) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; }
     if ((n % 600) == 0) logf_("tick %llu", (unsigned long long)n);
 }
 
@@ -291,6 +312,7 @@ static DWORD WINAPI init_thread(LPVOID param) {
     (void)param;
     wchar_t env[64];
     if (GetEnvironmentVariableW(L"TMW_SNAP_FRAME", env, 64) > 0) g_snap_frame = _wtoi64(env);
+    { wchar_t de[32]; if (GetEnvironmentVariableW(L"TMW_SNAP_DELAY_S", de, 32) > 0) { g_snap_at_ms_set = 1; g_snap_delay_ms = (uint64_t)_wtoi64(de) * 1000ull; } }
     int hook_ok = 1;
     if (GetEnvironmentVariableW(L"TMW_EXPORT_HOOK_TICK", env, 64) > 0 && env[0] == L'0') hook_ok = 0;
 
@@ -313,6 +335,7 @@ static DWORD WINAPI init_thread(LPVOID param) {
         }
     }
     if (!install_hook(engine)) { logf_("hook install failed"); return 0; }
+    if (g_snap_at_ms_set) g_snap_at_ms = GetTickCount64() + g_snap_delay_ms;
     logf_("hook installed at tick %llu (waiting for ticks)", (unsigned long long)g_tick_no);
     KillTimer(NULL, 0);
     return 0;

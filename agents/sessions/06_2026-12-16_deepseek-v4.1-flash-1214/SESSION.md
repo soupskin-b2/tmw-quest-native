@@ -278,3 +278,31 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
 - Next (Stage 1b): snapshot writer per tmw_contract.h: props/transform/section extraction ported from
   ue_runtime_scene.py + statediff extras; PreTick writeback: zero 0x7e69630 when patched (env flag from launcher),
   ViewLocationsRenderedLastFrame, UpdateLevelStreaming; PostTick: write `.tmwsnap` at TMW_SNAP_FRAME.
+
+### Stage 1b snapshot writer (15:00-14:40... actually 14:20-14:45)
+- `hybrid/tmw_snap.h` (included by tmw_export.c): reflection property layer in C (TClassCache per UClass: FProperty
+  chain, FFieldClass name is the FName at FFieldClass+0x00 - NOT +0x18 like UObject; BoolProperty ByteOffset/
+  ByteMask/FieldMask at +0x70..0x73; Offset_Internal +0x44; ElementSize +0x34; ArrayDim +0x30; ChildProperties
+  UStruct+0x50; SuperStruct +0x40; PropertiesSize +0x58; StructProperty/ArrayProperty/ObjectProperty inner ptr at
+  FField+0x70 / Array inner at +0x78).
+- Gotchas fixed: never read unreflected memory past UStruct::PropertiesSize in-process (faults; bound ctw 0x240+88
+  and the pose arrays 0x608/0x618 by PropertiesSize); FRotator memory order is (Pitch, Yaw, Roll) (rotator_matrix
+  must match tools/level_scene.rot_matrix columns=axes; rotator_to_quat uses pitch/yaw/roll); FName temp buffers
+  rotate, copy class names immediately; WidgetComponent/VRStereoWidgetComponent are SceneComponents -> ENT_WIDGET3D
+  (SEC_WIDGETS = UserWidget objects only); camera POV is nested: CameraCachePrivate.POV.{Location,Rotation,FOV,
+  DesiredFOV,AspectRatio}.
+- Trigger: TMW_SNAP_DELAY_S (seconds after hook install) or TMW_SNAP_FRAME; path TMW_SNAP_PATH; log TMW_EXPORT_LOG.
+- Validated vs Python dumps: menu (630 comps, views POV equals python [30.779,-3395.076,-1048028.047], fov
+  tangents 0.767/0.432, 29 lights, 140 MIDs, 180 widgets... wait menu widgets 180 = UserWidget+? [front-ends]) and
+  potboy_valley normal checkpoint via tmw_launch --no-patch + direct boot (.oak/tmp/temp5/test_cp_snap.py):
+  **4164 components = Python s06_cp_potboy_valley_normal_r1 4164, zero key-count mismatches**, 50 skinned
+  (49 skeleton records), 118 Niagara, 28 Cascade, 208 lights, 219 decals, 405 MIDs, 227 UserWidgets, 158 widget3d,
+  29 ISM, 6 captures, 9 LevelStreaming (Dynamic_0/_6/_7 unloaded + 6 loaded names), 41 env records, 1.07 MB.
+  Transform diff vs the Python dump: only BP_EasyFog/BP_LampFog runtime-placed fog cards and a few animated actors
+  (snapshot taken ~6 s earlier); rest identical.
+- New tool: `scripts/pc/tmwsnap_dump.py <file>` (parser/summary of .tmwsnap).
+- Still open for exporter Stage 2: per-frame delta snapshots + persistent entity ids, feedback packet (input, views,
+  vis ids, haptics), LastRenderTime writeback from drawn-list, viewloc fill, UpdateLevelStreaming call in
+  nullrhi_render (zero bIsGameRenderingEnabled via env from launcher), shared-memory slot + frame signalling, gc-safe
+  object iteration on the game thread, skeleton pose-change filtering, ISM instance diffs, native HUD widget text,
+  PBO level + GPU Niagara active state (see B1_RESULTS / prompt5 to Neon).
