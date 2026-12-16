@@ -98,28 +98,74 @@ def launch_hidden(cmd, log, patch):
 
 
 def pose_hash(ue, c):
-    """Find a TArray<FTransform> (ComponentSpaceTransforms) inside a skinned component and hash it."""
+    """Find TArray<FTransform> candidates inside a skinned component (bounded by the object's PropertiesSize, so we do
+    not read into neighbouring heap objects) and hash them. 0x608/0x618 = ComponentSpaceTransformsArray[2]."""
     try:
-        raw = ue.r(c, 0x1400)
+        size = ue.i32(ue.obj_class(c) + 0x58)  # UStruct::PropertiesSize = instance size of the class
     except MemoryError:
         return None
-    found = []
+    size = max(0x400, min(size, 0x4000))
+    try:
+        raw = ue.r(c, size)
+    except MemoryError:
+        try: raw = ue.r(c, 0x1400)
+        except MemoryError: return None
+    found = []; diag = []
     for off in range(0, len(raw) - 16, 8):
         ptr, num, mx = struct.unpack_from("<QiI", raw, off)
-        if not (2 <= num <= 600 and num <= mx <= 4 * num + 16 and ptr > 0x10000 and ptr % 16 == 0):
+        if not (1 <= num <= 1024 and num <= mx <= 4 * num + 16 and ptr > 0x10000 and ptr % 16 == 0):
             continue
         try:
             d = np.frombuffer(ue.r(ptr, num * 96), dtype=np.float64).reshape(num, 12)
         except (MemoryError, ValueError):
             continue
         qn = np.linalg.norm(d[:, 0:4], axis=1)
-        if np.all(np.abs(qn - 1) < 1e-3) and np.all(np.isfinite(d)) and np.all(np.abs(d[:, 8:11]) < 100):
-            found.append((off, num, hashlib.md5(d.round(5).tobytes()).hexdigest()[:12]))
-    return found
+        # vectorized FTransform3d: quat[0:4], trans[4:7]+pad[7], scale[8:11]+pad[11]; ignore the pad lanes
+        meaningful = d[:, [0, 1, 2, 3, 4, 5, 6, 8, 9, 10]]
+        if np.all(np.abs(qn - 1) < 1e-3) and np.all(np.isfinite(meaningful)) and np.all(np.abs(d[:, 8:11]) < 1e4):
+            found.append((off, num, hashlib.md5(meaningful.round(5).tobytes()).hexdigest()[:12]))
+        else:
+            with np.errstate(invalid="ignore"):
+                qlo = float(np.nanmin(qn)) if num else 0.0; qhi = float(np.nanmax(qn)) if num else 0.0
+                smax = float(np.nanmax(np.abs(meaningful[:, 7:10]))) if np.isfinite(meaningful[:, 7:10]).any() else -1.0
+            nbad = int((~np.isfinite(meaningful)).sum())
+            diag.append((off, num, "bad", round(qlo, 4), round(qhi, 4), nbad, round(smax, 3)))
+    return found, diag
+
+
+def thread_names(pid):
+    """native thread id -> OS thread description (UE sets 'GameThread', 'RenderThread 0', 'TaskGraphThread...')."""
+    out = {}
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenThread.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]; k.OpenThread.restype = wt.HANDLE
+    k.GetThreadDescription.argtypes = [wt.HANDLE, ctypes.POINTER(ctypes.c_wchar_p)]; k.GetThreadDescription.restype = ctypes.c_long
+    k.CloseHandle.argtypes = [wt.HANDLE]
+    for t in psutil.Process(pid).threads():
+        h = k.OpenThread(0x1000, False, t.id)
+        if not h: continue
+        buf = ctypes.c_wchar_p()
+        if k.GetThreadDescription(h, ctypes.byref(buf)) >= 0 and buf.value:
+            out[t.id] = buf.value
+        k.CloseHandle(h)
+    return out
 
 
 def extra_state(ue):
     out = {"skinned": {}, "fx": {}, "widgets": {}}
+    _bs_off = {}  # class chain head -> offset of UPrimitiveComponent::BoundsScale (LastRenderTime = +4, OnScreen = +8)
+    def lrt_fields(o, ch):
+        head = ch[0]
+        if head not in _bs_off:
+            try: _bs_off[head] = ue.props(ue.obj_class(o))["BoundsScale"]["offset"]
+            except (KeyError, MemoryError): _bs_off[head] = None
+        off = _bs_off[head]
+        if off is None: return {}
+        try:
+            # BoundsScale (+0) | LastSubmitTime (+4) | LastRenderTime (+8) | LastRenderTimeOnScreen (+12)
+            v = struct.unpack("<4f", ue.r(o + off + 4, 16))
+            return {"LastSubmitTime": round(v[0], 3), "LastRenderTime": round(v[1], 3), "LastRenderTimeOnScreen": round(v[2], 3)}
+        except MemoryError:
+            return {}
     for _i, o in ue.iter_objects():
         try:
             if ue.obj_flags(o) & URS.RF_CDO_OR_ARCHETYPE:
@@ -131,11 +177,15 @@ def extra_state(ue):
             if "SkinnedMeshComponent" in ch:
                 g = lambda n: (lambda v: v if not isinstance(v, dict) else None)(ue.get(o, n)) if True else None
                 rec = {"class": ch[0]}
-                for n in ("VisibilityBasedAnimTickOption", "bRecentlyRendered", "LastRenderTime", "bNoSkeletonUpdate",
+                for n in ("VisibilityBasedAnimTickOption", "bRecentlyRendered", "bNoSkeletonUpdate",
                           "bPauseAnims", "bEnableUpdateRateOptimizations", "bVisible", "bHiddenInGame"):
                     try: rec[n] = g(n)
                     except (KeyError, MemoryError): pass
-                rec["pose"] = pose_hash(ue, o)
+                try: rec.update(lrt_fields(o, ch))
+                except (KeyError, MemoryError): pass
+                ph = pose_hash(ue, o)
+                rec["pose"] = ph[0] if ph else None
+                rec["pose_bad"] = ph[1] if ph else None
                 out["skinned"][key] = rec
             elif "NiagaraComponent" in ch or "ParticleSystemComponent" in ch:
                 rec = {"class": ch[0]}
@@ -171,10 +221,22 @@ ap = argparse.ArgumentParser()
 ap.add_argument("tag"); ap.add_argument("mode", choices=["normal", "nullrhi", "nullrhi_render"])
 ap.add_argument("--cvars", default="", help="';'-separated, appended to Engine.ini [SystemSettings]")
 ap.add_argument("--scene", default="menu"); ap.add_argument("--warm", type=float, default=45); ap.add_argument("--gap", type=float, default=4)
+ap.add_argument("--maxfps", type=float, default=72, help="FrameRateLimit written to GameUserSettings.ini (0 = leave uncapped); restored on exit")
 a = ap.parse_args()
 od = ROOT / "captures" / "pc" / "statediff" / a.tag
 shutil.rmtree(od, ignore_errors=True); od.mkdir(parents=True)
 shutil.copy2(ORIG, CFG)
+gus = Path(os.environ["LOCALAPPDATA"]) / "TheMidnightWalk" / "Saved" / "Config" / "Windows" / "GameUserSettings.ini"
+gus_orig = ROOT / "captures" / "pc" / "GameUserSettings.ini.orig"
+if not gus_orig.exists() and gus.exists():
+    shutil.copy2(gus, gus_orig)
+if a.maxfps and a.maxfps > 0 and gus.exists():
+    import re as _re
+    txt = gus.read_text(encoding="utf-8", errors="replace")
+    new = _re.sub(r"(?mi)^FrameRateLimit=.*$", f"FrameRateLimit={a.maxfps:.6f}", txt)
+    if new == txt and "FrameRateLimit" not in txt:
+        new = txt.rstrip() + f"\nFrameRateLimit={a.maxfps:.6f}\n"
+    gus.write_text(new, encoding="utf-8")
 if a.cvars:
     with open(CFG, "a", encoding="utf-8") as fcfg:
         fcfg.write("\n[SystemSettings]\n" + "".join(c.strip() + "\n" for c in a.cvars.split(";") if c.strip()))
@@ -204,11 +266,17 @@ try:
     c1, t1 = proc.cpu_times(), time.time(); th1 = {t.id: t.user_time + t.system_time for t in proc.threads()}
     res["cpu_cores"] = round((c1.user + c1.system - c0.user - c0.system) / (t1 - t0), 2)
     res["top_threads_pct"] = sorted((round(100 * (th1[k] - th0.get(k, 0)) / (t1 - t0), 1) for k in th1), reverse=True)[:8]
+    _tnames = thread_names(pid)
+    res["top_threads"] = [{"tid": k, "name": _tnames.get(k, ""), "pct": round(100 * (th1[k] - th0.get(k, 0)) / (t1 - t0), 1)}
+                          for k in sorted(th1, key=lambda k: th1[k] - th0.get(k, 0), reverse=True)[:12]]
+    res["maxfps"] = a.maxfps
     res["rss_mb"] = proc.memory_info().rss // 2**20
     A = dump(od / "scene_a.json"); time.sleep(a.gap); B = dump(od / "scene_b.json")
     res["ok"] = True
 finally:
     hd.kernel32.TerminateProcess(h, 1); uhg.kill_game(); flog.close()
-    shutil.copy2(ORIG, CFG); shutil.copy2(cpt.BAK_PATH, cpt.SAVE_PATH)
+    shutil.copy2(ORIG, CFG)
+    if gus_orig.exists(): shutil.copy2(gus_orig, gus)
+    shutil.copy2(cpt.BAK_PATH, cpt.SAVE_PATH)
     (od / "result.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps(res, indent=1))

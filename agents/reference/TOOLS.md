@@ -50,13 +50,22 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
 
 ## Hybrid (Branch B), PC
 - `python scripts/pc/statediff.py <tag> normal|nullrhi|nullrhi_render [--scene menu|potboy_valley|the_fireplace|
-  puzzle_area|midnightwalk] [--cvars 'a=1;b=2'] [--warm 45] [--gap 4]`: launches the PC exe on the hidden desktop
-  (suspended, so in-memory patches go in before any code runs), measures CPU/GPU, takes two live state dumps
-  (Godot project's `ue_runtime_scene` + skinned/FX/widget extras) -> `captures/pc/statediff/<tag>/`.
+  puzzle_area|midnightwalk] [--cvars 'a=1;b=2'] [--warm 45] [--gap 4] [--maxfps 72]`: launches the PC exe on the
+  hidden desktop (suspended, so in-memory patches go in before any code runs), measures CPU/GPU, takes two live
+  state dumps (Godot project's `ue_runtime_scene` + skinned/FX/widget extras) -> `captures/pc/statediff/<tag>/`.
+  `--maxfps` (default 72, 0 = leave) writes `FrameRateLimit` into `GameUserSettings.ini` (one backup in
+  `captures/pc/GameUserSettings.ini.orig`, restored on exit along with `Engine.ini` and `Slot01.sav`); without a
+  cap the normal run is GPU-throttled and the null-RHI runs are uncapped, so CPU is not comparable.
+  Per-thread CPU is in `result.json` `top_threads` (tid+pct; the exe sets no OS thread names).
+  Skinned extras: `LastRenderTime`/`LastRenderTimeOnScreen` are read from `BoundsScale` offset +8 / +12 (private
+  floats after the reflected `BoundsScale`); pose arrays are `TArray<FTransform>` candidates inside the object's
+  `PropertiesSize` (ComponentSpaceTransformsArray[2] at 0x608/0x618; 96-byte vectorized FTransform, pad lanes
+  ignored; scale allowed < 1e4). `pose_bad` lists rejected candidates with qnorm/scale diagnostics.
   `nullrhi_render` patches: CanEverRender static 0x80059c8/guard 0x80059cc, RHIInit je 0x23c13bb NOP, dispatch
   limits 0x8202e88; needs `--cvars 'fx.NiagaraAllowGPUParticles=0;fx.NiagaraAllowComputeShaders=0'` (else crash).
   Restores Engine.ini and Slot01.sav on exit. Details: `sessions/05_2026-12-16_quick-smart/B1_FINDINGS.md`.
-- `python scripts/pc/statediff_cmp.py <ref tag> <tag>...`: per-run live components/MIDs/poses/FX, and differences
+- `python scripts/pc/statediff_cmp.py <ref tag> <tag>...`: per-run live components/MIDs/poses/FX, skinned summary
+  (tick-option histogram, recently rendered, LastRenderTime moving, pose arrays changing), and differences
   against the reference run.
 
 ## Native replacements
