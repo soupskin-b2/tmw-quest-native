@@ -1,0 +1,686 @@
+diff --git a/src/dxvk/dxvk_context.cpp b/src/dxvk/dxvk_context.cpp
+index f682d564..8a6cb9eb 100644
+--- a/src/dxvk/dxvk_context.cpp
++++ b/src/dxvk/dxvk_context.cpp
+@@ -822,11 +822,19 @@ namespace dxvk {
+           uint32_t x,
+           uint32_t y,
+           uint32_t z) {
++    uint32_t tmwFlags = unlikely(tmw::enabled()) ? tmwComputeFlags() : 0u;
++
++    if (unlikely(tmwFlags & tmw::FlagSkip))
++      return;
++
+     if (this->commitComputeState<false>()) {
+       m_queryManager.beginQueries(m_cmd,
+         VK_QUERY_TYPE_PIPELINE_STATISTICS);
+       
+       m_cmd->cmdDispatch(DxvkCmdBuffer::ExecBuffer, x, y, z);
++
++      if (unlikely(tmwFlags))
++        tmwAfterDispatch();
+       m_cmd->addStatCtr(DxvkStatCounter::CmdDispatchCalls, 1u);
+ 
+       m_queryManager.endQueries(m_cmd,
+@@ -842,12 +850,20 @@ namespace dxvk {
+     if (unlikely(offset + sizeof(VkDispatchIndirectCommand) > argInfo.size))
+       return;
+ 
++    uint32_t tmwFlags = unlikely(tmw::enabled()) ? tmwComputeFlags() : 0u;
++
++    if (unlikely(tmwFlags & tmw::FlagSkip))
++      return;
++
+     if (this->commitComputeState<true>()) {
+       m_queryManager.beginQueries(m_cmd,
+         VK_QUERY_TYPE_PIPELINE_STATISTICS);
+ 
+       m_cmd->cmdDispatchIndirect(DxvkCmdBuffer::ExecBuffer,
+         argInfo.buffer, argInfo.offset + offset);
++
++      if (unlikely(tmwFlags))
++        tmwAfterDispatch();
+       m_cmd->addStatCtr(DxvkStatCounter::CmdDispatchCalls, 1u);
+ 
+       m_queryManager.endQueries(m_cmd,
+@@ -1573,7 +1589,15 @@ namespace dxvk {
+   void DxvkContext::drawGeneric(
+           uint32_t                  count,
+     const T*                        draws) {
++    uint32_t tmwFlags = unlikely(tmw::enabled()) ? tmwGraphicsFlags() : 0u;
++
++    if (unlikely(tmwFlags & tmw::FlagSkip))
++      return;
++
+     if (this->commitGraphicsState<Indexed, false>()) {
++      if (unlikely(tmwFlags & tmw::FlagVsOnly))
++        tmwEmptyScissor();
++
+       if (count == 1u) {
+         // Most common case, just emit a single draw
+         if constexpr (Indexed) {
+@@ -1682,6 +1706,9 @@ namespace dxvk {
+           }
+         }
+       }
++
++      if (unlikely(tmwFlags))
++        tmwAfterDraw(tmwFlags);
+     }
+   }
+ 
+@@ -1704,7 +1731,15 @@ namespace dxvk {
+     if (unlikely(!count))
+       return;
+ 
++    uint32_t tmwFlags = unlikely(tmw::enabled()) ? tmwGraphicsFlags() : 0u;
++
++    if (unlikely(tmwFlags & tmw::FlagSkip))
++      return;
++
+     if (this->commitGraphicsState<Indexed, true>()) {
++      if (unlikely(tmwFlags & tmw::FlagVsOnly))
++        tmwEmptyScissor();
++
+       if (likely(count == 1u || !unroll || !needsDrawBarriers())) {
+         if (Indexed) {
+           m_cmd->cmdDrawIndexedIndirect(argInfo.buffer,
+@@ -1749,6 +1784,9 @@ namespace dxvk {
+ 
+         m_cmd->addStatCtr(DxvkStatCounter::CmdDrawCalls, count);
+       }
++
++      if (unlikely(tmwFlags))
++        tmwAfterDraw(tmwFlags);
+     }
+   }
+ 
+@@ -1773,7 +1811,15 @@ namespace dxvk {
+     if (unlikely(!maxCount || countOffset + sizeof(uint32_t) > cntInfo.size))
+       return;
+ 
++    uint32_t tmwFlags = unlikely(tmw::enabled()) ? tmwGraphicsFlags() : 0u;
++
++    if (unlikely(tmwFlags & tmw::FlagSkip))
++      return;
++
+     if (this->commitGraphicsState<Indexed, true>()) {
++      if (unlikely(tmwFlags & tmw::FlagVsOnly))
++        tmwEmptyScissor();
++
+       if (Indexed) {
+         m_cmd->cmdDrawIndexedIndirectCount(
+           argInfo.buffer, argInfo.offset + offset,
+@@ -1795,6 +1841,9 @@ namespace dxvk {
+       if (m_flags.test(DxvkContextFlag::GpRenderPassUnsynchronized)
+        || m_state.id.cntBuffer.buffer()->hasGfxStores())
+         accessDrawCountBuffer(countOffset);
++
++      if (unlikely(tmwFlags))
++        tmwAfterDraw(tmwFlags);
+     }
+   }
+ 
+@@ -6157,6 +6206,11 @@ namespace dxvk {
+       // Begin occlusion queries
+       m_queryManager.beginQueries(m_cmd, VK_QUERY_TYPE_OCCLUSION);
+       m_queryManager.beginQueries(m_cmd, VK_QUERY_TYPE_PIPELINE_STATISTICS);
++
++      if (unlikely(tmw::profiling())) {
++        auto size = m_state.om.framebufferInfo.size();
++        tmwMark(str::format("rp_begin ", size.width, "x", size.height));
++      }
+     }
+   }
+   
+@@ -6185,6 +6239,11 @@ namespace dxvk {
+ 
+       this->renderPassUnbindFramebuffer();
+ 
++      if (unlikely(tmw::profiling())) {
++        auto size = m_state.om.framebufferInfo.size();
++        tmwMark(str::format("rp_end ", size.width, "x", size.height));
++      }
++
+       if (suspend)
+         m_flags.set(DxvkContextFlag::GpRenderPassSuspended);
+ 
+@@ -10952,4 +11011,71 @@ namespace dxvk {
+     }
+   }
+ 
++
++  uint32_t DxvkContext::tmwGraphicsFlags() {
++    tmw::poll();
++
++    uint32_t flags = tmw::shaderFlags(m_state.gp.shaders.vs.ptr())
++                   | tmw::shaderFlags(m_state.gp.shaders.fs.ptr());
++
++    if (tmw::profiling())
++      flags |= 1u << 31;
++
++    return flags;
++  }
++
++
++  uint32_t DxvkContext::tmwComputeFlags() {
++    tmw::poll();
++
++    uint32_t flags = tmw::shaderFlags(m_state.cp.shaders.cs.ptr()) & tmw::FlagSkip;
++
++    if (tmw::profiling())
++      flags |= 1u << 31;
++
++    return flags;
++  }
++
++
++  void DxvkContext::tmwEmptyScissor() {
++    std::array<VkRect2D, DxvkLimits::MaxNumViewports> rects = { };
++    m_cmd->cmdSetScissor(std::max(1u, m_state.vp.viewportCount), rects.data());
++
++    // Re-emit the real scissor rects on the next draw
++    m_flags.set(DxvkContextFlag::GpDirtyViewport);
++  }
++
++
++  void DxvkContext::tmwAfterDraw(uint32_t flags) {
++    if (!(flags & (1u << 31)))
++      return;
++
++    auto size = m_state.om.framebufferInfo.size();
++    const auto& vs = m_state.gp.shaders.vs;
++    const auto& fs = m_state.gp.shaders.fs;
++
++    tmwMark(str::format("draw ", size.width, "x", size.height,
++      " ", vs != nullptr ? vs->debugName() : std::string("-"),
++      " ", fs != nullptr ? fs->debugName() : std::string("-"),
++      (flags & tmw::FlagVsOnly) ? " vsonly" : ""));
++  }
++
++
++  void DxvkContext::tmwAfterDispatch() {
++    const auto& cs = m_state.cp.shaders.cs;
++    tmwMark(str::format("cs ", cs != nullptr ? cs->debugName() : std::string("-")));
++  }
++
++
++  void DxvkContext::tmwMark(const std::string& key) {
++    if (!tmw::profiling())
++      return;
++
++    Rc<DxvkQuery> query = m_device->createGpuQuery(VK_QUERY_TYPE_TIMESTAMP, 0u, 0u);
++    m_queryManager.writeTimestamp(m_cmd, query);
++
++    m_tmwProf.push(std::move(query), tmw::internKey(key), m_cmd.ptr());
++    m_tmwProf.collect(m_device->properties().core.properties.limits.timestampPeriod);
++  }
++
+ }
+diff --git a/src/dxvk/dxvk_context.h b/src/dxvk/dxvk_context.h
+index df247b96..a1973a1e 100644
+--- a/src/dxvk/dxvk_context.h
++++ b/src/dxvk/dxvk_context.h
+@@ -9,6 +9,7 @@
+ #include "dxvk_implicit_resolve.h"
+ #include "dxvk_objects.h"
+ #include "dxvk_queue.h"
++#include "dxvk_tmw_hooks.h"
+ #include "dxvk_util.h"
+ 
+ namespace dxvk {
+@@ -1353,6 +1354,8 @@ namespace dxvk {
+ 
+     DxvkGpuQueryManager     m_queryManager;
+ 
++    tmw::ContextProfiler    m_tmwProf;
++
+     DxvkGlobalPipelineBarrier m_renderPassBarrierSrc = { };
+     DxvkGlobalPipelineBarrier m_renderPassBarrierDst = { };
+ 
+@@ -1660,6 +1663,13 @@ namespace dxvk {
+     void adjustRenderArea(const VkRect2D& rect, bool layered);
+ 
+     void beginRenderPass();
++
++    uint32_t tmwGraphicsFlags();
++    uint32_t tmwComputeFlags();
++    void tmwEmptyScissor();
++    void tmwAfterDraw(uint32_t flags);
++    void tmwAfterDispatch();
++    void tmwMark(const std::string& key);
+     void endRenderPass(bool suspend);
+ 
+     void endCurrentPass(bool suspend);
+diff --git a/src/dxvk/dxvk_shader.h b/src/dxvk/dxvk_shader.h
+index 18d466fa..4560a772 100644
+--- a/src/dxvk/dxvk_shader.h
++++ b/src/dxvk/dxvk_shader.h
+@@ -258,6 +258,15 @@ namespace dxvk {
+       return m_cookie;
+     }
+ 
++    /** TMW hooks: cached (config generation << 32 | flags) */
++    uint64_t tmwState() const {
++      return m_tmwState.load(std::memory_order_relaxed);
++    }
++
++    void setTmwState(uint64_t state) {
++      m_tmwState.store(state, std::memory_order_relaxed);
++    }
++
+     /**
+      * \brief Shader metadata
+      * \returns Shader metadata
+@@ -365,6 +374,8 @@ namespace dxvk {
+     std::atomic<uint32_t>         m_refCount = { 0u };
+     uint32_t                      m_cookie = 0;
+ 
++    std::atomic<uint64_t>         m_tmwState = { 0u };
++
+     std::atomic<bool>             m_needsCompile = { true };
+ 
+     std::optional<DxvkShaderMetadata> m_metadata;
+diff --git a/src/dxvk/dxvk_tmw_hooks.cpp b/src/dxvk/dxvk_tmw_hooks.cpp
+new file mode 100644
+index 00000000..2327b6d9
+--- /dev/null
++++ b/src/dxvk/dxvk_tmw_hooks.cpp
+@@ -0,0 +1,300 @@
++#include <algorithm>
++#include <atomic>
++#include <chrono>
++#include <filesystem>
++#include <fstream>
++#include <mutex>
++#include <sstream>
++#include <unordered_map>
++#include <vector>
++
++#include "../util/util_env.h"
++
++#include "dxvk_gpu_query.h"
++#include "dxvk_shader.h"
++#include "dxvk_tmw_hooks.h"
++
++namespace dxvk::tmw {
++
++  using Clock = std::chrono::steady_clock;
++
++  struct Rule {
++    std::string name;
++    bool        prefix;
++    uint32_t    flags;
++  };
++
++  struct Config {
++    bool              profile = false;
++    double            window  = 10.0;
++    std::string       out;
++    std::vector<Rule> rules;
++  };
++
++  struct KeyStat {
++    uint64_t count = 0u;
++    double   ns    = 0.0;
++  };
++
++  struct State {
++    std::mutex                       mutex;
++    std::string                      iniPath;
++    std::filesystem::file_time_type  iniTime = { };
++    bool                             iniSeen = false;
++    Config                           config;
++    std::atomic<uint32_t>            gen     = { 1u };
++    std::atomic<bool>                profile = { false };
++    Clock::time_point                lastPoll = { };
++
++    // profiler
++    std::unordered_map<std::string, uint32_t> keyIds;
++    std::vector<std::string>         keyNames;
++    std::vector<KeyStat>             stats;
++    Clock::time_point                windowStart = Clock::now();
++    uint64_t                         windowIndex = 0u;
++  };
++
++  static State& state() {
++    static State s;
++    return s;
++  }
++
++  static std::string trim(const std::string& s) {
++    size_t a = s.find_first_not_of(" \t\r\n");
++    size_t b = s.find_last_not_of(" \t\r\n");
++    return a == std::string::npos ? std::string() : s.substr(a, b - a + 1u);
++  }
++
++  static Config parse(const std::string& path) {
++    Config cfg;
++    std::ifstream file(str::topath(path.c_str()).c_str());
++    std::string line;
++
++    while (std::getline(file, line)) {
++      size_t c = line.find_first_of("#;");
++      if (c != std::string::npos)
++        line.resize(c);
++
++      std::istringstream ls(trim(line));
++      std::string key, value;
++      ls >> key;
++      std::getline(ls, value);
++      value = trim(value);
++
++      if (key.empty())
++        continue;
++
++      if (key == "profile") {
++        cfg.profile = value == "1" || value == "true";
++      } else if (key == "window") {
++        cfg.window = std::max(1.0, std::atof(value.c_str()));
++      } else if (key == "out") {
++        cfg.out = value;
++      } else if (key == "skip" || key == "vsonly") {
++        Rule r;
++        r.prefix = !value.empty() && value.back() == '*';
++        r.name   = r.prefix ? value.substr(0, value.size() - 1u) : value;
++        r.flags  = key == "skip" ? FlagSkip : FlagVsOnly;
++        cfg.rules.push_back(std::move(r));
++      } else {
++        Logger::warn(str::format("TMW hooks: unknown key ", key));
++      }
++    }
++
++    return cfg;
++  }
++
++  bool enabled() {
++    static const bool s_enabled = !env::getEnvVar("TMW_HOOKS").empty();
++    return s_enabled;
++  }
++
++  uint32_t poll() {
++    State& s = state();
++
++    if (!enabled())
++      return 0u;
++
++    auto now = Clock::now();
++
++    std::lock_guard lock(s.mutex);
++
++    if (s.iniSeen && now - s.lastPoll < std::chrono::seconds(1))
++      return s.gen.load();
++
++    s.lastPoll = now;
++
++    if (s.iniPath.empty())
++      s.iniPath = env::getEnvVar("TMW_HOOKS");
++
++    std::error_code ec;
++    auto t = std::filesystem::last_write_time(str::topath(s.iniPath.c_str()), ec);
++
++    if (ec || (s.iniSeen && t == s.iniTime))
++      return s.gen.load();
++
++    s.iniSeen = true;
++    s.iniTime = t;
++    s.config  = parse(s.iniPath);
++
++    if (s.config.out.empty())
++      s.config.out = s.iniPath + ".prof.txt";
++
++    s.profile.store(s.config.profile);
++    uint32_t gen = s.gen.fetch_add(1u) + 1u;
++
++    // A new config starts a fresh profile window
++    std::fill(s.stats.begin(), s.stats.end(), KeyStat());
++    s.windowStart = now;
++
++    std::ofstream log(str::topath(s.config.out.c_str()).c_str(), std::ios_base::app);
++    log << "# config gen=" << gen << " profile=" << s.config.profile
++        << " rules=" << s.config.rules.size() << "\n";
++
++    for (const auto& r : s.config.rules)
++      log << "#   " << ((r.flags & FlagSkip) ? "skip " : "vsonly ") << r.name << (r.prefix ? "*" : "") << "\n";
++
++    Logger::info(str::format("TMW hooks: loaded ", s.iniPath, " (gen ", gen, ", ", s.config.rules.size(), " rules)"));
++    return gen;
++  }
++
++  uint32_t shaderFlags(DxvkShader* shader) {
++    if (!shader)
++      return 0u;
++
++    State& s = state();
++    uint32_t gen = s.gen.load();
++
++    uint64_t cached = shader->tmwState();
++
++    if (uint32_t(cached >> 32u) == gen)
++      return uint32_t(cached);
++
++    std::string name = shader->debugName();
++    uint32_t flags = 0u;
++
++    { std::lock_guard lock(s.mutex);
++
++      for (const auto& r : s.config.rules) {
++        bool match = r.prefix
++          ? name.compare(0u, r.name.size(), r.name) == 0
++          : name == r.name;
++
++        if (match)
++          flags |= r.flags;
++      }
++    }
++
++    shader->setTmwState((uint64_t(gen) << 32u) | flags);
++    return flags;
++  }
++
++  bool profiling() {
++    return enabled() && state().profile.load(std::memory_order_relaxed);
++  }
++
++  uint32_t internKey(const std::string& key) {
++    State& s = state();
++    std::lock_guard lock(s.mutex);
++
++    auto entry = s.keyIds.find(key);
++
++    if (entry != s.keyIds.end())
++      return entry->second;
++
++    uint32_t id = uint32_t(s.keyNames.size());
++    s.keyIds.insert({ key, id });
++    s.keyNames.push_back(key);
++    s.stats.emplace_back();
++    return id;
++  }
++
++  static void reportLocked(State& s, Clock::time_point now) {
++    double secs = std::chrono::duration<double>(now - s.windowStart).count();
++
++    std::vector<uint32_t> order;
++    double total = 0.0;
++
++    for (uint32_t i = 0; i < s.stats.size(); i++) {
++      if (s.stats[i].count) {
++        order.push_back(i);
++        total += s.stats[i].ns;
++      }
++    }
++
++    std::sort(order.begin(), order.end(), [&] (uint32_t a, uint32_t b) {
++      return s.stats[a].ns > s.stats[b].ns;
++    });
++
++    std::ofstream log(str::topath(s.config.out.c_str()).c_str(), std::ios_base::app);
++    log << "WINDOW " << s.windowIndex++ << " secs=" << secs << " gpu_ms_per_s=" << (total / 1.0e6 / secs)
++        << " keys=" << order.size() << "\n";
++    log << "# ms_per_s\tshare\tcount_per_s\tkey\n";
++
++    char buf[64];
++
++    for (uint32_t i : order) {
++      const auto& st = s.stats[i];
++      std::snprintf(buf, sizeof(buf), "%.3f\t%.4f\t%.1f\t", st.ns / 1.0e6 / secs, st.ns / total, double(st.count) / secs);
++      log << buf << s.keyNames[i] << "\n";
++    }
++
++    log << "END\n";
++
++    std::fill(s.stats.begin(), s.stats.end(), KeyStat());
++    s.windowStart = now;
++  }
++
++  void ContextProfiler::push(Rc<DxvkQuery>&& query, uint32_t key, const DxvkCommandList* cmd) {
++    m_pending.push_back({ std::move(query), key, cmd });
++  }
++
++  void ContextProfiler::collect(float nsPerTick) {
++    State& s = state();
++
++    std::vector<std::pair<uint32_t, double>> deltas;
++
++    while (!m_pending.empty()) {
++      DxvkQueryData data = { };
++      auto status = m_pending.front().query->getData(data);
++
++      if (status == DxvkGpuQueryStatus::Pending)
++        break;
++
++      Rec rec = std::move(m_pending.front());
++      m_pending.pop_front();
++
++      if (status != DxvkGpuQueryStatus::Available) {
++        m_haveLast = false;
++        continue;
++      }
++
++      // The first timestamp of each command list is only an anchor: the gap
++      // before it includes submission and queue idle time.
++      if (m_haveLast && rec.cmd == m_lastCmd && data.timestamp.time >= m_lastTime)
++        deltas.push_back({ rec.key, double(data.timestamp.time - m_lastTime) * double(nsPerTick) });
++
++      m_lastCmd  = rec.cmd;
++      m_lastTime = data.timestamp.time;
++      m_haveLast = true;
++    }
++
++    if (deltas.empty() && m_pending.size() < 65536u)
++      return;
++
++    auto now = Clock::now();
++
++    std::lock_guard lock(s.mutex);
++
++    for (const auto& d : deltas) {
++      if (d.first < s.stats.size()) {
++        s.stats[d.first].count += 1u;
++        s.stats[d.first].ns    += d.second;
++      }
++    }
++
++    if (std::chrono::duration<double>(now - s.windowStart).count() >= s.config.window)
++      reportLocked(s, now);
++  }
++
++}
+diff --git a/src/dxvk/dxvk_tmw_hooks.h b/src/dxvk/dxvk_tmw_hooks.h
+new file mode 100644
+index 00000000..d94f5c2f
+--- /dev/null
++++ b/src/dxvk/dxvk_tmw_hooks.h
+@@ -0,0 +1,79 @@
++#pragma once
++
++// TMW (The Midnight Walk on Quest 3) shader hooks and per-draw GPU profiler.
++//
++// Off unless the environment variable TMW_HOOKS names an ini file. The file is re-read when its
++// modification time changes (checked at most once a second), so one game session can run many
++// A/B variants. Lines, '#' or ';' start a comment:
++//
++//   profile 1            per-draw GPU timestamps, aggregated per (pass size, vs, fs) / cs
++//   window 10            profile report period in seconds (default 10)
++//   out <path>           report file (default: <ini path>.prof.txt), appended
++//   skip <name>          drop draws/dispatches that use this shader
++//   vsonly <name>        draw with an empty scissor: vertex work runs, no fragments
++//
++// <name> is DXVK's shader debug name (vs.<hash>, fs.<hash>, cs.<hash>, as in DXVK_SHADER_DUMP_PATH
++// file names). A trailing '*' matches a prefix.
++
++#include <cstdint>
++#include <deque>
++#include <string>
++
++#include "dxvk_gpu_query.h"
++#include "dxvk_include.h"
++
++namespace dxvk {
++
++  class DxvkShader;
++  class DxvkQuery;
++  class DxvkCommandList;
++
++  namespace tmw {
++
++    enum ShaderFlag : uint32_t {
++      FlagSkip   = 1u << 0,
++      FlagVsOnly = 1u << 1,
++    };
++
++    /** True when TMW_HOOKS is set (checked once). */
++    bool enabled();
++
++    /** Re-reads the ini if it changed; cheap, rate-limited. Returns the config generation. */
++    uint32_t poll();
++
++    /** Flags for a shader under the current config (cached per shader and generation). */
++    uint32_t shaderFlags(DxvkShader* shader);
++
++    bool profiling();
++
++    /** Interns a profile key, returns its id. */
++    uint32_t internKey(const std::string& key);
++
++    /** Per-context list of in-flight timestamps. */
++    class ContextProfiler {
++
++    public:
++
++      void push(Rc<DxvkQuery>&& query, uint32_t key, const DxvkCommandList* cmd);
++
++      /** Collects finished timestamps; adds deltas to the global table. */
++      void collect(float nsPerTick);
++
++    private:
++
++      struct Rec {
++        Rc<DxvkQuery>          query;
++        uint32_t               key;
++        const DxvkCommandList* cmd;
++      };
++
++      std::deque<Rec>        m_pending;
++      const DxvkCommandList* m_lastCmd  = nullptr;
++      uint64_t               m_lastTime = 0u;
++      bool                   m_haveLast = false;
++
++    };
++
++  }
++
++}
+diff --git a/src/dxvk/meson.build b/src/dxvk/meson.build
+index 29b6d447..3cc987c9 100644
+--- a/src/dxvk/meson.build
++++ b/src/dxvk/meson.build
+@@ -68,6 +68,7 @@ dxvk_src = [
+   'dxvk_queue.cpp',
+   'dxvk_sampler.cpp',
+   'dxvk_shader.cpp',
++  'dxvk_tmw_hooks.cpp',
+   'dxvk_shader_builtin.cpp',
+   'dxvk_shader_cache.cpp',
+   'dxvk_shader_io.cpp',
