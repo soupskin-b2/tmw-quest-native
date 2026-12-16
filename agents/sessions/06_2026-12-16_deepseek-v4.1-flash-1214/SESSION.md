@@ -306,3 +306,28 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   nullrhi_render (zero bIsGameRenderingEnabled via env from launcher), shared-memory slot + frame signalling, gc-safe
   object iteration on the game thread, skeleton pose-change filtering, ISM instance diffs, native HUD widget text,
   PBO level + GPU Niagara active state (see B1_RESULTS / prompt5 to Neon).
+
+### Neon reply to prompt5 (gemini_resp5.txt, 13.5K chars)
+- GPU Niagara: UE 5.3 FNiagaraEmitterInstance::Init sets ExecutionState=Disabled when
+  FNiagaraUtilities::AllowGPUParticles() false -> FNiagaraSystemInstance Complete -> OnSystemComplete ->
+  DeactivateImmediate. Recommendation Option A: keep fx.NiagaraAllowGPUParticles=1/ComputeShaders=1 (+ maxgroups
+  65535 patch) and stub the GPU tick submission early (FNiagaraSystemInstance::InitGPUTick /
+  GenerateAndSubmitGPUTick / FNiagaraGpuComputeDispatch::AddTick; find callers of 0x4528d50 / 0x453a040 with
+  scripts/exe_callers.py) so GameThread Update/Age/LoopDuration still run but nothing is dispatched. Option B
+  (fallback): vtable-hook UNiagaraComponent::Activate/Deactivate/ResetSystem.
+- PBO / LevelStreamingDynamic_2: 4-check isolation: read its internal CurrentState/TargetState/
+  bHasLoadRequestPending via probe; search GUObjectArray for the UPackage/ULevel (loaded but not attached?);
+  check the owner of the 5 MIDs; control run plain -nullrhi + bIsGameRenderingEnabled=0; try r.PSOPrecaching=0 in
+  nullrhi_render (CanEverRender true + NullRHI assets: SkyLight cubemap capture / PSO precache / render resources).
+  If culprit is bIsGameRenderingEnabled=0, leave it 1 and call UWorld::UpdateLevelStreaming() directly from the
+  Tick hook.
+- Exporter: agreed with our approach (vtable swap, shadow vtable incl. [-1] RTTI slot, inject after ResumeThread -
+  done). Hot path: never scan GUObjectArray per frame; walk World->Levels -> Level->Actors -> Actor->OwnedComponents
+  (TSet sparse array), discover MIDs from visited components, epoch sweep for despawns, generation bits in entity
+  ids, PostTick right after g_orig_tick (= same frame as rendered image, key by GFrameCounter).
+- NEXT: (1) 4-check isolation for Dynamic_2 (probe: read LS internals CurrentState offset unknown -> could locate via
+  ULevelStreaming layout or test r.PSOPrecaching=0 & -nullrhi+zero-byte control runs first, cheap); (2) locate
+  Niagara GPU tick submission fn via exe_callers.py on 0x4528d50/0x453a040 and test early-return patch under
+  nullrhi_render with Niagara cvars = 1; (3) exporter Stage 2: World->Levels walk, persistent entities, deltas,
+  feedback + LastRenderTime + viewloc + UpdateLevelStreaming, shared slot, frame signalling; (4) Godot GDExtension
+  reading .tmwsnap; Stage 1 parity (SSIM/FLIP vs normal render).
