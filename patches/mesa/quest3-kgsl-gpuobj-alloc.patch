@@ -1,0 +1,132 @@
+From: Jbbrack03 (github.com/Jbbrack03/Quest-3-Turnip-Driver, MIT)
+Subject: [PATCH] tu/kgsl: use GPUOBJ_ALLOC/INFO/FREE (Horizon OS denies GPUMEM_ALLOC_ID to apps)
+
+---
+diff --git a/src/freedreno/vulkan/tu_knl_kgsl.cc b/src/freedreno/vulkan/tu_knl_kgsl.cc
+index bb3c18453..59fc27584 100644
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -256,8 +256,10 @@ kgsl_bo_init(struct tu_device *dev,
+       }
+    }
+ 
+-   struct kgsl_gpumem_alloc_id req = {
+-      .size = size,
++   /* HorizonOS denies the legacy GPUMEM_ALLOC_ID ioctl to untrusted apps.
++    * GPUOBJ_ALLOC/INFO/FREE are allowlisted and use the same KGSL backing. */
++   struct kgsl_gpuobj_alloc req = {
++       .size = size,
+    };
+ 
+    if (mem_property & VK_MEMORY_PROPERTY_HOST_CACHED_BIT) {
+@@ -279,10 +281,10 @@ kgsl_bo_init(struct tu_device *dev,
+    int ret;
+ 
+    ret = safe_ioctl(dev->physical_device->local_fd,
+-                    IOCTL_KGSL_GPUMEM_ALLOC_ID, &req);
++                    IOCTL_KGSL_GPUOBJ_ALLOC, &req);
+    if (ret) {
+       return vk_errorf(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY,
+-                       "GPUMEM_ALLOC_ID failed (%s)", strerror(errno));
++                       "GPUOBJ_ALLOC failed (%s)", strerror(errno));
+    }
+ 
+    struct tu_bo* bo = tu_device_lookup_bo(dev, req.id);
+@@ -291,7 +293,7 @@ kgsl_bo_init(struct tu_device *dev,
+    *bo = (struct tu_bo) {
+       .gem_handle = req.id,
+       .size = req.mmapsize,
+-      .iova = req.gpuaddr,
++      .iova = 0,
+       .name = tu_debug_bos_add(dev, req.mmapsize, name),
+       .refcnt = 1,
+       .shared_fd = -1,
+@@ -306,6 +308,19 @@ kgsl_bo_init(struct tu_device *dev,
+       result = kgsl_sparse_vma_map(dev, lazy_vma, bo, 0);
+    } else if (flags & TU_BO_ALLOC_REPLAYABLE) {
+       result = kgsl_bo_user_map(dev, bo, client_iova);
++   } else {
++      struct kgsl_gpuobj_info info = {
++         .id = req.id,
++      };
++
++      ret = safe_ioctl(dev->physical_device->local_fd,
++                       IOCTL_KGSL_GPUOBJ_INFO, &info);
++      if (ret) {
++         return vk_errorf(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY,
++                          "GPUOBJ_INFO failed (%s)", strerror(errno));
++      }
++
++      bo->iova = info.gpuaddr;
+    }
+ 
+    if (result != VK_SUCCESS)
+@@ -439,14 +454,14 @@ kgsl_bo_finish(struct tu_device *dev, struct tu_bo *bo)
+ 
+    TU_RMV(bo_destroy, dev, bo);
+ 
+-   struct kgsl_gpumem_free_id req = {
++   struct kgsl_gpuobj_free req = {
+       .id = bo->gem_handle
+    };
+ 
+    /* Tell sparse array that entry is free */
+    memset(bo, 0, sizeof(*bo));
+ 
+-   safe_ioctl(dev->physical_device->local_fd, IOCTL_KGSL_GPUMEM_FREE_ID, &req);
++   safe_ioctl(dev->physical_device->local_fd, IOCTL_KGSL_GPUOBJ_FREE, &req);
+ }
+ 
+ static VkResult
+@@ -498,18 +513,17 @@ kgsl_sparse_vma_init(struct tu_device *dev,
+       if (result != VK_SUCCESS)
+          return result;
+    } else {
+-      /* For some cursed reason, the ioctl doesn't return the GPU address so
+-       * we have to query it.
+-       */
+-      struct kgsl_gpumem_get_info info = {
++      /* GPUOBJ_ALLOC does not return the GPU address. Use its matching
++       * allowlisted INFO ioctl instead of the legacy GPUMEM query. */
++      struct kgsl_gpuobj_info info = {
+          .id = req.id,
+       };
+ 
+       ret = safe_ioctl(dev->physical_device->local_fd,
+-                       IOCTL_KGSL_GPUMEM_GET_INFO, &info);
++                       IOCTL_KGSL_GPUOBJ_INFO, &info);
+       if (ret) {
+          return vk_errorf(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY,
+-                          "GPUMEM_GET_INFO failed (%s)", strerror(errno));
++                          "GPUOBJ_INFO failed (%s)", strerror(errno));
+       }
+ 
+       bo->iova = info.gpuaddr;
+@@ -551,12 +565,12 @@ get_kgsl_prop(int fd, unsigned int type, void *value, size_t size)
+ static bool
+ kgsl_is_memory_type_supported(int fd, uint32_t flags)
+ {
+-   struct kgsl_gpumem_alloc_id req_alloc = {
+-      .flags = flags,
++   struct kgsl_gpuobj_alloc req_alloc = {
+       .size = 0x1000,
++      .flags = flags,
+    };
+ 
+-   int ret = safe_ioctl(fd, IOCTL_KGSL_GPUMEM_ALLOC_ID, &req_alloc);
++   int ret = safe_ioctl(fd, IOCTL_KGSL_GPUOBJ_ALLOC, &req_alloc);
+    if (ret) {
+       return false;
+    }
+@@ -568,9 +582,9 @@ kgsl_is_memory_type_supported(int fd, uint32_t flags)
+     */
+    bool supported = (req_alloc.flags & flags) == flags;
+ 
+-   struct kgsl_gpumem_free_id req_free = { .id = req_alloc.id };
++   struct kgsl_gpuobj_free req_free = { .id = req_alloc.id };
+ 
+-   safe_ioctl(fd, IOCTL_KGSL_GPUMEM_FREE_ID, &req_free);
++   safe_ioctl(fd, IOCTL_KGSL_GPUOBJ_FREE, &req_free);
+ 
+    return supported;
+ }

@@ -1,0 +1,25 @@
+name: turnip
+on:
+  push:
+    paths: ["patches/mesa/**", "scripts/build_turnip.sh", ".github/workflows/turnip.yml"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends glslang-tools bison flex python3-mako python3-yaml ninja-build pkg-config
+          pip install --user --break-system-packages 'meson>=1.6' packaging
+      - name: Build
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          echo "NDK: $ANDROID_NDK_HOME"
+          bash scripts/build_turnip.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turnip-quest3
+          path: out/turnip/

@@ -1,0 +1,26 @@
+From: Amphora <amphora@users.noreply.github.com>
+Subject: [PATCH] u_gralloc/fallback: detect Qualcomm UBWC on modern QTI gralloc
+
+Newer Qualcomm QTI gralloc / snapalloc (Android 14-16, Adreno 7xx/8xx)
+no longer writes the legacy 'gmsm' magic at int[0] with flags at int[1];
+instead int[0] is 0, int[1] is the HAL pixel format, and int[2] holds
+the gralloc private flags (0x08000000 = PRIV_FLAGS_UBWC_ALIGNED).
+
+Read int[1] when 'gmsm' is present, and int[2] otherwise, so both
+linear (0xb00) and UBWC-compressed (0x10000b00) AHardwareBuffers get
+the right DRM format modifier (DRM_FORMAT_MOD_QCOM_COMPRESSED vs LINEAR).
+---
+--- a/src/util/u_gralloc/u_gralloc_fallback.c
++++ b/src/util/u_gralloc/u_gralloc_fallback.c
+@@ -153,6 +153,11 @@
+       /* This UBWC flag was introduced in a5xx. */
+       bool ubwc = hnd->handle->data[hnd->handle->numFds + 1] & 0x08000000;
+       out->modifier = ubwc ? DRM_FORMAT_MOD_QCOM_COMPRESSED : DRM_FORMAT_MOD_LINEAR;
++   } else if (hnd->handle->numInts >= 3) {
++      /* Modern QTI gralloc / snapalloc without 'gmsm' magic:
++       * int[0] = 0, int[1] = HAL format, int[2] = flags (0x08000000 = UBWC). */
++      bool ubwc = hnd->handle->data[hnd->handle->numFds + 2] & 0x08000000;
++      out->modifier = ubwc ? DRM_FORMAT_MOD_QCOM_COMPRESSED : DRM_FORMAT_MOD_LINEAR;
+    }
+ #endif
+ 
