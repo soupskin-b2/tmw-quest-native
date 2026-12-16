@@ -16,7 +16,7 @@ def load(tag):
     a = json.loads((ROOT / tag / "scene_a.json").read_text(encoding="utf-8"))
     b = json.loads((ROOT / tag / "scene_b.json").read_text(encoding="utf-8"))
     res = json.loads((ROOT / tag / "result.json").read_text(encoding="utf-8"))
-    key = lambda c: (c["level"], norm(c["actor"]), c["comp"])
+    key = lambda c: (c["level"], norm(c["actor"]), norm(c["comp"]))
     ca = {key(c): c for c in a["components"]}; cb = {key(c): c for c in b["components"]}
     js = lambda x: json.dumps(x, sort_keys=True, default=str)
     live = {k for k in ca if k in cb and js(ca[k]) != js(cb[k])}
