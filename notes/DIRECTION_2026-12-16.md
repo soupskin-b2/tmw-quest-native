@@ -94,3 +94,35 @@ multiview draws in DXVK (lossless, big for vertex work, hard), and pak-level LOD
 4. Base-pass top shaders by the cost table.
 5. Geometry track.
 Decision point after 3-4: real ms per step, then whether 72 Hz at full res is in reach or the port stays the target.
+
+## 7. How the hooks are implemented (agreed 2026-12-16)
+
+Nothing on disk in the game is modified. Everything lives in DLLs we already inject, plus files on the device.
+
+- **GPU side, DXVK patch `tmw-hooks`.** Shaders are keyed by DXVK's own name (`fs.<hash>`, `vs.<hash>`).
+  `tmw_hooks.ini` next to the DLLs, read at device creation: `skip`, `nullfs`, `lod0`, `replace=<file>.spv`,
+  `relax=<mask>` (RelaxedPrecision on chosen values = fp16 in ir3), `profile=1`, `dump=1`. A replacement
+  starts from DXVK's own SPIR-V dump of that shader (spirv-cross -> GLSL -> edit -> glslang -> spirv-val), so
+  bindings, push constants and I/O locations match by construction. A replacement that fails to compile
+  falls back to the original. Override files' hashes go into the DXVK cache key.
+- **Driver side, Turnip patches** for per-pass behaviour (LRZ, sysmem/GMEM) and ir3 options, only where the
+  A/Bs show a gain.
+- **Game side (only if needed), in-process x64 module loaded by tmwxr.dll** (the OpenXR loader already loads
+  it into the game): pattern-scan for GUObjectArray / FNamePool / IConsoleManager the way Metro's
+  `ue5_inspector` does, run console commands on the game thread (SetByConsole beats the SetByCode AA
+  method), hide actors / set MID params. Developed on the PC (same exe, same DLL), then on the Quest.
+  Offline RE with Ghidra headless, as in Metro's `decompile.py`.
+- **Data side (later, lossy track)**: UE `_P.pak` overrides for LODs/materials, if the pak isn't signed or
+  encrypted; check before relying on it.
+- Same patch set built x64 for the PC, so the PC parity captures hold the Quest's SPIR-V. PC runs go on the
+  hidden desktop (`the_midnight_walk/tools/hidden_desktop.py`, as `scripts/pc/run_xr.py` already does).
+
+## 8. Qualcomm driver A/B
+
+Amphora is open source (Apache-2.0, github.com/amphora-dev/amphora; runtime in amphora-dev/amphora-engine).
+`EngineEnv.kt` always sets `WINE_ANDROID_VULKAN_HAL` from the runtime manifest's `mesa.vulkanDriver`, so the
+env override is refused. Options, cheapest first: (1) temporary swap of the runtime's
+`lib/libvulkan_freedreno.so` for a copy of `/vendor/lib64/hw/vulkan.adreno.so` via run-as, with a backup (the
+same trick Amphora's own `cloud-smoke.sh` uses for Lavapipe), which may fail on vendor library namespaces;
+(2) a small SDK patch adding a driver setting that leaves the HAL variable unset, so the system loader picks
+the Qualcomm driver, in a rebuilt debug APK (check first that reinstalling keeps the prefix).
