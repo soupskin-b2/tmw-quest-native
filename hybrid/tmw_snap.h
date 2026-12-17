@@ -378,7 +378,13 @@ typedef struct EntEnt {
     uint64_t h_spawn, h_xform, h_skel, h_light, h_env, h_decal, h_fx, h_ism, h_cpd, h_cap;
     uint64_t c_name, c_actor, c_aname, c_lvl, c_acls, c_cls;   /* validation keys of the cached name ids (FName / outer / class pointers) */
     uint32_t c_ids[3]; uint32_t c_ok;                          /* object_path_id, class_name_id, actor_class_id */
+    /* cold tier: static, non-skinned, non-FX components are fully re-read only every TMW_COLD_EVERY snapshots (staggered by slot);
+     * on the other snapshots only their visibility bits are polled (cached addresses) and any change forces a full read now. */
+    uint64_t a_vis, a_hid, a_ahid; uint8_t m_vis, m_hid, m_ahid, d_vis, d_hid, d_ahid, cold, w_n;
+    uint32_t c_sfl, c_nmat; uint32_t c_sp[10]; uint64_t ctw_addr; uint8_t ctw[88];      /* raw ComponentToWorld watch (a component that moves is picked up on the very next snapshot) */
+    uint64_t w_addr[32]; uint8_t w_len[32]; uint8_t w_b[32][32];   /* raw watches: material array header+elements, mesh pointer, ISM / custom-primitive-data headers */
 } EntEnt;
+static int g_cold_every = 1, g_cold_chk, g_cold_nd; static uint64_t g_cold_skipped, g_miss[8], g_cold_full, g_cold_cls, g_mobh[6][4], g_cold_fail[3];
 typedef struct EntMapSlot { uint64_t key; uint32_t idx, used; } EntMapSlot;
 static EntEnt *g_ents; static int g_nents, g_ents_cap;
 static EntMapSlot *g_emap; static uint32_t g_emap_cap, g_emap_used;
@@ -451,6 +457,25 @@ static EntEnt *ent_of(uint64_t o) {
     return e;
 }
 static uint32_t ent_id_of(uint64_t o) { EntEnt *e = ent_of(o); return e ? e->id : 0; }
+/* lookup without creating; marks the entity as seen this frame (keeps it from being swept) */
+static EntEnt *ent_peek(uint64_t o) {
+    if (!o || !g_emap) return NULL;
+    uint32_t m = g_emap_cap - 1, p = emap_pos(o) & m;
+    while (g_emap[p].used) {
+        if (g_emap[p].key == o) { EntEnt *e = &g_ents[g_emap[p].idx]; if (e->obj != o) return NULL; e->seen_frame = g_cur_frame; return e; }
+        p = (p + 1) & m;
+    }
+    return NULL;
+}
+static int cold_vis_same(const EntEnt *e) {
+    uint8_t b;
+    if (e->m_vis)  { if (!rd_mem(e->a_vis,  &b, 1) || ((b & e->m_vis)  != 0) != (e->d_vis  != 0)) return 0; }
+    if (e->m_hid)  { if (!rd_mem(e->a_hid,  &b, 1) || ((b & e->m_hid)  != 0) != (e->d_hid  != 0)) return 0; }
+    if (e->m_ahid) { if (!rd_mem(e->a_ahid, &b, 1) || ((b & e->m_ahid) != 0) != (e->d_ahid != 0)) return 0; }
+    { uint8_t cb[88]; if (!rd_mem(e->ctw_addr, cb, 88) || memcmp(cb, e->ctw, 88)) return 0; }
+    for (int i = 0; i < e->w_n; i++) { uint8_t buf[32]; if (!rd_mem(e->w_addr[i], buf, e->w_len[i]) || memcmp(buf, e->w_b[i], e->w_len[i])) return 0; }
+    return 1;
+}
 /* despawn sweep: entities not touched this frame emit SEC_ENTITY_DESPAWN and release their slot */
 static void ent_sweep(void) {
     for (int i = 0; i < g_nents; i++) {
@@ -1159,6 +1184,46 @@ static uint64_t g_h_widgets, g_h_levels, g_last_world;
 /* ---- per-entity / per-asset-object caches of the string-built asset ids (lossless: keyed on the objects' FName + outer + class,
  * re-validated by three raw reads every snapshot; TMW_CHECK_CACHE=1 recomputes the slow way and counts mismatches) ---- */
 static int g_chk; static uint64_t g_chk_n, g_chk_bad;
+/* decide whether a fully-read entity may go cold and cache the addresses of its three visibility bits */
+static int cold_watch(EntEnt *ee, uint64_t addr, int len) {
+    if (ee->w_n >= 32 || len > 32 || !rd_mem(addr, ee->w_b[ee->w_n], (size_t)len)) return 0;
+    ee->w_addr[ee->w_n] = addr; ee->w_len[ee->w_n] = (uint8_t)len; ee->w_n++; return 1;
+}
+static int cold_setup(EntEnt *ee, uint64_t o, uint64_t actor, uint16_t kind) {
+    ee->w_n = 0;
+    { int32_t cpsz = 0; memcpy(&cpsz, (void *)(uintptr_t)(obj_class(o) + 0x58), 4);
+      if (!g_ctw_off || g_ctw_off + 88 > cpsz || !rd_mem(o + (uint32_t)g_ctw_off, ee->ctw, 88)) return 0; ee->ctw_addr = o + (uint32_t)g_ctw_off; }
+    { const TProp *om = obj_prop(o, "OverrideMaterials");
+      if (om) { if (om->type != PT_ARRAY) return 0; uint64_t ad = o + (uint32_t)om->offset, data = 0; int32_t n = 0; rd_mem(ad, &data, 8); rd_mem(ad + 8, &n, 4);
+        if (!cold_watch(ee, ad, 12)) return 0; if (n > 0) { if (n > 4 || !cold_watch(ee, data, n * 8)) return 0; } } }
+    { /* identity keys behind object_path_id / class ids: FName, outer and class pointers of component, actor, level and world */
+      uint64_t lvl = obj_outer(actor), w = lvl ? obj_outer(lvl) : 0;
+      if (!cold_watch(ee, o + 0x10, 16) || !cold_watch(ee, o + 0x18, 16)) return 0;           /* class, flags?, fname, outer (0x10..0x28 spans class/name/outer) */
+      if (!cold_watch(ee, actor + 0x10, 16) || !cold_watch(ee, actor + 0x18, 16)) return 0;
+      if (lvl && !cold_watch(ee, lvl + 0x18, 16)) return 0;
+      if (w && !cold_watch(ee, w + 0x18, 8)) return 0; }
+    { static const char *fl[] = { "CastShadow", "bRenderInMainPass", "bRenderInDepthPass", "bVisibleInSceneCaptureOnly", "bOnlyOwnerSee", "bOwnerNoSee",
+                                  "bRenderCustomDepth", "CustomDepthStencilValue", "VisibilityBasedAnimTickOption", "DetailMode", "bAutoActivate", NULL };
+      for (int k = 0; fl[k]; k++) { const TProp *tp = obj_prop(o, fl[k]); if (!tp) continue;
+        uint64_t a = o + (uint32_t)tp->offset + (tp->type == PT_BOOL ? tp->bo : 0);
+        if (!cold_watch(ee, a, tp->type == PT_INT || tp->type == PT_UINT ? 4 : 1)) return 0; } }
+    { const TProp *sm = obj_prop(o, "StaticMesh"); if (sm) { if (sm->type != PT_OBJ || !cold_watch(ee, o + (uint32_t)sm->offset, 8)) return 0; } }
+    if (kind == ENT_ISM) { const TProp *ip = obj_prop(o, "PerInstanceSMData"); if (!ip || ip->type != PT_ARRAY || !cold_watch(ee, o + (uint32_t)ip->offset, 12)) return 0; }
+    { const TProp *cd = obj_prop(o, "CustomPrimitiveData");
+      if (cd) { if (!(cd->type == PT_ARRAY || (cd->type == PT_STRUCT && cd->size == 16))) return 0; uint64_t ad = o + (uint32_t)cd->offset, data = 0; int32_t n = 0; rd_mem(ad, &data, 8); rd_mem(ad + 8, &n, 4);
+        if (!cold_watch(ee, ad, 12)) return 0; if (n > 0) { if (n > 8 || !cold_watch(ee, data, n * 4)) return 0; } } }
+    const TProp *t[3] = { obj_prop(o, "bVisible"), obj_prop(o, "bHiddenInGame"), obj_prop(actor, "bHidden") };
+    uint64_t base[3] = { o, o, actor };
+    int dv[3] = { p_bool(o, "bVisible", 1), p_bool(o, "bHiddenInGame", 0), p_bool(actor, "bHidden", 0) };
+    uint64_t *a[3] = { &ee->a_vis, &ee->a_hid, &ee->a_ahid }; uint8_t *m[3] = { &ee->m_vis, &ee->m_hid, &ee->m_ahid }; uint8_t *d[3] = { &ee->d_vis, &ee->d_hid, &ee->d_ahid };
+    for (int i = 0; i < 3; i++) {
+        *d[i] = (uint8_t)dv[i];
+        if (!t[i]) { *m[i] = 0; continue; }                 /* property missing: constant default */
+        if (t[i]->type != PT_BOOL || !t[i]->fm) return 0;
+        *a[i] = base[i] + (uint32_t)t[i]->offset + t[i]->bo; *m[i] = t[i]->fm;
+    }
+    return 1;
+}
 static void comp_name_ids_slow(uint64_t o, uint64_t actor, const char *cn, uint32_t out[3]) {
     char comp_cls[256]; strcpy(comp_cls, cn);
     char actor_cls[256]; strcpy(actor_cls, class_name_of_obj(actor));
@@ -1216,6 +1281,9 @@ static uint32_t asset_of_obj(uint16_t kind, uint64_t obj) {
 static int snap_write(const char *path, int want_keyframe) {
     g_chk = GetEnvironmentVariableA("TMW_CHECK_CACHE", NULL, 0) > 0;
     g_chk_fp = g_chk; g_oc_o[0] = g_oc_o[1] = 0; g_oc_on = 1;
+    { static int ce_init; if (!ce_init) { ce_init = 1; char b[16]; g_cold_every = GetEnvironmentVariableA("TMW_COLD_EVERY", b, 16) > 0 ? atoi(b) : 1; if (g_cold_every < 1) g_cold_every = 1;
+        g_cold_chk = GetEnvironmentVariableA("TMW_COLD_CHECK", NULL, 0) > 0; logf_("cold tier: every=%d check=%d", g_cold_every, g_cold_chk); } }
+    g_cold_skipped = g_cold_full = g_cold_cls = 0; memset(g_mobh, 0, sizeof(g_mobh));
     logf_("snap_write: start objs=%u", obj_num_now());
     uint32_t flags = 0;
     g_cur_frame = ++g_frame_ctr;
@@ -1326,6 +1394,15 @@ static int snap_write(const char *path, int want_keyframe) {
             continue;
         }
         STG(4); uint64_t ci = ci0; if (!(ci & CI_SCENE)) continue;
+        g_cold_nd = 0;
+        if (g_cold_every > 1 && !g_keyframe) {
+            EntEnt *e0 = ent_peek(o);
+            if (e0 && e0->cold && ((uint32_t)g_cur_frame + (e0->id & 0xFFFFFu)) % (uint32_t)g_cold_every != 0) {
+                int same = cold_vis_same(e0);
+                if (!g_cold_chk) { if (same) { st.alive++; g_cold_skipped++; continue; } }
+                else if (same) g_cold_nd = 1;      /* check mode: process fully but count what the cold tier would have missed */
+            }
+        }
         uint64_t actor = obj_outer(o); if (!actor) continue;
         uint64_t acls = obj_class(actor); if (!acls || !(cls_info(acls) & CI_ACTOR)) continue;
         if (!(p_bool(o, "bVisible", 1) || 1)) continue;
@@ -1375,7 +1452,7 @@ static int snap_write(const char *path, int want_keyframe) {
                             b_put(&ib, &ins, sizeof(ins));
                         }
                         b_pad8(&ib);
-                        { uint64_t hi = fnv1a(ib.p, ib.n, 1469598103934665603ull); if (g_keyframe || hi != ee->h_ism) { ee->h_ism = hi; b_put(&S[SEC_ISM_INSTANCES], ib.p, ib.n); st.ism++; g_sec_cnt[SEC_ISM_INSTANCES]++; } } free(ib.p);
+                        { uint64_t hi = fnv1a(ib.p, ib.n, 1469598103934665603ull); if (g_keyframe || hi != ee->h_ism) { if (g_cold_nd) g_miss[4]++; ee->h_ism = hi; b_put(&S[SEC_ISM_INSTANCES], ib.p, ib.n); st.ism++; g_sec_cnt[SEC_ISM_INSTANCES]++; } } free(ib.p);
                     }
                 }
             }
@@ -1438,6 +1515,8 @@ static int snap_write(const char *path, int want_keyframe) {
         st.alive++;
         { uint64_t hs = fnv1a(&sp, sizeof(sp), 1469598103934665603ull); if (nmat) hs = fnv1a(mats, (size_t)nmat * 4, hs);
           if (g_keyframe || ent_new || hs != ee->h_spawn) {
+              if (g_cold_nd && !ent_new) { g_miss[0]++; if (g_miss[0] <= 24) { uint32_t nw[10]; memcpy(nw, &sp, 40); char d[200]; int dl = 0; for (int q = 0; q < 10; q++) if (nw[q] != ee->c_sp[q]) dl += snprintf(d + dl, sizeof(d) - dl, " w%d:%x->%x", q, ee->c_sp[q], nw[q]); logf_("cold miss: eid=%x cls=%s kind=%u nmat %u -> %d diff:%s", eid, cn, (unsigned)kind, ee->c_nmat, nmat, d); } }
+              ee->c_sfl = sfl; ee->c_nmat = (uint32_t)nmat; memcpy(ee->c_sp, &sp, 40);
               ee->h_spawn = hs;
               b_put(&S[SEC_ENTITY_SPAWN], &sp, sizeof(sp));
               if (nmat) { b_put(&S[SEC_ENTITY_SPAWN], mats, (size_t)nmat * 4); }
@@ -1453,8 +1532,17 @@ static int snap_write(const char *path, int want_keyframe) {
         tr.bounds_r = 0; /* filled from Bounds.BoxExtent if the port needs it; 0 = unknown */
         { uint64_t hx = fnv1a(&tr.dyn_flags, sizeof(tr) - 4, 1469598103934665603ull);
           if (ent_new) tr.dyn_flags |= 8u; else if (hx != ee->h_xform) tr.dyn_flags |= 16u;   /* bit3 newly_spawned, bit4 moved_since_last_frame */
-          if (g_keyframe || ent_new || hx != ee->h_xform) { ee->h_xform = hx; b_put(&S[SEC_TRANSFORMS], &tr, sizeof(tr)); g_sec_cnt[SEC_TRANSFORMS]++; st.xforms++; } }
+          if (g_keyframe || ent_new || hx != ee->h_xform) { if (g_cold_nd && !ent_new) g_miss[1]++; ee->h_xform = hx; b_put(&S[SEC_TRANSFORMS], &tr, sizeof(tr)); g_sec_cnt[SEC_TRANSFORMS]++; st.xforms++; } }
 
+        /* cold tier classification (static, non-skinned, non-FX); re-evaluated on every full read */
+        ee->cold = 0;
+        if (g_cold_every > 1) {
+            uint8_t mob = p_u8(o, "Mobility", 255); int kk = (kind == ENT_STATIC_MESH) ? 0 : (kind == ENT_ISM) ? 1 : (kind == ENT_LIGHT) ? 2 : (kind == ENT_SKEL_MESH) ? 3 : (kind == ENT_NIAGARA || kind == ENT_CASCADE) ? 4 : 5;
+            g_mobh[kk][mob > 3 ? 3 : mob]++;
+            if (kk == 0 || kk == 1 || kk == 5) { ee->cold = (uint8_t)cold_setup(ee, o, actor, kind); if (!ee->cold) g_cold_fail[kk == 5 ? 2 : kk]++; }
+        }
+        if (ee->cold) g_cold_cls++;
+        g_cold_full++;
         STG(9); /* skeleton: ComponentSpaceTransformsArray[2] at 0x608 / 0x618, 96-byte FTransform3d elements */
         if (kind == ENT_SKEL_MESH) {
             st.skinned++;
@@ -1509,7 +1597,7 @@ static int snap_write(const char *path, int want_keyframe) {
             L.inner_cone_rad = p_f32(o, "InnerConeAngle", 0) * 0.0174532925f; L.outer_cone_rad = p_f32(o, "OuterConeAngle", 0) * 0.0174532925f;
             L.source_radius = p_f32(o, "SourceRadius", 0); L.source_length = p_f32(o, "SourceLength", 0); L.rect_height = p_f32(o, "RectHeight", 0) * 0 + p_f32(o, "SourceHeight", 0);
             L.temperature_k = p_f32(o, "Temperature", 0); L.indirect_intensity = p_f32(o, "IndirectLightingIntensity", 1);
-            { uint64_t hl = fnv1a(&L, sizeof(L), 1469598103934665603ull); if (g_keyframe || hl != ee->h_light) { ee->h_light = hl; b_put(&S[SEC_LIGHTS], &L, sizeof(L)); st.lights++; g_sec_cnt[SEC_LIGHTS]++; } }
+            { uint64_t hl = fnv1a(&L, sizeof(L), 1469598103934665603ull); if (g_keyframe || hl != ee->h_light) { if (g_cold_nd) g_miss[2]++; ee->h_light = hl; b_put(&S[SEC_LIGHTS], &L, sizeof(L)); st.lights++; g_sec_cnt[SEC_LIGHTS]++; } }
         }
         /* fog / skylight */
         if (is_a(o, "ExponentialHeightFogComponent")) { emit_env_record(&S[SEC_ENV_STATE], o, FOG_FIELDS, 0); st.env++; }
@@ -1519,7 +1607,7 @@ static int snap_write(const char *path, int want_keyframe) {
             TmwDecal dc; memset(&dc, 0, sizeof(dc)); dc.entity_id = eid; dc.material_id = mat_ref(p_obj(o, "DecalMaterial"));
             double sz[3] = {0, 0, 0}; p_vec3d(o, "DecalSize", sz); dc.size[0] = (float)sz[0]; dc.size[1] = (float)sz[1]; dc.size[2] = (float)sz[2];
             dc.fade_alpha = 1.0f - p_f32(o, "FadeScreenSize", 0); dc.sort_order = p_i32(o, "SortOrder", 0);
-            { uint64_t hd = fnv1a(&dc, sizeof(dc), 1469598103934665603ull); if (g_keyframe || hd != ee->h_decal) { ee->h_decal = hd; b_put(&S[SEC_DECALS], &dc, sizeof(dc)); st.decals++; g_sec_cnt[SEC_DECALS]++; } }
+            { uint64_t hd = fnv1a(&dc, sizeof(dc), 1469598103934665603ull); if (g_keyframe || hd != ee->h_decal) { if (g_cold_nd) g_miss[3]++; ee->h_decal = hd; b_put(&S[SEC_DECALS], &dc, sizeof(dc)); st.decals++; g_sec_cnt[SEC_DECALS]++; } }
         }
         STG(12); /* FX component state */
         if (kind == ENT_NIAGARA || kind == ENT_CASCADE) {
@@ -1557,7 +1645,7 @@ static int snap_write(const char *path, int want_keyframe) {
                 if (data && numv > 0 && numv <= 1024 && !strcmp(tb, "FloatProperty")) {
                     n = (uint32_t)numv; b_put(&cb, &eid, 4); b_put(&cb, &n, 4); b_put(&cb, data, (size_t)n * 4); b_pad8(&cb);
                     TmwCustomPrimHeader ch; ch.entity_id = eid; ch.float_count = n; memcpy(cb.p, &ch, sizeof(ch));
-                    { uint64_t hc = fnv1a(cb.p, cb.n, 1469598103934665603ull); if (g_keyframe || hc != ee->h_cpd) { ee->h_cpd = hc; b_put(&S[SEC_CUSTOM_PRIM_DATA], cb.p, cb.n); g_sec_cnt[SEC_CUSTOM_PRIM_DATA]++; } }
+                    { uint64_t hc = fnv1a(cb.p, cb.n, 1469598103934665603ull); if (g_keyframe || hc != ee->h_cpd) { if (g_cold_nd) g_miss[5]++; ee->h_cpd = hc; b_put(&S[SEC_CUSTOM_PRIM_DATA], cb.p, cb.n); g_sec_cnt[SEC_CUSTOM_PRIM_DATA]++; } }
                 }
                 free(cb.p);
             }
@@ -1624,6 +1712,10 @@ static int snap_write(const char *path, int want_keyframe) {
     free(blob);
     QueryPerformanceCounter(&tq2); g_stg_on = 0; g_oc_on = 0;
     { char sb[256]; int sl = 0; for (int k = 0; k < 16; k++) if (g_stg_ms[k] >= 0.5) sl += snprintf(sb + sl, sizeof(sb) - sl, " s%d=%.1f", k, g_stg_ms[k]); logf_("snap stages ms:%s", sb); }
+    if (g_cold_every > 1 && g_keyframe) { static const char *kn[6] = { "static", "ism", "light", "skel", "fx", "other" };
+        for (int k = 0; k < 6; k++) logf_("mobility %s: Static=%llu Stationary=%llu Movable=%llu other=%llu (cold setup failed: %llu)", kn[k], (unsigned long long)g_mobh[k][0], (unsigned long long)g_mobh[k][1], (unsigned long long)g_mobh[k][2], (unsigned long long)g_mobh[k][3], (unsigned long long)(k < 3 ? g_cold_fail[k] : 0)); }
+    if (g_cold_every > 1) logf_("cold tier: skipped=%llu full=%llu newly_cold=%llu | would-miss(cum) spawn=%llu xform=%llu light=%llu decal=%llu ism=%llu cpd=%llu", (unsigned long long)g_cold_skipped, (unsigned long long)g_cold_full, (unsigned long long)g_cold_cls,
+        (unsigned long long)g_miss[0], (unsigned long long)g_miss[1], (unsigned long long)g_miss[2], (unsigned long long)g_miss[3], (unsigned long long)g_miss[4], (unsigned long long)g_miss[5]);
     if (g_chk) logf_("cache check: ids compared=%llu bad=%llu | find_prop compared=%llu bad=%llu | obj_class compared=%llu bad=%llu", (unsigned long long)g_chk_n, (unsigned long long)g_chk_bad,
         (unsigned long long)g_chk_fp_n, (unsigned long long)g_chk_fp_bad, (unsigned long long)g_chk_oc_n, (unsigned long long)g_chk_oc_bad);
     { LARGE_INTEGER fq; QueryPerformanceFrequency(&fq);
