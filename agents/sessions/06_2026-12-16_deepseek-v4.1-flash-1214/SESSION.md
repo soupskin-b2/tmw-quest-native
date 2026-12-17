@@ -735,3 +735,23 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   mode (env TMW_WORLD_EVERY?) so VR runs snapshot at tick ~10; (b) measure VR-mode tick rate with/without the Godot
   app; (c) real fix for 72fps: UE VR path must not really render (needs XR session without real RHI or tmwxr accepting
   nullrhi: under -nullrhi UE never calls xrCreateSession (probed PC)).
+
+### B2/VR round 2: VR path streams snapshots on Quest (q22/q23/q25); MainMenu world; XR feedback not yet verified live
+- World search in unpatched mode: every TMW_WORLD_EVERY ticks (default 5) + world_usable validation (before: every
+  120 ticks -> VR runs never reached it); logs the world name. quest_hybrid.sh VR XENV adds
+  TMWXR_RES=${TMWXR_RES:-320x336} + TMWXR_UNTHROTTLED=1 (UE VR renders tiny -> 5+ ticks/s alongside the Godot app;
+  q22: 425 snapshots, q23: 771, q25: 249). Commit 09c7b18.
+- q22/q23/q25: tmwxr loaded (320x336, unthrottled), exporter loaded by tmwxr's thread, xrCreateSession ok,
+  xrBeginSession viewConfig=2, first tick ok, world found at tick 5, TCP client connected (q23/q25? q25: no),
+  snapshots streaming. BUT the world is `MainMenu` (levels=0, alive=631, widgets=184) - VR mode boots into the menu,
+  flat mode (same prefix save/Engine.ini) into the Spark world.
+- Launch order: UE alone reaches xrBeginSession ~16 s after start; with the Godot app hooked+running it can take
+  70 s (q23) or stall > 170 s (q24, q20). App-first is the working order for the full loop.
+- XR feedback tracking was 0 on Quest: (1) xr_rig was the slice node, XRCamera3D/XRController3D are siblings ->
+  changed to get_tree().root + one-shot "TMW_STATE xr: cam=... pos=... rot=..." print; (2) the Android .so had no
+  set_feedback_xr (only the Windows ext was rebuilt) -> build_android.sh + FastDev APK re-export (kills adb; restart
+  adb TASK) + install. Godot commits 0fa3ab0 (+ earlier 234125a haptics).
+- q25 (UE started first, then app launched after xrBeginSession): app hooked (tcp=47100) and kept rendering (68 fps,
+  proc 17 ms) but the app never connected to the UE's TCP listener (UE log: listening only; no bridge attach). Open.
+- Docs at handoff: HANDOFF.md (this dir), PLAN_BRANCH_B.md B2 row + order of work, TOOLS.md "Hybrid (Branch B),
+  Quest" section, notes updated.

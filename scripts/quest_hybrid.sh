@@ -42,7 +42,9 @@ xenv() { printf '%s' "$1"; }
 if [ "${VR:-0}" = "1" ]; then
   XENV="$(xenv "XR_RUNTIME_JSON=$WXR\\tmwxr.json")
 $(xenv "TMWXR_LOG=$WXR\\tmwxr.log")
-$(xenv "TMWXR_STATS_EVERY=72")"
+$(xenv "TMWXR_STATS_EVERY=72")
+$(xenv "TMWXR_RES=${TMWXR_RES:-320x336}")
+$(xenv "TMWXR_UNTHROTTLED=1")"
 else
   XENV="$(xenv 'XR_RUNTIME_JSON=Z:\nonexistent.json')"
 fi

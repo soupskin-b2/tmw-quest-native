@@ -86,6 +86,44 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
   (tick-option histogram, recently rendered, LastRenderTime moving, pose arrays changing), and differences
   against the reference run.
 
+## Hybrid (Branch B), Quest (B2)
+- `scripts/quest_hybrid.sh <tag> tick:N|every:N [wait_s] [KEY=VAL...]`: pushes `out/hybrid/*` + game args, runs
+  via `q.sh start`, waits `wait_s` s, pulls `export.log` + `snap.tmwsnap` into `captures/quest/<tag>/`, ends the
+  session. Extra `KEY=VAL` become `wine.env` lines / `TMW_*` exporter settings (in VR mode also `tmw_export.cfg`).
+  - Flat (default): `tmw_launch --inject tmw_export.dll game -dx11 -nullrhi -nohmd ...` (patched nullrhi_render).
+    Needs the Godot app running `--state-tcp=47100 --state-feedback` FIRST (hooked) and `TMW_TCP_PORT=47100`.
+  - `VR=1`: the game is started DIRECTLY (no launcher): `TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720
+    -nosplash`. Pushes tmwxr.dll+tmwxr.json to `/sdcard/Download/amphora-test/tmwxr/` (the Quest OpenXR loader takes
+    the runtime from there, not from `tmw/xr`), pushes tmw_export.dll + tmw_export.cfg to
+    `/sdcard/Download/amphora-test/` (= `D:\Download\amphora-test\`, the parent of the bench dir), where tmwxr.dll
+    loads `..\tmw_export.dll` from a helper thread. `TMWXR_RES=320x336` + `TMWXR_UNTHROTTLED=1` keep the UE VR render
+    cheap (see below). Game args / config are files, not env: on the device `XR_*` from wine.env do not reach the
+    game, `TMW_*` do.
+  - Ordering: the Godot app takes 55-90 s to load and starves the UE while loading; the UE VR path needs ~15 s alone
+    to reach `xrBeginSession`, but if the Godot app is already rendering at 72 fps the UE can take minutes (q24
+    stalled, q23 reached it after ~70 s). q20/q22/q23: app first works if the UE gets enough time.
+- `tmwxr.dll` (`xr/tmwxr.c`, `xr/build.sh`): headless OpenXR runtime (Quest 3 HMD 1680x1760/eye, 72 Hz default, D3D11
+  swapchains) + live bridge: `Local\TMWXRBridge` shm (`TmwXrBridgeState` in `tmw_contract.h`). `TMWXR_LOG`,
+  `TMWXR_RES=WxH`, `TMWXR_HZ`, `TMWXR_FOV`, `TMWXR_IPD`, `TMWXR_HEIGHT`, `TMWXR_UNTHROTTLED`, `TMWXR_STATS_EVERY`.
+  With the exporter present in-process, `xrLocateViews`/`xrLocateSpace` serve the feedback XR poses (head +-IPD,
+  hand aim/grip), `xrGetCurrentInteractionProfile` returns `/interaction_profiles/oculus/touch_controller`, action
+  state maps UE's action names (`oculustouch_left_trigger_axis`, `_thumbstick_x/y`, `_x_click`, `_menu_click`, ...),
+  `xrApplyHapticFeedback` writes a haptic request into the shm. Logs every `xrCreateAction`/`xrBind` once.
+- `tmw_launch.exe` options: `--no-patch`, `--no-inject`, `--inject <dll>`, `--desktop <name>`, `--xr-json <path>`,
+  `--xr-log <path>` (set `XR_RUNTIME_JSON`/`TMWXR_LOG` in the launcher's own env block for children; needed on
+  Quest where `XR_*` from wine.env vanish), `-- <exe> [args]`.
+- `tmw_export.cfg` (NAME=VALUE lines next to `tmw_export.dll`): the exporter reads it at init for any variable not
+  already set (`TMW_EXPORT_LOG`, `TMW_TCP_PORT`, `TMW_SNAP_MS`, `TMW_SNAP_PATH`, ...). `TMW_EXPORT_NO_VEH=1` skips
+  the VEH. Unpatched (VR) mode: world search every `TMW_WORLD_EVERY` ticks (default 5), `world_usable` validated.
+- Godot-side (Godot repo `tools/state_parity.py` + `project/rendering/tmw_state_scene.gd`): `--state-file=`,
+  `--state-slot=`, `--state-tcp=<port>`, `--state-feedback`, `--state-log`; `state_parity.py <slug> --port --truth
+  [--snap-file=|--slot=|--tcp-port=N]`; Quest app args in `/sdcard/Android/data/com.local.themidnightwalk/files/
+  tmw_extra_args.txt` (one line: `--spot=0 --hide-companions --no-msaa --ue-screen-percentage=25 --state-tcp=47100
+  --state-feedback --state-log`) + `tmw_render_profile.txt`, `tmw_lock_camera.txt`, `tmw_start_spot.txt`; APK:
+  re-export with the FastDev export script (~80-100 s, kills adb -> restart `adb -a nodaemon server start` TASK),
+  `adb install -r -g`; android ext rebuild: `bash .oak/tmp/shared/build_android.sh` (37 s; needed when C++ changes).
+  Logcat tag `godot`: `TMW_STATE: hooked ...`, `TMW_STATE frame=...`, `TMW_STATE xr: ...`, `TMW_QUEST_PERF: ...`.
+
 ## Native replacements
 - `native/vectorfield/`: the method's reference example (C rewrite of Niagara's `SampleVectorField`, oracle test
   `vf_test.c` that maps the game exe and calls the original kernel, `run_quest.sh` to run it on the headset
