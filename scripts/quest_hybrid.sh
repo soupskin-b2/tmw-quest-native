@@ -14,7 +14,7 @@ DEV_DIR=/sdcard/Download/amphora-test/tmw
 WEXE='D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe'
 WDLL='D:\Download\amphora-test\tmw\tmw_export.dll'
 WLOG='D:\Download\amphora-test\tmw\export.log'
-WSNAP='D:\Download\amphora-test\tmw\snap.tmwsnap'
+WSNAP="${SNAP_WINPATH:-D:\Download\amphora-test\tmw\snap.tmwsnap}"
 O="$ROOT/captures/quest/$tag"; mkdir -p "$O"
 Q() { adb -s "$S" "$@"; }
 adb connect "$S" >/dev/null 2>&1 || true
@@ -45,6 +45,12 @@ while :; do
   el=$(( $(date +%s) - t0 ))
   Q shell "cat $DEV_DIR/export.log 2>/dev/null" > "$O/export.log" 2>/dev/null || true
   if grep -aq "snapshot written" "$O/export.log" 2>/dev/null; then break; fi
+  if [ "${MENU_ENTER:-0}" = "1" ] && [ -z "${_enter_done:-}" ] && grep -aq "patched mode: world" "$O/export.log" 2>/dev/null; then
+    _enter_done=1
+    sleep "${MENU_WAIT:-14}"
+    adb -s "$S" shell input keyevent 66 >/dev/null 2>&1; sleep 2; adb -s "$S" shell input keyevent 66 >/dev/null 2>&1
+    echo "menu enter sent at t=${el}s" >> "$O/menu.txt"
+  fi
   if [ $((el % 20)) -lt 5 ]; then echo "t=${el}s $(bash "$ROOT/scripts/q.sh" running 2>/dev/null | tr '\n' ' ' | cut -c1-120)" >> "$O/running.txt"; fi
   if [ "$el" -ge "$wait_s" ]; then break; fi
 done

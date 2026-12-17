@@ -557,3 +557,23 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   the 335 bound menu nodes did not match the snapshot transforms (<=5 cm gate) - menu actor names/origin differ; need
   the in-game spot (potboy_valley) to validate the driving on device.
 - Note: export kills the adb server -> restart `adb -a nodaemon server start` + connect.
+
+### B2 Quest: gameplay snapshot + Godot app drives the port scene on device
+- Quest save: prefix b83c5d644992 had no SaveGames; pushed a PC Slot01.sav.bak patched to PlayerStart "Potboy Valley"
+  (run-as app.amphora cp into Saved/SaveGames/Slot01.sav) = D:\Games... user dir; Engine.ini of the prefix got
+  [/Script/EngineSettings.GameMapsSettings] GameDefaultMap=/Game/Levels/TMW_TheSpark_Persistent.TMW_TheSpark_Persistent
+  appended (same as test_cp_snap on PC) -> game boots straight into gameplay.
+- q8 (tick:4000): world TMW_TheSpark_Persistent, snapshot 1011016 B = same as PC potboy keyframe: comps=4163 skel=49
+  niagara=118 cascade=28 lights=208 decals=219 widgets=227.
+- Godot app (FastDev APK, rebuilt android ext with TMWStateBridge): tmw_extra_args.txt "--spot=0 --hide-companions
+  --no-msaa --state-file=<app files>/snap.tmwsnap --state-log" -> logcat "TMW_STATE: hooked ... tree_bound=1700
+  origin_ue=(-17600,25500,-3770)", "TMW_STATE frame=1 nodes=1326 ... tree_bound=1209" = same as PC port mode.
+- Quest IPC findings: the FastDev Godot app declares NO storage permissions -> cannot read /sdcard/Download (rc=-1);
+  appops MANAGE_EXTERNAL_STORAGE allow is not enough without the manifest permission. Wine (app.amphora) cannot write
+  into the Godot app's Android/data files dir (snapshot ok=0). Shared-writable-by-both on /sdcard: none found yet
+  => planned transport: TCP loopback 127.0.0.1 (exporter server streaming the same header+blob as the shm slot; Godot
+  StreamPeerTCP + TMWStateModel.apply_blob; feedback packets back on the same socket). Alternative: add
+  MANAGE_EXTERNAL_STORAGE to the export preset & re-export APK.
+- scripts/quest_hybrid.sh: MENU_ENTER=1 (adb keyevent 66 - did NOT continue from the main menu, not needed with the
+  save+Engine.ini), SNAP_WINPATH override, running.txt sampler. Do not start a new quest_hybrid.sh while another is
+  still waiting (its q.sh end/cleanup kills the new session).
