@@ -1,0 +1,35 @@
+app args: --bundle=main_menu_ref.json --sublevel=MainMenu --no-msaa --ue-screen-percentage=100 --state-log
+app up after 16 s
+=== sample 1 t=16s
+  2,099,256K: com.local.themidnightwalk (pid 31793 / activities) 
+      2,099,256K: com.local.themidnightwalk (pid 31793 / activities) 
+  2,010,709K: com.local.themidnightwalk (pid 31793 / activities) 
+      2,010,709K: com.local.themidnightwalk (pid 31793 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 3,141,942K (  115,822K cached pss + 3,026,120K available)
+ Used RAM: 4,603,962K (3,793,066K used pss +   226,720K ZRAM +   584,176K kernel)
+ Lost RAM:    92,807K
+1382400 1382400 2361600 2361600 2361600 2361600 
+  temperature: 300
+=== sample 2 t=35s
+  2,096,884K: com.local.themidnightwalk (pid 31793 / activities) 
+      2,096,884K: com.local.themidnightwalk (pid 31793 / activities) 
+  2,008,156K: com.local.themidnightwalk (pid 31793 / activities) 
+      2,008,156K: com.local.themidnightwalk (pid 31793 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 3,111,544K (  123,572K cached pss + 2,987,972K available)
+ Used RAM: 4,647,820K (3,836,656K used pss +   226,180K ZRAM +   584,984K kernel)
+ Lost RAM:    90,608K
+1382400 1382400 2361600 2361600 2361600 2361600 
+  temperature: 300
+=== sample 3 t=55s
+  2,097,084K: com.local.themidnightwalk (pid 31793 / activities) 
+      2,097,084K: com.local.themidnightwalk (pid 31793 / activities) 
+  2,008,317K: com.local.themidnightwalk (pid 31793 / activities) 
+      2,008,317K: com.local.themidnightwalk (pid 31793 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 3,102,764K (  124,452K cached pss + 2,978,312K available)
+ Used RAM: 4,669,405K (3,858,581K used pss +   225,940K ZRAM +   584,884K kernel)
+ Lost RAM:    94,682K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 300

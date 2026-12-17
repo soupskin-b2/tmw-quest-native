@@ -1,0 +1,89 @@
+app args: --hybrid --spot=0 --hide-companions --no-msaa --ue-screen-percentage=100 --state-log --state-tcp=47100 --state-feedback
+app up after 63 s
+=== sample 1 t=63s
+Total RAM: 7,943,084K (status normal)
+ Free RAM:   705,344K (        0K cached pss +   705,344K available)
+ Used RAM: 7,206,800K (6,475,148K used pss +   175,824K ZRAM +   555,828K kernel)
+ Lost RAM:   -24,482K
+1382400 1382400 1382400 1382400 1382400 1382400 
+  temperature: 380
+--- godot meminfo
+  Native Heap  1424563  1424168      244      681  1424784  1430816  1402085    28730
+       Ashmem      371        8        0        0      952                           
+      Gfx dev   131952   131952        0        0   131956                           
+     .so mmap    24008     1824    12668      907    60764                           
+    .apk mmap    70264     2640    65812        0    74484                           
+   Other mmap       56        4       24        7      644                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  1938376  1938376        0        0  1938376                           
+      Unknown   544869   544516      340      117   544900                           
+           Java Heap:    21776                          25412
+         Native Heap:  1424168                        1424784
+                Code:    89052                         177348
+               Stack:     1900                           1904
+            Graphics:  2105032                        2105036
+       Private Other:   547492
+              System:    26568
+             Unknown:                                  548932
+           TOTAL PSS:  4215988            TOTAL RSS:  4283416       TOTAL SWAP PSS:     5394
+godot_adj=0
+--- amphora procs
+1716 [sh /data/local/tmp/probe_amph.sh ] Rss: 3620 kB Pss: 1142 kB Pss_Anon: 740 kB Pss_File: 401 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 
+=== sample 2 t=92s
+Total RAM: 7,943,084K (status normal)
+ Free RAM:   684,300K (        0K cached pss +   684,300K available)
+ Used RAM: 7,223,069K (6,491,301K used pss +   173,688K ZRAM +   558,080K kernel)
+ Lost RAM:    56,582K
+1382400 1382400 2361600 2361600 2361600 2361600 
+  temperature: 380
+--- godot meminfo
+  Native Heap  1452359  1451964      244      681  1452580  1451280  1422380    28899
+       Ashmem      327        0        0        0      984                           
+      Gfx dev   136528   136528        0        0   136532                           
+     .so mmap    22024     1828    10372      903    59736                           
+    .apk mmap    63577     2640    59148        0    67916                           
+   Other mmap       55        4       24        7      644                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  1947432  1947432        0        0  1947432                           
+      Unknown   544937   544524      400      117   544968                           
+           Java Heap:    21352                          30520
+         Native Heap:  1451964                        1452580
+                Code:    78628                         168768
+               Stack:     2096                           2100
+            Graphics:  2118664                        2118668
+       Private Other:   553096
+              System:    24950
+             Unknown:                                  549092
+           TOTAL PSS:  4250750            TOTAL RSS:  4321728       TOTAL SWAP PSS:     3553
+godot_adj=0
+--- amphora procs
+4923 [sh /data/local/tmp/probe_amph.sh ] Rss: 3500 kB Pss: 1111 kB Pss_Anon: 740 kB Pss_File: 370 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 
+=== sample 3 t=119s
+Total RAM: 7,943,084K (status normal)
+ Free RAM:   685,484K (        0K cached pss +   685,484K available)
+ Used RAM: 7,218,412K (6,487,024K used pss +   173,688K ZRAM +   557,700K kernel)
+ Lost RAM:    61,965K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 380
+--- godot meminfo
+  Native Heap  1445139  1444744      244      681  1445360  1443912  1422325    21586
+       Ashmem      327        0        0        0      984                           
+      Gfx dev   137920   137920        0        0   137924                           
+     .so mmap    21975     1828    10284      903    59736                           
+    .apk mmap    63577     2640    59148        0    67916                           
+   Other mmap       55        4       24        7      644                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  1947448  1947448        0        0  1947448                           
+      Unknown   544937   544524      400      117   544968                           
+           Java Heap:    21220                          30408
+         Native Heap:  1444744                        1445360
+                Code:    78520                         168816
+               Stack:     2096                           2100
+            Graphics:  2120072                        2120076
+       Private Other:   553084
+              System:    25025
+             Unknown:                                  549080
+           TOTAL PSS:  4244761            TOTAL RSS:  4315840       TOTAL SWAP PSS:     3553
+godot_adj=0
+--- amphora procs
+7555 [sh /data/local/tmp/probe_amph.sh ] Rss: 3580 kB Pss: 1142 kB Pss_Anon: 740 kB Pss_File: 400 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 

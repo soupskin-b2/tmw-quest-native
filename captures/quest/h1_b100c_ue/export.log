@@ -1,0 +1,99 @@
+tmw_export attached base=0000000140000000 size=8b55000
+cmdline: "D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash
+env XR_RUNTIME_JSON not set
+env TMWXR_LOG not set
+env TMW_EXPORT_LOG=D:\Download\amphora-test\tmw\export.log
+env TMW_TCP_PORT=47100
+env TMW_SNAP_PATH=D:\Download\amphora-test\tmw\snap.tmwsnap
+env XR_TESTPROBE not set
+tcp: listening on 127.0.0.1:47100
+shm slot: Local\TMWState open (16 MB)
+guobjectarray pattern not found
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=344
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=368
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=372
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=376
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=380
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=384
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=388
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=392
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=396
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=400
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=404
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=408
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=412
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=420
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=424
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=344
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=428
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=444
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=448
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=452
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=456
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=460
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=464
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=468
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=480
+reflection ok: names_blocks=1480633d0 objects=148109720 num=12658 base=0000000140000000
+waiting for GameEngine: objs=13726
+waiting for GameEngine: objs=27346
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=484
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=488
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=492
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=496
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=500
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=504
+waiting for GameEngine: objs=30360
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=508
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=512
+engine 000000001DD65560 vtable 0000000146986138 slot 95 -> rva 2fbdc90
+hook installed at tick 0 (waiting for ticks)
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=516
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=536
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=540
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=556
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=344
+tickflush cvar[0] global=82f1ad0: 10 -> 1 (var 147ed3ee8)
+tickflush cvar[1] global=82f1ac0: 3 -> 1 (var 147ed3ee4)
+tickflush cvar[2] global=82f1ae0: 1 -> 2 (var 147ed3eec)
+patched mode: world 326f6e00 (TMW_TheSpark_Persistent) found, calling UpdateLevelStreaming every tick
+snap_write: start objs=66719
+calibrate_ctw: ok (offset 240)
+world_time: TimeSeconds signature not found (will retry)
+walk: ULevel::Actors offset = 0xa8
+walk: actor component array props: 2 (offsets 268 278)
+walk: list 4926 objects (world walk) actors=99 props_comps=145 cached_comps=4087 slow=595 ccache=4202
+snap_write: walk done at obj 4925 comps=4197
+tcp: client connected
+snap stages ms: s0=169.5 s1=3.7 s2=10.6 s3=12.7 s4=44.3 s5=40.1 s6=36.2 s7=35.1 s8=62.6 s9=2.9 s10=14.6 s11=1.9 s12=1.2 s13=7.8
+snapshot D:\Download\amphora-test\tmw\snap.tmwsnap: 992856 bytes ok=1 KEYFRAME frame=1 | emitted comps=4197 alive=4197 xform=4197 skel=49 | live skinned=52 niagara=117 cascade=28 lights=209 decals=220 widgets=233 mids=350 levels=9 env=11 ism=24 caps=1 assets=4738 envprops=187 | walk 169.4 loop 273.8 total 554.3 ms
+snapshot written at tick 1 (seq 1)
+first tick ok tid=344
+viewloc: data=0 num=0 max=0
+snap_write: start objs=66780
+snap_write: walk done at obj 4925 comps=0
+snap stages ms: s1=1.0 s2=17.2 s3=3.7 s4=33.3 s5=13.7 s6=53.6 s7=30.5 s8=21.1 s9=0.8 s10=11.3 s11=1.9 s12=1.1 s13=9.8
+snapshot D:\Download\amphora-test\tmw\snap_2.tmwsnap: 5584 bytes ok=1 delta frame=2 | emitted comps=0 alive=4197 xform=76 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=11 ism=0 caps=0 assets=4738 envprops=374 | walk 7.7 loop 191.4 total 237.3 ms
+snapshot written at tick 2 (seq 2)
+xr bridge: shm Local\TMWXRBridge ready
+snap_write: start objs=66780
+snap_write: walk done at obj 4904 comps=50
+snap stages ms: s1=2.0 s2=45.3 s3=5.5 s4=51.2 s5=23.7 s6=99.2 s7=71.2 s8=30.8 s9=1.1 s10=20.4 s11=4.3 s12=1.7 s13=22.3
+snapshot D:\Download\amphora-test\tmw\snap_3.tmwsnap: 7696 bytes ok=1 delta frame=3 | emitted comps=50 alive=4176 xform=47 skel=2 | live skinned=51 niagara=115 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=11 ism=0 caps=0 assets=4743 envprops=561 | walk 31.1 loop 347.7 total 415.2 ms
+snapshot written at tick 3 (seq 3)
+snap_write: start objs=66780
+snap_write: walk done at obj 4954 comps=42
+snap stages ms: s1=1.5 s2=288.8 s3=4.2 s4=63.7 s5=33.9 s6=94.1 s7=58.2 s8=37.0 s9=0.8 s10=22.2 s11=2.2 s12=1.5 s13=17.4
+snapshot D:\Download\amphora-test\tmw\snap_4.tmwsnap: 45344 bytes ok=1 delta frame=4 | emitted comps=42 alive=4168 xform=96 skel=0 | live skinned=50 niagara=118 cascade=28 lights=0 decals=0 widgets=229 mids=402 levels=9 env=11 ism=5 caps=5 assets=4760 envprops=748 | walk 274.3 loop 351.3 total 677.5 ms
+snapshot written at tick 4 (seq 4)
+snap_write: start objs=66780
+snap_write: walk done at obj 4954 comps=0
+snap stages ms: s1=1.7 s2=24.4 s3=5.6 s4=59.9 s5=29.3 s6=102.7 s7=64.4 s8=35.2 s9=1.1 s10=18.5 s11=2.9 s12=3.4 s13=17.8
+snapshot D:\Download\amphora-test\tmw\snap_5.tmwsnap: 4264 bytes ok=1 delta frame=5 | emitted comps=0 alive=4168 xform=52 skel=1 | live skinned=50 niagara=118 cascade=28 lights=0 decals=0 widgets=229 mids=402 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=935 | walk 8.7 loop 358.3 total 404.5 ms
+snapshot written at tick 5 (seq 5)
+snap_write: start objs=66780
+snap_write: walk done at obj 4954 comps=0
+snap stages ms: s1=2.9 s2=25.0 s3=8.7 s4=65.0 s5=27.6 s6=105.0 s7=73.4 s8=32.8 s9=1.5 s10=18.6 s11=2.5 s12=1.9 s13=18.4
+snapshot D:\Download\amphora-test\tmw\snap_6.tmwsnap: 3920 bytes ok=1 delta frame=6 | emitted comps=0 alive=4168 xform=50 skel=0 | live skinned=50 niagara=118 cascade=28 lights=0 decals=0 widgets=229 mids=402 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=1122 | walk 6.9 loop 376.4 total 479.9 ms
+snapshot written at tick 6 (seq 6)
+snap_write: start objs=66780

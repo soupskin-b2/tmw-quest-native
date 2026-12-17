@@ -1,0 +1,108 @@
+--------- beginning of system
+12-17 03:38:31.120 I/ActivityManager( 1545): Start proc 7038:com.android.externalstorage/u0a6 for content provider {com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}
+12-17 03:38:31.168 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10006. pid: 7038
+12-17 03:38:31.181 I/ActivityManager( 1545): Start proc 7064:android.process.media/u0a4 for content provider {com.android.providers.downloads/com.android.providers.downloads.DownloadProvider}
+12-17 03:38:31.280 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10004. pid: 7064
+12-17 03:38:31.619 I/ActivityManager( 1545): Start proc 7104:app.amphora/u0a199 for top-activity {app.amphora/app.amphora.debug.RunActivity}
+12-17 03:38:31.746 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10199. pid: 7104
+12-17 03:38:32.167 I/ActivityManager( 1545): Force stopping app.amphora appid=10199 user=0: from pid 7166
+12-17 03:38:32.168 I/ActivityManager( 1545): Killing 7104:app.amphora/u0a199 (adj 905): stop app.amphora due to from pid 7166
+12-17 03:38:32.186 W/ActivityManager( 1545): setHasOverlayUi called on unknown pid: 7104
+12-17 03:38:45.068 E/ActivityManager( 1545): Cancel pending or running compactions as system is awake
+12-17 03:38:45.078 I/ActivityManager( 1545): updateOomAdj start time is before than pendingPid added, don't delete it
+--------- beginning of main
+12-17 03:38:45.098 I/ActivityManager( 1545): Broadcasting: Intent { act=com.oculus.vrpowermanager.prox_close flg=0x400000 }
+12-17 03:38:45.098 I/ActivityManager( 1545): Enqueued broadcast Intent { act=com.oculus.vrpowermanager.prox_close flg=0x400000 }: 0
+12-17 03:38:45.157 I/ActivityManager( 1545): Start proc 7431:com.oculus.deviceauthserver/1000 for service {com.oculus.deviceauthserver/com.oculus.deviceauthserver.DeviceAuthService}
+12-17 03:38:45.191 I/ActivityManager( 1545): Broadcast completed: result=0
+12-17 03:38:45.287 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 7431
+12-17 03:38:45.344 I/ActivityManager( 1545): Start proc 7505:com.oculus.socialplatform/u0a99 for broadcast {com.oculus.socialplatform/com.oculus.socialplatform.remotelaunch.UserPresentBroadcastReceiver}
+12-17 03:38:45.407 I/ActivityManager( 1545): Force stopping app.amphora appid=10199 user=0: from pid 7546
+12-17 03:38:45.457 I/ActivityManager( 1545): Start proc 7557:com.meta.systemui/u0a56 for service {com.meta.systemui/com.meta.systemui.startingsurface.AndroidStartingWindowService}
+12-17 03:38:45.503 W/ActivityManager( 1545): Rescheduling restart of crashed service com.oculus.updater/.core.monitors.TrainMonitoringService in 1038639676ms for other
+12-17 03:38:45.622 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10056. pid: 7557
+12-17 03:38:45.746 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10099. pid: 7505
+12-17 03:38:45.747 I/ActivityManager( 1545): Start proc 7647:android.process.acore/u0a9 for content provider {com.android.providers.contacts/com.android.providers.contacts.ContactsProvider2}
+12-17 03:38:45.876 I/ActivityManager( 1545): Start proc 7697:app.amphora/u0a199 for top-activity {app.amphora/app.amphora.debug.RunActivity}
+12-17 03:38:46.014 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10199. pid: 7697
+12-17 03:38:46.104 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10009. pid: 7647
+12-17 03:38:46.397 I/ActivityManager( 1545): Start proc 7807:app.amphora:wine/u0a199 for service {app.amphora/app.amphora.sdk.internal.session.SessionWarmup}
+12-17 03:38:46.695 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10199. pid: 7807
+12-17 03:38:46.906 I/ActivityManager( 1545): Background started FGS: Allowed [callingPackage: app.amphora; callingUid: 10199; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=app.amphora/.sdk.internal.session.SessionService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-17 03:39:57.158 I/ActivityManager( 1545): Force stopping app.amphora appid=10199 user=0: from pid 8501
+12-17 03:39:57.160 I/ActivityManager( 1545): Killing 7697:app.amphora/u0a199 (adj 1): stop app.amphora due to from pid 8501
+12-17 03:39:57.169 I/ActivityManager( 1545): Killing 7807:app.amphora:wine/u0a199 (adj 1): stop app.amphora due to from pid 8501
+12-17 03:39:57.185 I/ActivityManager( 1545): Process PhantomProcessRecord {7e181b8 7896:7807:linker64/u0a199} died
+12-17 03:39:57.186 I/ActivityManager( 1545): Process PhantomProcessRecord {cda7b91 7912:7807:linker64/u0a199} died
+12-17 03:39:57.186 I/ActivityManager( 1545): Process PhantomProcessRecord {dd2faf6 7960:7807:linker64/u0a199} died
+12-17 03:39:57.186 I/ActivityManager( 1545): Process PhantomProcessRecord {b8ffef7 7906:7807:linker64/u0a199} died
+12-17 03:39:57.186 I/ActivityManager( 1545): Process PhantomProcessRecord {6090164 7893:7807:linker64/u0a199} died
+12-17 03:39:57.187 I/ActivityManager( 1545): Process PhantomProcessRecord {79a3fcd 7957:7807:linker64/u0a199} died
+12-17 03:39:57.203 W/ActivityManager( 1545): pid 1545 system sent binder code 7 with flags 1 to frozen apps and got error -32
+12-17 03:39:57.208 W/ActivityManager( 1545): Package for pid 1059: no process record found
+12-17 03:39:57.231 W/ActivityManager( 1545): setHasOverlayUi called on unknown pid: 7697
+12-17 03:39:57.234 W/ActivityManager( 1545): pid 1545 system sent binder code 7 with flags 1 to frozen apps and got error -32
+12-17 03:39:57.250 W/ActivityManager( 1545): setHasOverlayUi called on unknown pid: 7807
+12-17 03:39:57.439 I/ActivityManager( 1545): Process PhantomProcessRecord {6362f33 7948:7807:linker64/u0a199} died
+12-17 03:39:57.439 I/ActivityManager( 1545): Process PhantomProcessRecord {be5d2f0 7919:7807:linker64/u0a199} died
+12-17 03:39:57.439 I/ActivityManager( 1545): Process PhantomProcessRecord {cc02069 7879:7807:linker64/u0a199} died
+12-17 03:39:57.440 I/ActivityManager( 1545): Process PhantomProcessRecord {1e3faee 7885:7807:linker64/u0a199} died
+12-17 03:39:57.440 I/ActivityManager( 1545): Process PhantomProcessRecord {69a8b8f 7944:7807:linker64/u0a199} died
+12-17 03:39:57.440 I/ActivityManager( 1545): Process PhantomProcessRecord {5ed2e1c 7968:7807:linker64/u0a199} died
+12-17 03:40:10.387 I/ActivityManager( 1545): Force stopping app.amphora appid=10199 user=0: from pid 8726
+12-17 03:40:10.413 I/ActivityManager( 1545): Broadcasting: Intent { act=com.oculus.vrpowermanager.automation_disable flg=0x400000 }
+12-17 03:40:10.414 I/ActivityManager( 1545): Enqueued broadcast Intent { act=com.oculus.vrpowermanager.automation_disable flg=0x400000 }: 0
+12-17 03:40:10.415 I/ActivityManager( 1545): Broadcast completed: result=0
+12-17 03:40:10.633 W/ActivityManager( 1545): Unable to start service Intent { cmp=com.meta.federatedcomputing.oculus/com.meta.federatedcomputing.service.AnalyticsEventService } U=0: not found
+12-17 03:40:10.633 I/ActivityManager( 1545): retrieveServiceLocked returned null for null
+12-17 03:40:17.722 I/ActivityManager( 1545): Start proc 8806:app.amphora/u0a199 for top-activity {app.amphora/app.amphora.debug.RunActivity}
+12-17 03:40:17.931 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10199. pid: 8806
+12-17 03:40:18.491 I/ActivityManager( 1545): Force stopping app.amphora appid=10199 user=0: from pid 8868
+12-17 03:40:18.492 I/ActivityManager( 1545): Killing 8806:app.amphora/u0a199 (adj 1): stop app.amphora due to from pid 8868
+12-17 03:40:18.508 W/ActivityManager( 1545): setHasOverlayUi called on unknown pid: 8806
+12-17 03:40:31.421 I/ActivityManager( 1545): Force stopping com.local.themidnightwalk appid=10219 user=0: from pid 9085
+12-17 03:40:31.660 E/ActivityManager( 1545): Cancel pending or running compactions as system is awake
+12-17 03:40:31.669 I/ActivityManager( 1545): updateOomAdj start time is before than pendingPid added, don't delete it
+12-17 03:40:31.700 I/ActivityManager( 1545): Broadcasting: Intent { act=com.oculus.vrpowermanager.prox_close flg=0x400000 }
+12-17 03:40:31.700 I/ActivityManager( 1545): Enqueued broadcast Intent { act=com.oculus.vrpowermanager.prox_close flg=0x400000 }: 0
+12-17 03:40:31.746 I/ActivityManager( 1545): Broadcast completed: result=0
+12-17 03:40:32.064 I/ActivityManager( 1545): Start proc 9208:com.local.themidnightwalk/u0a219 for next-top-activity {com.local.themidnightwalk/com.godot.game.GodotAppLauncher}
+12-17 03:40:32.246 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10219. pid: 9208
+12-17 03:40:32.738 I/ActivityManager( 1545): Start proc 9276:horizonos.openxr.runtimebroker/u0a34 for content provider {horizonos.openxr.runtimebroker/internal.horizonos.openxr.DisabledRuntimeBroker}
+12-17 03:40:32.815 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10034. pid: 9276
+12-17 03:41:24.069 I/ActivityManager( 1545): Process com.android.permissioncontroller (pid 4986) has died: cch+65 CEM 
+12-17 03:41:24.092 I/ActivityManager( 1545): Process com.oculus.hzosgallery (pid 6024) has died: cch+65 CEM 
+12-17 03:41:24.208 I/ActivityManager( 1545): Process com.android.externalstorage (pid 7038) has died: cch+55 CEM 
+12-17 03:41:24.229 I/ActivityManager( 1545): Process android.process.media (pid 7064) has died: cch+45 CEM 
+12-17 03:41:24.257 I/ActivityManager( 1545): Process com.oculus.socialplatform (pid 7505) has died: cch+35 CEM 
+12-17 03:41:24.278 I/ActivityManager( 1545): Process android.process.acore (pid 7647) has died: cch+25 CEM 
+12-17 03:41:24.302 I/ActivityManager( 1545): Process com.oculus.deviceauthserver (pid 7431) has died: cch+15 CEM 
+12-17 03:41:24.528 I/ActivityManager( 1545): Start proc 9427:com.android.externalstorage/u0a6 for content provider {com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}
+12-17 03:41:24.620 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10006. pid: 9427
+12-17 03:41:24.639 I/ActivityManager( 1545): Start proc 9452:android.process.media/u0a4 for content provider {com.android.providers.downloads/com.android.providers.downloads.DownloadProvider}
+12-17 03:41:24.719 I/ActivityManager( 1545): Process horizonos.openxr.runtimebroker (pid 9276) has died: cch+5 CEM 
+12-17 03:41:24.855 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10004. pid: 9452
+12-17 03:41:25.466 I/ActivityManager( 1545): Start proc 9495:app.amphora/u0a199 for top-activity {app.amphora/app.amphora.debug.RunActivity}
+12-17 03:41:25.748 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10199. pid: 9495
+12-17 03:41:26.213 I/ActivityManager( 1545): Force stopping app.amphora appid=10199 user=0: from pid 9549
+12-17 03:41:26.215 I/ActivityManager( 1545): Killing 9495:app.amphora/u0a199 (adj 1): stop app.amphora due to from pid 9549
+12-17 03:41:26.229 W/ActivityManager( 1545): setHasOverlayUi called on unknown pid: 9495
+12-17 03:41:30.974 I/ActivityManager( 1545): Test idle passed
+12-17 03:41:35.975 I/ActivityManager( 1545): Test idle passed
+12-17 03:41:39.476 I/ActivityManager( 1545): Broadcasting: Intent { act=com.oculus.vrpowermanager.prox_close flg=0x400000 }
+12-17 03:41:39.476 I/ActivityManager( 1545): Enqueued broadcast Intent { act=com.oculus.vrpowermanager.prox_close flg=0x400000 }: 0
+12-17 03:41:39.483 I/ActivityManager( 1545): Broadcast completed: result=0
+12-17 03:41:39.773 I/ActivityManager( 1545): Force stopping app.amphora appid=10199 user=0: from pid 9791
+12-17 03:41:40.070 I/ActivityManager( 1545): Start proc 9803:app.amphora/u0a199 for top-activity {app.amphora/app.amphora.debug.RunActivity}
+12-17 03:41:40.240 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10199. pid: 9803
+12-17 03:41:40.596 I/ActivityManager( 1545): Start proc 9860:app.amphora:wine/u0a199 for service {app.amphora/app.amphora.sdk.internal.session.SessionWarmup}
+12-17 03:41:40.924 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10199. pid: 9860
+12-17 03:41:41.065 I/ActivityManager( 1545): Process com.android.externalstorage (pid 9427) has died: prev LAST
+12-17 03:41:41.194 I/ActivityManager( 1545): Background started FGS: Allowed [callingPackage: app.amphora; callingUid: 10199; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=app.amphora/.sdk.internal.session.SessionService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-17 03:41:41.252 I/ActivityManager( 1545): Process android.process.media (pid 9452) has died: prev LAST
+12-17 03:41:41.332 I/ActivityManager( 1545): Process com.oculus.guidebook (pid 5257) has died: svc SVC 
+12-17 03:41:42.088 I/ActivityManager( 1545): Start proc 9937:com.oculus.guidebook/u0a104 for broadcast {com.oculus.guidebook/com.oculus.guidebook.JITEducationEventBroadcastReceiver}
+12-17 03:41:42.579 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10104. pid: 9937
+12-17 03:41:42.753 I/ActivityManager( 1545): Process com.oculus.guidebook (pid 9937) has died: svc SVC 
+12-17 03:41:42.787 W/ActivityManager( 1545): pid 4542 com.oculus.horizon sent binder code 1 with flags 1 to frozen apps and got error -32
+12-17 03:41:47.996 I/ActivityManager( 1545): Test idle passed

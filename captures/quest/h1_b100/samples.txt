@@ -1,0 +1,51 @@
+app args: --spot=0 --hide-companions --no-msaa --ue-screen-percentage=100 --state-log --state-tcp=47100 --state-feedback
+app up after 83 s
+=== sample 1 t=128s
+  3,384,016K: com.local.themidnightwalk (pid 1135 / activities) 
+    123,619K: app.amphora:wine (pid 2830 / activities) 
+     46,798K: app.amphora (pid 2734 / activities) 
+      3,384,016K: com.local.themidnightwalk (pid 1135 / activities) 
+        123,619K: app.amphora:wine (pid 2830 / activities) 
+         46,798K: app.amphora (pid 2734 / activities) 
+  5,574,589K: com.local.themidnightwalk (pid 1135 / activities) 
+    113,795K: app.amphora:wine (pid 2830 / activities) 
+     35,835K: app.amphora (pid 2734 / activities) 
+      5,574,589K: com.local.themidnightwalk (pid 1135 / activities) 
+        113,795K: app.amphora:wine (pid 2830 / activities) 
+         35,835K: app.amphora (pid 2734 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM:   494,888K (        0K cached pss +   494,888K available)
+ Used RAM: 7,294,423K (5,788,695K used pss +   937,328K ZRAM +   568,400K kernel)
+ Lost RAM:  -259,855K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 350
+=== sample 2 t=148s
+  3,355,748K: com.local.themidnightwalk (pid 1135 / activities) 
+     44,898K: app.amphora (pid 2734 / activities) 
+      3,355,748K: com.local.themidnightwalk (pid 1135 / activities) 
+         44,898K: app.amphora (pid 2734 / activities) 
+  5,357,408K: com.local.themidnightwalk (pid 1135 / activities) 
+     40,280K: app.amphora (pid 2734 / activities) 
+      5,357,408K: com.local.themidnightwalk (pid 1135 / activities) 
+         40,280K: app.amphora (pid 2734 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 1,051,912K (   24,812K cached pss + 1,027,100K available)
+ Used RAM: 6,709,424K (5,426,200K used pss +   731,400K ZRAM +   551,824K kernel)
+ Lost RAM:    28,811K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 350
+=== sample 3 t=168s
+  3,360,596K: com.local.themidnightwalk (pid 1135 / activities) 
+     46,006K: app.amphora (pid 2734 / activities) 
+      3,360,596K: com.local.themidnightwalk (pid 1135 / activities) 
+         46,006K: app.amphora (pid 2734 / activities) 
+  5,357,532K: com.local.themidnightwalk (pid 1135 / activities) 
+     38,652K: app.amphora (pid 2734 / activities) 
+      5,357,532K: com.local.themidnightwalk (pid 1135 / activities) 
+         38,652K: app.amphora (pid 2734 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 1,135,488K (   42,912K cached pss + 1,092,576K available)
+ Used RAM: 6,593,683K (5,310,683K used pss +   731,056K ZRAM +   551,944K kernel)
+ Lost RAM:    21,107K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 350
