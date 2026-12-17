@@ -50,8 +50,19 @@ static int field_kind(const char *t) {
     return PT_OTHER;
 }
 
+/* class pointer -> TClassCache hash map (the linked-list scan ran on every property lookup, ~50k per snapshot) */
+static TClassCache **g_tcc_map; static uint32_t g_tcc_cap, g_tcc_n;
+static uint32_t tcc_pos(uint64_t cls) { return (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40); }
+static void tcc_put(TClassCache *c) {
+    if ((g_tcc_n + 1) * 10 > g_tcc_cap * 6) {
+        uint32_t nc = g_tcc_cap ? g_tcc_cap * 2 : 1024; TClassCache **m2 = (TClassCache **)calloc(nc, sizeof(*m2));
+        for (uint32_t i = 0; i < g_tcc_cap; i++) if (g_tcc_map[i]) { uint32_t q = tcc_pos(g_tcc_map[i]->cls) & (nc - 1); while (m2[q]) q = (q + 1) & (nc - 1); m2[q] = g_tcc_map[i]; }
+        free(g_tcc_map); g_tcc_map = m2; g_tcc_cap = nc;
+    }
+    uint32_t q = tcc_pos(c->cls) & (g_tcc_cap - 1); while (g_tcc_map[q]) q = (q + 1) & (g_tcc_cap - 1); g_tcc_map[q] = c; g_tcc_n++;
+}
 static TClassCache *cls_cache(uint64_t cls) {
-    for (TClassCache *c = g_tcc; c; c = c->next) if (c->cls == cls) return c;
+    if (g_tcc_cap) { uint32_t q = tcc_pos(cls) & (g_tcc_cap - 1); while (g_tcc_map[q]) { if (g_tcc_map[q]->cls == cls) return g_tcc_map[q]; q = (q + 1) & (g_tcc_cap - 1); } }
     TClassCache *c = (TClassCache *)calloc(1, sizeof(TClassCache)); c->cls = cls;
     uint64_t chain[64]; int nc = 0;
     for (uint64_t s = cls; s && nc < 64 && valid_addr(s); ) { chain[nc++] = s; uint64_t sup = 0; rd_mem(s + 0x40, &sup, 8); if (sup && !valid_addr(sup)) sup = 0; s = sup; }
@@ -79,7 +90,7 @@ static TClassCache *cls_cache(uint64_t cls) {
             uint64_t nx = 0; if (!rd_mem(f + 0x18, &nx, 8)) break; f = nx;
         }
     }
-    c->next = g_tcc; g_tcc = c;
+    c->next = g_tcc; g_tcc = c; tcc_put(c);
     return c;
 }
 /* (cls, name) -> prop index cache: find_prop is called tens of thousands of times per frame, the linear scan was 30+ ms */
@@ -90,7 +101,24 @@ static void pc_rehash(uint32_t nc) {
     for (uint32_t i = 0; i < g_pc_cap; i++) if (g_pc[i].cls) { uint64_t hh = ((uint64_t)g_pc[i].h << 32) ^ (g_pc[i].cls * 0x9E3779B97F4A7C15ull); uint32_t q = (uint32_t)(hh >> 20) & (nc - 1); while (n2[q].cls) q = (q + 1) & (nc - 1); n2[q] = g_pc[i]; }
     free(g_pc); g_pc = n2; g_pc_cap = nc;
 }
+static const TProp *find_prop_slow(uint64_t cls, const char *name);
+static int g_chk_fp; static uint64_t g_chk_fp_n, g_chk_fp_bad, g_chk_oc_n, g_chk_oc_bad;   /* TMW_CHECK_CACHE counters */
+/* (cls, name) front cache: direct mapped on (class, name pointer), always verified by comparing the name text, so dynamic
+ * name buffers stay correct; positive and negative results are kept. TProp pointers are stable once a class cache is built. */
+static struct FpcEnt { uint64_t cls; const TProp *tp; char nm[48]; } g_fpc[4096];
 static const TProp *find_prop(uint64_t cls, const char *name) {
+    if (!cls) return NULL;
+    uint32_t ix = (uint32_t)((((cls >> 4) * 0x9E3779B97F4A7C15ull) ^ ((uint64_t)(uintptr_t)name * 0xC2B2AE3D27D4EB4Full)) >> 40) & 4095;
+    struct FpcEnt *e = &g_fpc[ix];
+    if (e->cls == cls && !strcmp(e->nm, name)) {
+        if (g_chk_fp) { g_chk_fp_n++; if (find_prop_slow(cls, name) != e->tp) g_chk_fp_bad++; }
+        return e->tp;
+    }
+    const TProp *tp = find_prop_slow(cls, name);
+    if (strlen(name) < sizeof(e->nm)) { e->cls = cls; e->tp = tp; strcpy(e->nm, name); }
+    return tp;
+}
+static const TProp *find_prop_slow(uint64_t cls, const char *name) {
     if (!cls) return NULL;
     TClassCache *c = cls_cache(cls);
     if (!c->n) return NULL;
@@ -107,7 +135,18 @@ static const TProp *find_prop(uint64_t cls, const char *name) {
     if (g_pc_n * 10 > g_pc_cap * 6) pc_rehash(g_pc_cap * 2);
     return idx < 0 ? NULL : &c->props[idx];
 }
-static const TProp *obj_prop(uint64_t o, const char *name) { return find_prop(obj_class(o), name); }
+/* per-snapshot memo of obj_class (each p_* call used to re-read it through two region lookups); only valid while a snapshot runs */
+static uint64_t g_oc_o[2], g_oc_c[2]; static int g_oc_i, g_oc_on;
+static uint64_t obj_class_m(uint64_t o) {
+    if (!g_oc_on) return obj_class(o);
+    if (o == g_oc_o[0] || o == g_oc_o[1]) {
+        uint64_t mc = (o == g_oc_o[0]) ? g_oc_c[0] : g_oc_c[1];
+        if (g_chk_fp) { g_chk_oc_n++; if (obj_class(o) != mc) g_chk_oc_bad++; }
+        return mc;
+    }
+    uint64_t c = obj_class(o); g_oc_i ^= 1; g_oc_o[g_oc_i] = o; g_oc_c[g_oc_i] = c; return c;
+}
+static const TProp *obj_prop(uint64_t o, const char *name) { return find_prop(obj_class_m(o), name); }
 
 static int p_bool(uint64_t o, const char *name, int def) {
     const TProp *tp = obj_prop(o, name); if (!tp) return def;
@@ -337,6 +376,8 @@ typedef struct EntEnt {
     uint64_t obj;                 /* component object address (0 = dead slot) */
     uint32_t id, seen_frame, spawned_frame;
     uint64_t h_spawn, h_xform, h_skel, h_light, h_env, h_decal, h_fx, h_ism, h_cpd, h_cap;
+    uint64_t c_name, c_actor, c_aname, c_lvl, c_acls, c_cls;   /* validation keys of the cached name ids (FName / outer / class pointers) */
+    uint32_t c_ids[3]; uint32_t c_ok;                          /* object_path_id, class_name_id, actor_class_id */
 } EntEnt;
 typedef struct EntMapSlot { uint64_t key; uint32_t idx, used; } EntMapSlot;
 static EntEnt *g_ents; static int g_nents, g_ents_cap;
@@ -666,7 +707,7 @@ static float fx_age_s(uint32_t eid, int active, double now, uint32_t *epoch_out)
 }
 
 /* ---- class -> hot is_a bitmask cache (the per-object class checks were the bulk of the delta frame time) ---- */
-enum { CI_SCENE = 1, CI_PRIM = 2, CI_SKINNED = 4, CI_STATICMESH = 8, CI_ISM = 16, CI_LIGHTBASE = 32, CI_NIAGARA = 64, CI_CASCADE = 128, CI_DECAL = 256, CI_CAPTURE = 512, CI_WIDGETCOMP = 1024 };
+enum { CI_SCENE = 1, CI_PRIM = 2, CI_SKINNED = 4, CI_STATICMESH = 8, CI_ISM = 16, CI_LIGHTBASE = 32, CI_NIAGARA = 64, CI_CASCADE = 128, CI_DECAL = 256, CI_CAPTURE = 512, CI_WIDGETCOMP = 1024, CI_MID = 2048, CI_MPC = 4096, CI_PPV = 8192, CI_PCM = 16384, CI_LSTREAM = 32768, CI_WIDGET = 65536, CI_ACTOR = 131072 };
 static struct { uint64_t cls, mask; } *g_ci; static uint32_t g_ci_cap, g_ci_n;
 static uint64_t cls_info(uint64_t cls) {
     if (!g_ci_cap) { g_ci_cap = 2048; g_ci = (void *)calloc(g_ci_cap, sizeof(*g_ci)); }
@@ -679,6 +720,14 @@ static uint64_t cls_info(uint64_t cls) {
         m = nc - 1; p = (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m; while (g_ci[p].cls) p = (p + 1) & m;
     }
     uint64_t mm = 0;
+    { const char *nm = cls_name_c(cls);   /* per-class type bits for the walk loop (was strcmp / is_a chain walks per object) */
+      if (!strcmp(nm, "MaterialInstanceDynamic")) mm |= CI_MID;
+      if (!strcmp(nm, "MaterialParameterCollection")) mm |= CI_MPC;
+      if (class_chain_has(cls, "PostProcessVolume", 64)) mm |= CI_PPV;
+      if (class_chain_has(cls, "PlayerCameraManager", 64)) mm |= CI_PCM;
+      if (class_chain_has(cls, "LevelStreaming", 64)) mm |= CI_LSTREAM;
+      if (class_chain_has(cls, "UserWidget", 64)) mm |= CI_WIDGET;
+      if (class_chain_has(cls, "Actor", 64)) mm |= CI_ACTOR; }
     if (class_chain_has(cls, "SceneComponent", 64)) {
         mm |= CI_SCENE;
         if (class_chain_has(cls, "PrimitiveComponent", 64)) mm |= CI_PRIM;
@@ -1107,7 +1156,66 @@ static void tcp_feedback_poll(void) {
     }
 }
 static uint64_t g_h_widgets, g_h_levels, g_last_world;
+/* ---- per-entity / per-asset-object caches of the string-built asset ids (lossless: keyed on the objects' FName + outer + class,
+ * re-validated by three raw reads every snapshot; TMW_CHECK_CACHE=1 recomputes the slow way and counts mismatches) ---- */
+static int g_chk; static uint64_t g_chk_n, g_chk_bad;
+static void comp_name_ids_slow(uint64_t o, uint64_t actor, const char *cn, uint32_t out[3]) {
+    char comp_cls[256]; strcpy(comp_cls, cn);
+    char actor_cls[256]; strcpy(actor_cls, class_name_of_obj(actor));
+    char level[512]; { uint64_t lvl = obj_outer(actor); uint64_t w = lvl ? obj_outer(lvl) : 0; if (w) fname_str(w + 0x18, level, sizeof(level), NULL, NULL); else strcpy(level, "?"); }
+    char aname[512], cname[512]; fname_str(actor + 0x18, aname, sizeof(aname), NULL, NULL); fname_str(o + 0x18, cname, sizeof(cname), NULL, NULL);
+    char path[1600]; { char a1[512], c1[512], l1[512]; norm_name(aname, a1, sizeof(a1)); norm_name(cname, c1, sizeof(c1)); norm_name(level, l1, sizeof(l1)); snprintf(path, sizeof(path), "%s.%s.%s", l1, a1, c1); }
+    out[0] = asset_id(ASSET_NAME, path); out[1] = asset_id(ASSET_CLASS, comp_cls); out[2] = asset_id(ASSET_CLASS, actor_cls);
+}
+static void comp_name_ids(EntEnt *ee, uint64_t o, uint64_t cls, uint64_t actor, uint64_t acls, const char *cn, uint32_t out[3]) {
+    uint64_t kn = 0, ka = 0, kl = 0; rd_mem(o + 0x18, &kn, 8); rd_mem(actor + 0x18, &ka, 8); rd_mem(actor + 0x20, &kl, 8);
+    if (ee->c_ok && ee->c_name == kn && ee->c_actor == actor && ee->c_aname == ka && ee->c_lvl == kl && ee->c_acls == acls && ee->c_cls == cls) {
+        out[0] = ee->c_ids[0]; out[1] = ee->c_ids[1]; out[2] = ee->c_ids[2];
+        if (g_chk) { uint32_t s[3]; comp_name_ids_slow(o, actor, cn, s); g_chk_n++; if (s[0] != out[0] || s[1] != out[1] || s[2] != out[2]) g_chk_bad++; }
+        return;
+    }
+    comp_name_ids_slow(o, actor, cn, out);
+    ee->c_name = kn; ee->c_actor = actor; ee->c_aname = ka; ee->c_lvl = kl; ee->c_acls = acls; ee->c_cls = cls;
+    ee->c_ids[0] = out[0]; ee->c_ids[1] = out[1]; ee->c_ids[2] = out[2]; ee->c_ok = 1;
+}
+typedef struct { uint64_t obj, fname, outer; uint32_t id; uint16_t kind; } AoEnt;
+static AoEnt *g_ao; static uint32_t g_ao_cap, g_ao_n;
+static uint32_t asset_of_obj_slow(uint16_t kind, uint64_t obj) { char p[1024] = ""; obj_path_str(obj, p, sizeof(p)); return asset_id(kind, p); }
+static void ao_put(const AoEnt *e) {
+    if ((g_ao_n + 1) * 10 > g_ao_cap * 6) {
+        uint32_t nc = g_ao_cap ? g_ao_cap * 2 : 2048; AoEnt *n2 = (AoEnt *)calloc(nc, sizeof(AoEnt));
+        for (uint32_t i = 0; i < g_ao_cap; i++) if (g_ao[i].obj) { uint32_t q = (uint32_t)(((g_ao[i].obj >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & (nc - 1); while (n2[q].obj) q = (q + 1) & (nc - 1); n2[q] = g_ao[i]; }
+        free(g_ao); g_ao = n2; g_ao_cap = nc;
+    }
+    uint32_t m = g_ao_cap - 1, p = (uint32_t)(((e->obj >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
+    while (g_ao[p].obj && !(g_ao[p].obj == e->obj && g_ao[p].kind == e->kind)) p = (p + 1) & m;
+    if (!g_ao[p].obj) g_ao_n++;
+    g_ao[p] = *e;
+}
+static uint32_t asset_of_obj(uint16_t kind, uint64_t obj) {
+    if (!obj) return 0;
+    uint64_t fn = 0, ou = 0; rd_mem(obj + 0x18, &fn, 8); rd_mem(obj + 0x20, &ou, 8);
+    if (g_ao_cap) {
+        uint32_t m = g_ao_cap - 1, p = (uint32_t)(((obj >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
+        while (g_ao[p].obj) {
+            if (g_ao[p].obj == obj && g_ao[p].kind == kind) {
+                if (g_ao[p].fname == fn && g_ao[p].outer == ou) {
+                    if (g_chk) { g_chk_n++; if (asset_of_obj_slow(kind, obj) != g_ao[p].id) g_chk_bad++; }
+                    return g_ao[p].id;
+                }
+                break;
+            }
+            p = (p + 1) & m;
+        }
+    }
+    uint32_t id = asset_of_obj_slow(kind, obj);
+    if (id) { AoEnt e; e.obj = obj; e.fname = fn; e.outer = ou; e.id = id; e.kind = kind; ao_put(&e); }
+    return id;
+}
+
 static int snap_write(const char *path, int want_keyframe) {
+    g_chk = GetEnvironmentVariableA("TMW_CHECK_CACHE", NULL, 0) > 0;
+    g_chk_fp = g_chk; g_oc_o[0] = g_oc_o[1] = 0; g_oc_on = 1;
     logf_("snap_write: start objs=%u", obj_num_now());
     uint32_t flags = 0;
     g_cur_frame = ++g_frame_ctr;
@@ -1137,13 +1245,13 @@ static int snap_write(const char *path, int want_keyframe) {
         uint64_t o = g_walk[i]; if (!o) continue;
         if (obj_flags(o) & 0x30) continue;
         uint64_t cls = obj_class(o); if (!cls) continue;
-        STG(1); char cn_buf[256]; strcpy(cn_buf, cls_name_c(cls)); const char *cn = cn_buf; STG(2);
-        if (!strcmp(cn, "MaterialInstanceDynamic")) {
+        STG(1); const char *cn = cls_name_c(cls); uint64_t ci0 = cls_info(cls); STG(2);
+        if (ci0 & CI_MID) {
             mid_id_of(o); st.mids++;     /* emitted after the walk (new MIDs only, or all on a keyframe) */
             continue;
         }
-        if (!strcmp(cn, "MaterialParameterCollection")) { /* MPCs: params read the same way */ continue; }
-        if (is_a(o, "PostProcessVolume")) {
+        if (ci0 & CI_MPC) { /* MPCs: params read the same way */ continue; }
+        if (ci0 & CI_PPV) {
             /* metadata + flattened Settings scalars */
             Buf rec = {0}; TmwEnvRecord h; memset(&h, 0, sizeof(h)); h.entity_id = ent_id_of(o);
             h.class_name_id = asset_id(ASSET_CLASS, "PostProcessVolume"); b_put(&rec, &h, sizeof(h));
@@ -1166,7 +1274,7 @@ static int snap_write(const char *path, int want_keyframe) {
             free(rec.p);
             continue;
         }
-        if (is_a(o, "PlayerCameraManager")) {
+        if (ci0 & CI_PCM) {
             if (!have_cam) {
                 const TProp *cc = obj_prop(o, "CameraCachePrivate");
                 if (cc && cc->type == PT_STRUCT) {
@@ -1196,7 +1304,7 @@ static int snap_write(const char *path, int want_keyframe) {
             }
             continue;
         }
-        if (is_a(o, "LevelStreaming")) {
+        if (ci0 & CI_LSTREAM) {
             TmwLevel lv; memset(&lv, 0, sizeof(lv));
             uint64_t loaded = p_obj(o, "LoadedLevel"); if (loaded && !valid_addr(loaded)) loaded = 0;
             char lname[512];
@@ -1208,7 +1316,7 @@ static int snap_write(const char *path, int want_keyframe) {
             b_put(&S[SEC_LEVELS], &lv, sizeof(lv)); st.levels++; g_sec_cnt[SEC_LEVELS]++;
             continue;
         }
-        STG(3); if (is_a(o, "UserWidget")) {
+        STG(3); if (ci0 & CI_WIDGET) {
             TmwWidget wv; memset(&wv, 0, sizeof(wv));
             wv.widget_id = (uint32_t)(st.widgets + 1);
             char wcn[256]; strcpy(wcn, cn); wv.class_name_id = asset_id(ASSET_CLASS, wcn);
@@ -1217,17 +1325,12 @@ static int snap_write(const char *path, int want_keyframe) {
             b_put(&S[SEC_WIDGETS], &wv, sizeof(wv)); st.widgets++; g_sec_cnt[SEC_WIDGETS]++;
             continue;
         }
-        STG(4); uint64_t ci = cls_info(cls); if (!(ci & CI_SCENE)) continue;
+        STG(4); uint64_t ci = ci0; if (!(ci & CI_SCENE)) continue;
         uint64_t actor = obj_outer(o); if (!actor) continue;
-        if (!is_a(actor, "Actor")) continue;
+        uint64_t acls = obj_class(actor); if (!acls || !(cls_info(acls) & CI_ACTOR)) continue;
         if (!(p_bool(o, "bVisible", 1) || 1)) continue;
 
-        /* ---- component entity ---- */
-        char comp_cls[256]; strcpy(comp_cls, cn);
-        char actor_cls[256]; strcpy(actor_cls, class_name_of_obj(actor));
-        char level[512]; { uint64_t lvl = obj_outer(actor); uint64_t w = lvl ? obj_outer(lvl) : 0; if (w) fname_str(w + 0x18, level, sizeof(level), NULL, NULL); else strcpy(level, "?"); }
-        char aname[512], cname[512]; fname_str(actor + 0x18, aname, sizeof(aname), NULL, NULL); fname_str(o + 0x18, cname, sizeof(cname), NULL, NULL);
-        char path[1600]; { char a1[512], c1[512], l1[512]; norm_name(aname, a1, sizeof(a1)); norm_name(cname, c1, sizeof(c1)); norm_name(level, l1, sizeof(l1)); snprintf(path, sizeof(path), "%s.%s.%s", l1, a1, c1); }
+        /* ---- component entity ---- (name / class asset ids are built in comp_name_ids(), cached per entity) */
 
         /* transform: ComponentToWorld (quat xyzw, trans xyz, pad, scale xyz, pad) or fallback to relative */
         double pos[3] = {0, 0, 0}, scale[3] = {1, 1, 1}; float quat[4] = {0, 0, 0, 1};
@@ -1249,13 +1352,11 @@ static int snap_write(const char *path, int want_keyframe) {
         if (ci & CI_SKINNED) {
             kind = ENT_SKEL_MESH;
             uint64_t sk = p_obj(o, "SkeletalMeshAsset"); if (!sk) sk = p_obj(o, "SkinnedAsset");
-            char p[1024] = ""; if (sk) obj_path_str(sk, p, sizeof(p));
-            primary = asset_id(ASSET_SKEL_MESH, p);
+            primary = asset_of_obj(ASSET_SKEL_MESH, sk);
             skeleton_asset = primary;
         } else if (ci & CI_STATICMESH) {
             uint64_t sm = p_obj(o, "StaticMesh");
-            char p[1024] = ""; if (sm) obj_path_str(sm, p, sizeof(p));
-            primary = asset_id(ASSET_STATIC_MESH, p);
+            primary = asset_of_obj(ASSET_STATIC_MESH, sm);
             if (ci & CI_ISM) {
                 kind = ENT_ISM;
                 const TProp *ip = obj_prop(o, "PerInstanceSMData");
@@ -1283,13 +1384,11 @@ static int snap_write(const char *path, int want_keyframe) {
         } else if (ci & CI_NIAGARA) {
             kind = ENT_NIAGARA;
             uint64_t a = p_obj(o, "Asset");
-            char p[1024] = ""; if (a) obj_path_str(a, p, sizeof(p));
-            primary = asset_id(ASSET_NIAGARA, p);
+            primary = asset_of_obj(ASSET_NIAGARA, a);
         } else if (ci & CI_CASCADE) {
             kind = ENT_CASCADE;
             uint64_t a = p_obj(o, "Template"); if (!a) a = p_obj(o, "Asset");
-            char p[1024] = ""; if (a) obj_path_str(a, p, sizeof(p));
-            primary = asset_id(ASSET_CASCADE, p);
+            primary = asset_of_obj(ASSET_CASCADE, a);
         } else if (ci & CI_DECAL) {
             kind = ENT_DECAL;
         } else if (ci & CI_CAPTURE) {
@@ -1325,9 +1424,7 @@ static int snap_write(const char *path, int want_keyframe) {
         uint64_t par = p_obj(o, "AttachParent"); if (par) sp.parent_entity_id = 0; /* parent may be later in the walk; filled in pass 2 (not critical) */
         uint64_t lead = p_obj(o, "LeaderPoseComponent"); if (lead) sp.leader_entity_id = (1u << 20) | 0; /* resolved in pass 2 */
         sp.primary_asset_id = primary;
-        sp.object_path_id = asset_id(ASSET_NAME, path);
-        sp.class_name_id = asset_id(ASSET_CLASS, comp_cls);
-        sp.actor_class_id = asset_id(ASSET_CLASS, actor_cls);
+        { uint32_t nid[3]; comp_name_ids(ee, o, cls, actor, acls, cn, nid); sp.object_path_id = nid[0]; sp.class_name_id = nid[1]; sp.actor_class_id = nid[2]; }
         sp.kind = kind; sp.static_flags = sfl; sp.skeleton_asset_id = skeleton_asset;
 
         /* materials: OverrideMaterials array (object pointers) */
@@ -1480,7 +1577,7 @@ static int snap_write(const char *path, int want_keyframe) {
     for (uint32_t i = 0; i < num; i++) {
         uint64_t o = g_walk[i]; if (!o || (obj_flags(o) & 0x30)) continue;
         uint64_t c2 = obj_class(o); if (!c2) continue;
-        if (strcmp(obj_name(c2), "MaterialParameterCollection") == 0) { emit_mid_params(o, SEC_MPCS, &S[SEC_MPCS]); g_sec_cnt[SEC_MPCS]++; }
+        if (cls_info(c2) & CI_MPC) { emit_mid_params(o, SEC_MPCS, &S[SEC_MPCS]); g_sec_cnt[SEC_MPCS]++; }
     }
     /* MID params: new MIDs only (all on a keyframe) */
     for (int i = 0; i < g_nmids; i++) {
@@ -1525,8 +1622,10 @@ static int snap_write(const char *path, int want_keyframe) {
     FILE *f = NULL; int ok = 1;
     if (path && path[0]) { f = fopen(path, "wb"); if (f) { ok = fwrite(blob, 1, total, f) == total; fclose(f); } else ok = 0; }
     free(blob);
-    QueryPerformanceCounter(&tq2); g_stg_on = 0;
+    QueryPerformanceCounter(&tq2); g_stg_on = 0; g_oc_on = 0;
     { char sb[256]; int sl = 0; for (int k = 0; k < 16; k++) if (g_stg_ms[k] >= 0.5) sl += snprintf(sb + sl, sizeof(sb) - sl, " s%d=%.1f", k, g_stg_ms[k]); logf_("snap stages ms:%s", sb); }
+    if (g_chk) logf_("cache check: ids compared=%llu bad=%llu | find_prop compared=%llu bad=%llu | obj_class compared=%llu bad=%llu", (unsigned long long)g_chk_n, (unsigned long long)g_chk_bad,
+        (unsigned long long)g_chk_fp_n, (unsigned long long)g_chk_fp_bad, (unsigned long long)g_chk_oc_n, (unsigned long long)g_chk_oc_bad);
     { LARGE_INTEGER fq; QueryPerformanceFrequency(&fq);
       double ms_walk = 1000.0 * (double)(tq1.QuadPart - tq0.QuadPart) / (double)fq.QuadPart, ms_all = 1000.0 * (double)(tq2.QuadPart - tq0.QuadPart) / (double)fq.QuadPart, ms_loop = 1000.0 * (double)(tq15.QuadPart - tq1.QuadPart) / (double)fq.QuadPart;
       logf_("snapshot %s: %zu bytes ok=%d %s frame=%u | emitted comps=%d alive=%d xform=%d skel=%d | live skinned=%d niagara=%d cascade=%d lights=%d decals=%d widgets=%d mids=%d levels=%d env=%d ism=%d caps=%d assets=%d envprops=%u | walk %.1f loop %.1f total %.1f ms",

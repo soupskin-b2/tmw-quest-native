@@ -62,7 +62,7 @@ static void open_log(void) {
  * cached list of committed readable ranges so garbage pointers are skipped instead of faulting. */
 typedef struct { uint64_t lo, hi; } RdRange;
 #define RD_MAX 4096
-static RdRange g_rd[RD_MAX]; static int g_nrd; static uint64_t g_rd_stamp;
+static RdRange g_rd[RD_MAX]; static int g_nrd; static uint64_t g_rd_stamp; static int g_rd_last;
 static void rd_rebuild(void) {
     g_nrd = 0; uint8_t *p = (uint8_t *)(uintptr_t)0x10000; const uintptr_t limit = 0x7FFFFFFF0000ull;
     while ((uintptr_t)p < limit && g_nrd < RD_MAX) {
@@ -84,13 +84,14 @@ static int rd_ok(uint64_t a, size_t n) {
     if (!a) return 0;
     uint64_t end = a + (n ? n : 1);
     if (end < a) return 0;
+    if ((unsigned)g_rd_last < (unsigned)g_nrd && a >= g_rd[g_rd_last].lo && end <= g_rd[g_rd_last].hi) return 1;   /* last-hit region first (objects are clustered); same result as the search below */
     for (int attempt = 0; attempt < 2; attempt++) {
         int lo = 0, hi = g_nrd - 1;
         while (lo <= hi) {
             int m = (lo + hi) / 2;
             if (end <= g_rd[m].lo) hi = m - 1;
             else if (a >= g_rd[m].hi) lo = m + 1;
-            else return end <= g_rd[m].hi;
+            else { int ok = end <= g_rd[m].hi; if (ok) g_rd_last = m; return ok; }
         }
         if (attempt == 0 && (g_nrd == 0 || GetTickCount64() - g_rd_stamp > 200)) { rd_rebuild(); continue; }
         return 0;

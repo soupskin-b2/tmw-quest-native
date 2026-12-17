@@ -1,0 +1,287 @@
+tmw_export attached base=0000000140000000 size=8b55000
+cmdline: "D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash
+env XR_RUNTIME_JSON not set
+env TMWXR_LOG not set
+env TMW_EXPORT_LOG=D:\Download\amphora-test\tmw\export.log
+env TMW_TCP_PORT=47100
+env TMW_SNAP_PATH=D:\Download\amphora-test\tmw\snap.tmwsnap
+env XR_TESTPROBE not set
+tcp: listening on 127.0.0.1:47100
+shm slot: Local\TMWState open (16 MB)
+guobjectarray pattern not found
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=340
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=364
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=368
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=372
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=376
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=380
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=384
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=388
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=392
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=396
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=400
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=404
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=408
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=416
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=420
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=340
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=424
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=440
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=444
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=448
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=452
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=456
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=460
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=464
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=476
+reflection ok: names_blocks=1480633d0 objects=148109720 num=18336 base=0000000140000000
+waiting for GameEngine: objs=19388
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=480
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=484
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=488
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=492
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=496
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=500
+waiting for GameEngine: objs=29800
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=504
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=508
+engine 000000000BF85560 vtable 0000000146986138 slot 95 -> rva 2fbdc90
+hook installed at tick 0 (waiting for ticks)
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=512
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=532
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=536
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=552
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=340
+tickflush cvar[0] global=82f1ad0: 10 -> 1 (var 147ed3ee8)
+tickflush cvar[1] global=82f1ac0: 3 -> 1 (var 147ed3ee4)
+tickflush cvar[2] global=82f1ae0: 1 -> 2 (var 147ed3eec)
+patched mode: world 201d12c0 (TMW_TheSpark_Persistent) found, calling UpdateLevelStreaming every tick
+snap_write: start objs=66719
+calibrate_ctw: ok (offset 240)
+world_time: TimeSeconds signature not found (will retry)
+walk: ULevel::Actors offset = 0xa8
+walk: actor component array props: 2 (offsets 268 278)
+walk: list 4926 objects (world walk) actors=99 props_comps=145 cached_comps=4087 slow=595 ccache=4202
+snap_write: walk done at obj 4925 comps=4197
+snap stages ms: s0=134.3 s1=3.2 s2=2.6 s3=8.9 s4=12.3 s5=28.8 s6=8.3 s7=41.1 s8=50.4 s9=1.6 s10=10.5 s11=1.8 s12=0.8 s13=3.1
+snapshot D:\Download\amphora-test\tmw\snap.tmwsnap: 992856 bytes ok=1 KEYFRAME frame=1 | emitted comps=4197 alive=4197 xform=4197 skel=49 | live skinned=52 niagara=117 cascade=28 lights=209 decals=220 widgets=233 mids=350 levels=9 env=11 ism=24 caps=1 assets=4738 envprops=187 | walk 134.1 loop 174.4 total 351.4 ms
+snapshot written at tick 1 (seq 1)
+first tick ok tid=340
+viewloc: data=0 num=0 max=0
+snap_write: start objs=66780
+snap_write: walk done at obj 4925 comps=0
+snap stages ms: s1=0.9 s2=4.5 s3=0.9 s4=3.5 s5=2.7 s6=3.3 s7=4.4 s8=4.4 s9=0.7 s10=5.5 s11=0.7 s12=0.7 s13=2.5
+snapshot D:\Download\amphora-test\tmw\snap_2.tmwsnap: 5584 bytes ok=1 delta frame=2 | emitted comps=0 alive=4197 xform=76 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=11 ism=0 caps=0 assets=4738 envprops=374 | walk 3.6 loop 31.0 total 50.1 ms
+snapshot written at tick 2 (seq 2)
+snap_write: start objs=66803
+world_time: TimeSeconds at UWorld+0x6a8
+snap_write: walk done at obj 4925 comps=0
+snap stages ms: s1=1.2 s2=4.7 s3=1.0 s4=4.0 s5=3.3 s6=3.3 s7=3.2 s8=3.0 s9=0.7 s10=5.0 s11=0.6 s12=0.6 s13=2.7
+snapshot D:\Download\amphora-test\tmw\snap_3.tmwsnap: 14600 bytes ok=1 delta frame=3 | emitted comps=0 alive=4197 xform=47 skel=2 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=11 ism=0 caps=0 assets=4738 envprops=561 | walk 3.8 loop 29.8 total 49.8 ms
+snapshot written at tick 4 (seq 3)
+snap_write: start objs=66803
+snap_write: walk done at obj 4925 comps=0
+snap stages ms: s1=0.9 s2=4.5 s3=0.9 s4=3.7 s5=3.0 s6=3.3 s7=3.0 s8=2.9 s9=0.7 s10=5.3 s11=0.8 s12=0.7 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_4.tmwsnap: 3944 bytes ok=1 delta frame=4 | emitted comps=0 alive=4197 xform=47 skel=1 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=11 ism=0 caps=0 assets=4738 envprops=748 | walk 3.6 loop 28.6 total 44.5 ms
+snapshot written at tick 7 (seq 4)
+snap_write: start objs=66803
+snap_write: walk done at obj 4925 comps=0
+snap stages ms: s1=1.0 s2=4.9 s3=1.0 s4=4.3 s5=4.2 s6=3.9 s7=3.8 s8=3.0 s9=0.9 s10=5.4 s11=0.6 s12=0.8 s13=3.0
+snapshot D:\Download\amphora-test\tmw\snap_5.tmwsnap: 3944 bytes ok=1 delta frame=5 | emitted comps=0 alive=4197 xform=47 skel=1 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=11 ism=0 caps=0 assets=4738 envprops=935 | walk 3.9 loop 33.0 total 62.1 ms
+snapshot written at tick 10 (seq 5)
+snap_write: start objs=66853
+snap_write: walk done at obj 5031 comps=42
+snap stages ms: s1=0.9 s2=153.7 s3=1.0 s4=4.8 s5=3.8 s6=3.5 s7=3.7 s8=3.5 s9=0.8 s10=5.6 s11=0.7 s12=0.7 s13=2.6
+snapshot D:\Download\amphora-test\tmw\snap_6.tmwsnap: 36200 bytes ok=1 delta frame=6 | emitted comps=42 alive=4239 xform=96 skel=1 | live skinned=52 niagara=122 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=5 caps=5 assets=4755 envprops=1122 | walk 152.7 loop 32.7 total 200.4 ms
+snapshot written at tick 11 (seq 6)
+snap_write: start objs=66853
+snap_write: walk done at obj 5031 comps=0
+snap stages ms: s1=0.9 s2=4.3 s3=1.1 s4=3.9 s5=3.0 s6=3.4 s7=3.0 s8=2.9 s9=0.7 s10=5.0 s11=0.6 s12=0.6 s13=2.3
+snapshot D:\Download\amphora-test\tmw\snap_7.tmwsnap: 4168 bytes ok=1 delta frame=7 | emitted comps=0 alive=4239 xform=52 skel=0 | live skinned=52 niagara=122 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4755 envprops=1309 | walk 3.4 loop 28.3 total 42.1 ms
+snapshot written at tick 12 (seq 7)
+snap_write: start objs=66853
+snap_write: walk done at obj 5031 comps=0
+snap stages ms: s1=1.0 s2=4.3 s3=1.5 s4=3.8 s5=3.5 s6=3.5 s7=3.4 s8=3.0 s9=0.8 s10=6.7 s11=0.7 s12=0.7 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_8.tmwsnap: 4128 bytes ok=1 delta frame=8 | emitted comps=0 alive=4239 xform=48 skel=1 | live skinned=52 niagara=122 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4755 envprops=1496 | walk 3.4 loop 31.7 total 49.7 ms
+snapshot written at tick 15 (seq 8)
+snap_write: start objs=66853
+snap_write: walk done at obj 5031 comps=0
+snap stages ms: s1=1.0 s2=6.7 s3=1.0 s4=4.0 s5=3.5 s6=3.7 s7=3.6 s8=3.0 s9=0.7 s10=5.1 s11=0.6 s12=0.7 s13=2.5
+snapshot D:\Download\amphora-test\tmw\snap_9.tmwsnap: 4064 bytes ok=1 delta frame=9 | emitted comps=0 alive=4239 xform=47 skel=1 | live skinned=52 niagara=122 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4755 envprops=1683 | walk 5.2 loop 30.8 total 50.0 ms
+snapshot written at tick 18 (seq 9)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=49
+snap stages ms: s1=0.9 s2=21.6 s3=1.1 s4=3.7 s5=2.9 s6=3.3 s7=3.6 s8=2.8 s9=0.7 s10=5.2 s11=0.6 s12=0.8 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_10.tmwsnap: 6464 bytes ok=1 delta frame=10 | emitted comps=49 alive=4212 xform=47 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=1870 | walk 20.8 loop 29.1 total 63.5 ms
+snapshot written at tick 21 (seq 10)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=1.0 s2=4.6 s3=1.2 s4=3.9 s5=3.7 s6=3.5 s7=3.8 s8=3.5 s9=1.0 s10=5.4 s11=0.7 s12=0.8 s13=2.6
+snapshot D:\Download\amphora-test\tmw\snap_11.tmwsnap: 4192 bytes ok=1 delta frame=11 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=2057 | walk 3.7 loop 32.0 total 47.3 ms
+snapshot written at tick 23 (seq 11)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=1.6 s2=22.8 s3=1.1 s4=4.4 s5=3.5 s6=3.7 s7=3.3 s8=3.3 s9=0.7 s10=6.0 s11=0.8 s12=0.7 s13=3.1
+snapshot D:\Download\amphora-test\tmw\snap_12.tmwsnap: 4192 bytes ok=1 delta frame=12 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=2244 | walk 21.7 loop 33.3 total 76.3 ms
+snapshot written at tick 26 (seq 12)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=1.0 s2=4.9 s3=1.0 s4=3.9 s5=3.1 s6=3.7 s7=3.3 s8=3.3 s9=0.8 s10=6.1 s11=0.7 s12=0.7 s13=2.7
+snapshot D:\Download\amphora-test\tmw\snap_13.tmwsnap: 4192 bytes ok=1 delta frame=13 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=2431 | walk 3.8 loop 31.3 total 47.5 ms
+snapshot written at tick 28 (seq 13)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=0.9 s2=26.7 s3=1.1 s4=5.6 s5=3.5 s6=3.6 s7=4.8 s8=2.9 s9=0.8 s10=6.1 s11=0.6 s12=0.7 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_14.tmwsnap: 4192 bytes ok=1 delta frame=14 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=2618 | walk 25.3 loop 34.6 total 75.2 ms
+snapshot written at tick 31 (seq 14)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=0.9 s2=6.4 s3=1.1 s4=4.8 s5=4.0 s6=4.1 s7=3.7 s8=3.3 s9=0.7 s10=5.5 s11=0.7 s12=0.7 s13=3.2
+snapshot D:\Download\amphora-test\tmw\snap_15.tmwsnap: 4192 bytes ok=1 delta frame=15 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=2805 | walk 5.5 loop 33.4 total 54.3 ms
+snapshot written at tick 33 (seq 15)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=1.0 s2=22.6 s3=1.0 s4=3.8 s5=2.8 s6=3.4 s7=3.4 s8=2.7 s9=0.7 s10=5.3 s11=0.8 s12=0.8 s13=2.6
+snapshot D:\Download\amphora-test\tmw\snap_16.tmwsnap: 4192 bytes ok=1 delta frame=16 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=2992 | walk 21.5 loop 29.6 total 66.7 ms
+snapshot written at tick 35 (seq 16)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=1.0 s2=6.0 s3=0.9 s4=4.1 s5=3.8 s6=3.4 s7=3.1 s8=3.5 s9=0.7 s10=5.4 s11=0.7 s12=0.7 s13=2.7
+snapshot D:\Download\amphora-test\tmw\snap_17.tmwsnap: 4192 bytes ok=1 delta frame=17 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=3179 | walk 5.0 loop 31.0 total 48.1 ms
+snapshot written at tick 37 (seq 17)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=0.9 s2=25.7 s3=1.0 s4=4.3 s5=3.3 s6=3.7 s7=3.4 s8=2.8 s9=0.7 s10=5.6 s11=0.6 s12=0.7 s13=3.6
+snapshot D:\Download\amphora-test\tmw\snap_18.tmwsnap: 4192 bytes ok=1 delta frame=18 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=3366 | walk 24.6 loop 31.7 total 67.4 ms
+snapshot written at tick 39 (seq 18)
+snap_write: start objs=66853
+snap_write: walk done at obj 5004 comps=0
+snap stages ms: s1=0.9 s2=5.1 s3=1.1 s4=4.1 s5=3.2 s6=3.5 s7=3.3 s8=2.8 s9=0.7 s10=5.2 s11=0.7 s12=0.8 s13=2.5
+snapshot D:\Download\amphora-test\tmw\snap_19.tmwsnap: 4192 bytes ok=1 delta frame=19 | emitted comps=0 alive=4212 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=3553 | walk 4.2 loop 29.8 total 56.5 ms
+snapshot written at tick 41 (seq 19)
+snap_write: start objs=66853
+snap_write: walk done at obj 5002 comps=0
+snap stages ms: s1=0.9 s2=21.2 s3=1.3 s4=3.9 s5=2.9 s6=3.8 s7=3.4 s8=2.8 s9=0.7 s10=5.2 s11=0.6 s12=0.6 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_20.tmwsnap: 4200 bytes ok=1 delta frame=20 | emitted comps=0 alive=4210 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=403 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=3740 | walk 20.2 loop 29.6 total 68.2 ms
+snapshot written at tick 44 (seq 20)
+snap_write: start objs=66853
+snap_write: walk done at obj 5002 comps=0
+snap stages ms: s1=0.8 s2=5.0 s3=1.0 s4=4.1 s5=4.1 s6=3.8 s7=3.4 s8=3.4 s9=0.8 s10=5.6 s11=0.6 s12=0.7 s13=2.7
+snapshot D:\Download\amphora-test\tmw\snap_21.tmwsnap: 4192 bytes ok=1 delta frame=21 | emitted comps=0 alive=4210 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=403 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=3927 | walk 4.1 loop 32.0 total 50.8 ms
+snapshot written at tick 46 (seq 21)
+snap_write: start objs=66853
+snap_write: walk done at obj 5000 comps=0
+snap stages ms: s1=1.2 s2=5.2 s3=0.9 s4=4.5 s5=3.7 s6=3.7 s7=21.8 s8=3.2 s9=1.3 s10=5.8 s11=0.7 s12=0.7 s13=2.8
+snapshot D:\Download\amphora-test\tmw\snap_22.tmwsnap: 4200 bytes ok=1 delta frame=22 | emitted comps=0 alive=4209 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=402 levels=9 env=11 ism=0 caps=0 assets=4760 envprops=4114 | walk 4.2 loop 51.3 total 68.6 ms
+snapshot written at tick 48 (seq 22)
+snap_write: start objs=66853
+snap_write: walk done at obj 4997 comps=1
+snap stages ms: s1=0.9 s2=5.0 s3=1.3 s4=4.0 s5=3.0 s6=4.0 s7=3.7 s8=2.7 s9=0.8 s10=5.8 s11=0.6 s12=0.7 s13=2.9
+snapshot D:\Download\amphora-test\tmw\snap_23.tmwsnap: 4272 bytes ok=1 delta frame=23 | emitted comps=1 alive=4206 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=402 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=4301 | walk 4.2 loop 31.1 total 47.6 ms
+snapshot written at tick 50 (seq 23)
+snap_write: start objs=66853
+snap_write: walk done at obj 4994 comps=0
+snap stages ms: s1=0.8 s2=4.2 s3=0.9 s4=3.7 s5=3.0 s6=3.3 s7=18.2 s8=2.8 s9=0.7 s10=5.2 s11=0.7 s12=0.7 s13=2.3
+snapshot D:\Download\amphora-test\tmw\snap_24.tmwsnap: 4208 bytes ok=1 delta frame=24 | emitted comps=0 alive=4203 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=402 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=4488 | walk 3.3 loop 43.4 total 61.4 ms
+snapshot written at tick 54 (seq 24)
+snap_write: start objs=66853
+snap_write: walk done at obj 4993 comps=0
+snap stages ms: s1=1.0 s2=4.3 s3=0.9 s4=3.6 s5=3.0 s6=3.2 s7=3.0 s8=2.6 s9=0.7 s10=5.3 s11=0.6 s12=0.6 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_25.tmwsnap: 4200 bytes ok=1 delta frame=25 | emitted comps=0 alive=4202 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=402 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=4675 | walk 3.4 loop 27.9 total 48.8 ms
+snapshot written at tick 57 (seq 25)
+snap_write: start objs=66853
+snap_write: walk done at obj 4986 comps=0
+snap stages ms: s1=0.9 s2=4.7 s3=0.9 s4=3.9 s5=3.1 s6=3.3 s7=3.3 s8=2.7 s9=0.8 s10=5.2 s11=0.6 s12=0.7 s13=2.3
+snapshot D:\Download\amphora-test\tmw\snap_26.tmwsnap: 4224 bytes ok=1 delta frame=26 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=402 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=4862 | walk 3.8 loop 28.7 total 46.0 ms
+snapshot written at tick 61 (seq 26)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=20.5 s3=1.0 s4=3.7 s5=3.0 s6=3.9 s7=3.2 s8=2.9 s9=0.9 s10=6.2 s11=0.6 s12=0.7 s13=2.3
+snapshot D:\Download\amphora-test\tmw\snap_27.tmwsnap: 4192 bytes ok=1 delta frame=27 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=5049 | walk 19.5 loop 30.2 total 63.3 ms
+snapshot written at tick 65 (seq 27)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=4.6 s3=0.9 s4=4.0 s5=2.8 s6=3.4 s7=3.2 s8=2.7 s9=0.7 s10=5.4 s11=0.7 s12=0.7 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_28.tmwsnap: 4192 bytes ok=1 delta frame=28 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=5236 | walk 3.7 loop 28.7 total 42.3 ms
+snapshot written at tick 68 (seq 28)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=1.0 s2=4.6 s3=1.0 s4=3.7 s5=2.9 s6=3.2 s7=18.1 s8=2.7 s9=0.7 s10=5.1 s11=0.6 s12=0.6 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_29.tmwsnap: 4192 bytes ok=1 delta frame=29 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=5423 | walk 3.6 loop 43.0 total 58.4 ms
+snapshot written at tick 73 (seq 29)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.8 s2=4.6 s3=0.9 s4=3.7 s5=2.9 s6=3.3 s7=3.1 s8=2.6 s9=0.7 s10=5.1 s11=0.8 s12=0.6 s13=2.3
+snapshot D:\Download\amphora-test\tmw\snap_30.tmwsnap: 4192 bytes ok=1 delta frame=30 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=5610 | walk 3.7 loop 27.8 total 43.0 ms
+snapshot written at tick 77 (seq 30)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.8 s2=5.2 s3=0.9 s4=3.7 s5=3.1 s6=3.2 s7=18.5 s8=2.7 s9=0.8 s10=5.3 s11=0.9 s12=0.6 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_31.tmwsnap: 4192 bytes ok=1 delta frame=31 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=5797 | walk 4.2 loop 44.0 total 61.3 ms
+snapshot written at tick 82 (seq 31)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=4.3 s3=1.0 s4=3.6 s5=3.2 s6=3.3 s7=3.0 s8=2.7 s9=0.7 s10=5.4 s11=0.6 s12=0.6 s13=2.2
+snapshot D:\Download\amphora-test\tmw\snap_32.tmwsnap: 4192 bytes ok=1 delta frame=32 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=5984 | walk 3.4 loop 28.1 total 54.1 ms
+snapshot written at tick 85 (seq 32)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=4.2 s3=1.0 s4=3.9 s5=3.0 s6=3.5 s7=19.7 s8=2.7 s9=0.7 s10=5.6 s11=0.6 s12=0.7 s13=2.5
+snapshot D:\Download\amphora-test\tmw\snap_33.tmwsnap: 4192 bytes ok=1 delta frame=33 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=6171 | walk 3.3 loop 45.8 total 62.5 ms
+snapshot written at tick 89 (seq 33)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=4.6 s3=1.0 s4=4.0 s5=3.0 s6=3.2 s7=3.0 s8=3.3 s9=0.8 s10=5.2 s11=0.6 s12=0.9 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_34.tmwsnap: 4192 bytes ok=1 delta frame=34 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=6358 | walk 3.7 loop 29.2 total 45.7 ms
+snapshot written at tick 92 (seq 34)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=1.0 s2=4.6 s3=1.0 s4=4.0 s5=3.1 s6=3.6 s7=3.2 s8=2.7 s9=0.7 s10=5.4 s11=0.7 s12=0.7 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_35.tmwsnap: 4192 bytes ok=1 delta frame=35 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=6545 | walk 3.7 loop 29.4 total 47.2 ms
+snapshot written at tick 97 (seq 35)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.8 s2=20.0 s3=0.9 s4=3.9 s5=3.0 s6=3.4 s7=3.2 s8=2.8 s9=0.8 s10=5.2 s11=0.6 s12=0.6 s13=2.3
+snapshot D:\Download\amphora-test\tmw\snap_36.tmwsnap: 4192 bytes ok=1 delta frame=36 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=6732 | walk 19.1 loop 28.5 total 59.2 ms
+snapshot written at tick 101 (seq 36)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=4.4 s3=1.0 s4=3.7 s5=2.9 s6=3.2 s7=3.0 s8=2.7 s9=0.7 s10=5.3 s11=0.7 s12=0.7 s13=2.3
+snapshot D:\Download\amphora-test\tmw\snap_37.tmwsnap: 4192 bytes ok=1 delta frame=37 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=6919 | walk 3.5 loop 28.1 total 43.9 ms
+snapshot written at tick 105 (seq 37)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=20.0 s3=0.9 s4=3.9 s5=2.9 s6=3.2 s7=3.0 s8=2.6 s9=0.7 s10=5.1 s11=0.6 s12=0.6 s13=2.3
+snapshot D:\Download\amphora-test\tmw\snap_38.tmwsnap: 4192 bytes ok=1 delta frame=38 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=7106 | walk 19.1 loop 27.5 total 59.9 ms
+snapshot written at tick 110 (seq 38)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=5.2 s3=1.1 s4=3.8 s5=3.0 s6=3.3 s7=3.1 s8=3.3 s9=0.7 s10=5.2 s11=0.6 s12=0.6 s13=2.5
+snapshot D:\Download\amphora-test\tmw\snap_39.tmwsnap: 4192 bytes ok=1 delta frame=39 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=7293 | walk 4.2 loop 29.1 total 57.0 ms
+snapshot written at tick 114 (seq 39)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=20.9 s3=1.0 s4=3.7 s5=3.0 s6=3.4 s7=3.2 s8=2.7 s9=0.7 s10=5.0 s11=0.6 s12=0.7 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_40.tmwsnap: 4192 bytes ok=1 delta frame=40 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=7480 | walk 19.9 loop 28.6 total 63.1 ms
+snapshot written at tick 118 (seq 40)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=1.0 s2=4.5 s3=1.0 s4=3.7 s5=2.9 s6=3.2 s7=3.0 s8=2.6 s9=0.7 s10=5.1 s11=0.7 s12=0.7 s13=2.4
+snapshot D:\Download\amphora-test\tmw\snap_41.tmwsnap: 4192 bytes ok=1 delta frame=41 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=7667 | walk 3.6 loop 27.9 total 47.0 ms
+snapshot written at tick 121 (seq 41)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.8 s2=4.7 s3=1.0 s4=3.8 s5=3.0 s6=3.2 s7=18.5 s8=2.7 s9=0.8 s10=5.4 s11=0.7 s12=0.6 s13=2.5
+snapshot D:\Download\amphora-test\tmw\snap_42.tmwsnap: 4192 bytes ok=1 delta frame=42 | emitted comps=0 alive=4195 xform=49 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=7854 | walk 3.7 loop 44.1 total 62.6 ms
+snapshot written at tick 126 (seq 42)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=4.5 s3=1.0 s4=3.6 s5=3.2 s6=3.5 s7=3.1 s8=2.8 s9=0.7 s10=5.2 s11=0.8 s12=0.6 s13=2.5
+snapshot D:\Download\amphora-test\tmw\snap_43.tmwsnap: 4064 bytes ok=1 delta frame=43 | emitted comps=0 alive=4195 xform=47 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=8041 | walk 3.6 loop 28.8 total 44.9 ms
+snapshot written at tick 129 (seq 43)
+snap_write: start objs=66853
+snap_write: walk done at obj 4985 comps=0
+snap stages ms: s1=0.9 s2=4.3 s3=0.9 s4=4.3 s5=2.9 s6=3.4 s7=18.4 s8=2.6 s9=0.7 s10=5.2 s11=0.6 s12=0.7 s13=2.7
+snapshot D:\Download\amphora-test\tmw\snap_44.tmwsnap: 4064 bytes ok=1 delta frame=44 | emitted comps=0 alive=4195 xform=47 skel=1 | live skinned=50 niagara=121 cascade=28 lights=0 decals=0 widgets=233 mids=401 levels=9 env=11 ism=0 caps=0 assets=4761 envprops=8228 | walk 3.4 loop 44.4 total 61.7 ms
+snapshot written at tick 134 (seq 44)
+snap_write: start objs=66853
