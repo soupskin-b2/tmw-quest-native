@@ -959,6 +959,7 @@ static void actor_components(uint64_t a) {
 /* periodic GUObjectArray scan: all SceneComponents (cache) + widgets / level streaming / MPCs (slow list) */
 static void comp_cache_refresh(void) {
     g_ccache_n = 0; g_slow_n = 0; g_ccache_frame = g_frame_ctr; g_ccache_init = 1;
+    rd_rebuild();   /* object memory was freed/allocated since the last scan (level streaming, loading): re-query readable ranges (5 ms PC) */
     uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
     for (uint32_t i = 0; i < num; i++) {
         uint64_t o = obj_at(i); if (!o || (obj_flags(o) & 0x30)) continue;

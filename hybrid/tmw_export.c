@@ -20,6 +20,7 @@
 #include <stdarg.h>
 #include <io.h>
 #include <math.h>
+#include <setjmp.h>
 
 #include "../contract/tmw_contract.h"
 
@@ -533,6 +534,11 @@ static void sampler_start(DWORD tid) {
 static uint32_t g_snap_seq_act;
 static uint64_t g_snap_ms, g_snap_next_ms;   /* TMW_SNAP_MS: wall-clock cadence (Quest ticks are not 72 Hz in nullrhi) */
 static int g_snap_files = -1;   /* TMW_SNAP_FILES=1: keep writing a .tmwsnap file per snapshot in continuous mode */
+/* Guarded snapshot: the exporter reads game memory that can be freed underneath it (level streaming / async loading).
+ * rd_ok()'s cached readable-range table can be stale for up to one refresh, so a read can still fault; a vectored
+ * handler then longjmps back here, the snapshot is skipped and the next one is forced to be a keyframe (resync). */
+static jmp_buf g_guard_jb; static volatile DWORD g_guard_tid; static volatile int g_guard_on; static volatile uint64_t g_guard_rip;
+static int g_guard_kf, g_guard_aborts;
 static void snap_now(uint64_t n, uint32_t seq, int oneshot) {
     if (g_want_sample) { ss_dump(0); g_sampling_stop = 1; }
     if (g_snap_files < 0) { wchar_t fb[8]; g_snap_files = GetEnvironmentVariableW(L"TMW_SNAP_FILES", fb, 8) > 0 && fb[0] == L'1'; }
@@ -555,7 +561,19 @@ static void snap_now(uint64_t n, uint32_t seq, int oneshot) {
             char *dot = strrchr(an, '.'); if (dot) snprintf(dot, 24, "_%u.tmwsnap", seq);
         }
     }
-    snap_write(an, g_snap_seq_act <= 1 || g_snap_always_kf || g_fb_req_keyframe || (g_keyframe_every && (g_snap_seq_act % (uint32_t)g_keyframe_every) == 0));
+    int wk = g_snap_seq_act <= 1 || g_snap_always_kf || g_fb_req_keyframe || g_guard_kf || (g_keyframe_every && (g_snap_seq_act % (uint32_t)g_keyframe_every) == 0);
+    g_guard_kf = 0;
+    g_guard_tid = GetCurrentThreadId();
+    if (setjmp(g_guard_jb) == 0) {
+        g_guard_on = 1;
+        snap_write(an, wk);
+        g_guard_on = 0;
+    } else {
+        g_guard_on = 0;
+        g_guard_kf = 1; g_guard_aborts++;
+        rd_rebuild();   /* the readable-range table was stale; rebuild it so the keyframe snapshot reads a fresh one */
+        logf_("guard: snapshot %u aborted on a read fault rva=%llx stage=%u; next snapshot will be a keyframe", (unsigned)seq, (unsigned long long)g_guard_rip, (unsigned)g_snap_stage);
+    }
     g_fb_req_keyframe = 0;
     g_fb_last_sent = (uint64_t)g_cur_frame;
     if (g_log_snap) logf_("snapshot written at tick %llu (seq %u)", (unsigned long long)n, seq);
@@ -614,6 +632,10 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep);
 static LONG CALLBACK veh_handler(EXCEPTION_POINTERS *ep) {
     EXCEPTION_RECORD *er = ep->ExceptionRecord;
     uint64_t rip = (uint64_t)(uintptr_t)er->ExceptionAddress;
+    if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && g_guard_on && GetCurrentThreadId() == g_guard_tid) {
+        g_guard_rip = rip - (uint64_t)(uintptr_t)g_base; g_guard_on = 0;
+        longjmp(g_guard_jb, 1);   /* snapshot read of memory freed underneath us: abort this snapshot, next one is a keyframe */
+    }
     logf_("VEH code=%08lx rva=%llx snap_i=%u tid=%lu", (unsigned long)er->ExceptionCode, (unsigned long long)(rip - (uint64_t)(uintptr_t)g_base), (unsigned)g_snap_i, (unsigned long)GetCurrentThreadId());
     if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION) crash_filter(ep);
     return EXCEPTION_CONTINUE_SEARCH;
@@ -647,10 +669,12 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
     for (int i = 0; i < 6; i++) if (regs[i] >= base && regs[i] < end) logf_("  reg[%d] rva=%llx", i, (unsigned long long)(regs[i] - base));
     log_backtrace(c);
     uint64_t rsp = (uint64_t)c->Rsp;
+    HMODULE exh = GetModuleHandleW(L"tmw_export.dll"); uint64_t hb8 = (uint64_t)(uintptr_t)exh;
     for (int i = 0; i < 96; i++) {
         uint64_t v = 0; if (IsBadReadPtr((void *)(uintptr_t)(rsp + 8 * i), 8)) break;
         memcpy(&v, (void *)(uintptr_t)(rsp + 8 * i), 8);
         if (v >= base && v < end) logf_("  stack[%d] rva=%llx", i, (unsigned long long)(v - base));
+        if (hb8 && v >= hb8 && v < hb8 + 0x60000) logf_("  xstack[%d] rva=%llx", i, (unsigned long long)(v - hb8));
     }
     return EXCEPTION_CONTINUE_SEARCH;
 }
@@ -676,6 +700,12 @@ static DWORD WINAPI init_thread(LPVOID param) {
     tcp_open();
     if (g_patched) { wchar_t se[8]; if (!(GetEnvironmentVariableW(L"TMW_SHM", se, 8) > 0 && se[0] == L'0')) shm_open(); }
     if (GetEnvironmentVariableW(L"TMW_STACK_SAMPLE", env, 64) > 0 && env[0] == L'1') g_want_sample = 1;
+    if (GetEnvironmentVariableW(L"TMW_RDBENCH", env, 64) > 0) {
+        LARGE_INTEGER bf, a, b; QueryPerformanceFrequency(&bf); QueryPerformanceCounter(&a);
+        for (int i = 0; i < 100; i++) rd_rebuild();
+        QueryPerformanceCounter(&b);
+        logf_("rdbench: 100 rd_rebuild = %.3f ms avg (nrd=%d)", 1000.0 * (double)(b.QuadPart - a.QuadPart) / (double)bf.QuadPart / 100.0, g_nrd);
+    }
 
     uint64_t t0 = GetTickCount64();
     while (!reflection_init()) {

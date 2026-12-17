@@ -41,6 +41,10 @@ sample() {
   Q shell "dumpsys meminfo 2>/dev/null | grep -E 'Total RAM|Free RAM|Used RAM|Lost RAM|amphora|midnightwalk|wine'" >> "$O/samples.txt" 2>&1
   Q shell "cat /proc/pressure/cpu /proc/pressure/memory 2>/dev/null; for c in 0 1 2 3 4 5; do cat /sys/devices/system/cpu/cpu\$c/cpufreq/scaling_cur_freq 2>/dev/null; done | tr '\n' ' '; echo; dumpsys battery | grep temperature" >> "$O/samples.txt" 2>&1
   echo "--- godot meminfo" >> "$O/samples.txt"
+  if [ "$PKG" = "com.local.tmwhybrid" ]; then
+    echo "--- smaps ($PKG)" >> "$O/samples.txt"
+    Q shell "run-as $PKG sh /data/local/tmp/smaps_app.sh 20" >> "$O/samples.txt" 2>&1
+  fi
   Q shell "p=\$(pidof $PKG); dumpsys meminfo \$p 2>/dev/null | grep -E 'Java Heap|Native Heap|Code:|Stack:|Graphics:|Private Other|System:|TOTAL PSS|Unknown|Gfx dev|EGL|GL mtrack|Ashmem|Other mmap|.so mmap|.pck|.apk mmap' | head -24; echo godot_adj=\$(cat /proc/\$p/oom_score_adj)" >> "$O/samples.txt" 2>&1
   echo "--- amphora procs" >> "$O/samples.txt"
   Q shell "run-as app.amphora sh /data/local/tmp/probe_amph.sh" >> "$O/samples.txt" 2>&1
