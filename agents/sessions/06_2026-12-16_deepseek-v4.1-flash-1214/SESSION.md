@@ -659,3 +659,12 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   Godot _collect_xr_state button names vs the port's action map (verify names "ax_button"/"by_button"/"trigger"/"grip"/
   "primary"); test on Quest: game--no-patch VR path via tmwxr under Wine? (bench_vr does it) + Godot app is the XR
   source -- only one app can own Quest OpenXR session: Godot owns it and is the source of poses, game reads tmwxr.
+
+### B2/VR: haptics round trip UE -> Godot
+- tmw_snap.h: xrb_poll_haptics stores a pending TmwHaptics (hand/amplitude/frequency_hz/duration_s), snap_write emits
+  SEC_HAPTICS (only when a new request arrived); tmw_state_model decodes SEC_HAPTICS into model.haptics (per frame);
+  TMWStateScene._play_haptics() (end of _sync) calls XRController3D.trigger_haptic_pulse("haptic", freq, amp, dur)
+  on the matching hand controller (hand 2 = both). PC port parity sanity: 0.9787.
+- Remaining XR bridge items: verify the Godot XR action names in _collect_xr_state (ax_button/by_button/trigger/grip/
+  primary) against the port's OpenXR action map (project.godot xr/openxr or tmw_openxr_driver); test the VR path on
+  the Quest (game --no-patch -vr via tmwxr under Wine, Godot app = XR source); 72fps budget; XR_FB_space_warp off.

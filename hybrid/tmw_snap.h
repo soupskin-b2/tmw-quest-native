@@ -906,12 +906,15 @@ static void xrb_from_feedback(const TmwFeedbackPacket *p) {
     memcpy(g_xrb->axes, p->axes, sizeof(g_xrb->axes));
     InterlockedIncrement((volatile LONG *)&g_xrb->seq);
 }
+static uint32_t g_hap_pending; static TmwHaptics g_hap;
 static void xrb_poll_haptics(void) {
     if (!g_xrb || g_xrb->magic != TMW_XRB_MAGIC) return;
     uint32_t hs = *(volatile uint32_t *)&g_xrb->haptic_seq;
     if (hs != g_xrb_haptic_seen) {
         g_xrb_haptic_seen = hs;
         logf_("xr bridge: haptic hand=%u amp=%.2f freq=%.1f dur=%.2f", g_xrb->haptic_hand, g_xrb->haptic_amp, g_xrb->haptic_freq_hz, g_xrb->haptic_dur_s);
+        g_hap.hand = g_xrb->haptic_hand; g_hap.amplitude = g_xrb->haptic_amp; g_hap.frequency_hz = g_xrb->haptic_freq_hz; g_hap.duration_s = g_xrb->haptic_dur_s;
+        g_hap_pending = 1;
     }
 }
 static void feedback_parse(const uint8_t *buf, size_t got) {
@@ -1464,6 +1467,7 @@ static int snap_write(const char *path, int want_keyframe) {
         }
     }
 
+    if (g_hap_pending) { b_put(&S[SEC_HAPTICS], &g_hap, sizeof(g_hap)); g_sec_cnt[SEC_HAPTICS]++; g_hap_pending = 0; }
     logf_("snap_write: walk done at obj %u comps=%d", g_snap_i, st.comps); g_snap_i = 0xFFFFFFFFu;
     QueryPerformanceCounter(&tq15);
     ent_sweep();
