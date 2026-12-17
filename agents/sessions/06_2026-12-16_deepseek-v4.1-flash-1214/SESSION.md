@@ -485,3 +485,18 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   lights=208 decals=219 widgets=227 mids=401 levels=9 env=41 ism=29 caps=6 assets=4678; the_fireplace patch-gpu
   comps=4765 (== Python statediff), RSS flat 1068->1072, no crash; potboy normal comps=4164 mids=405 (UI MIDs).
 - Not done on PC (device side): input/poses -> tmwxr action states and haptics (feedback parse stores axes/buttons).
+
+### Stage 3 started (Godot GDExtension, repo C:\Users\sussy\Documents\mod dev\the_midnight_walk)
+- native/src/ue_runtime/tmw_state_bridge.{h,cpp} + tmw_contract.h copy (godot repo commit 6a6774e): class TMWStateBridge
+  (RefCounted): open_slot("Local\TMWState")/poll() (seqlock on state, frame_id dedupe, zero-copy data_address()),
+  load_file()/.tmwsnap replay, section directory, build_feedback/write_feedback_file/write_feedback_slot
+  ("Local\TMWFeedback": u32 seq, u32 size, packet @+8). Registered in register_types.cpp (only that line committed in
+  index; the file has other sessions' WIP in the working tree). Build: bash .oak/tmp/shared/build_win.sh (WinLibs GCC
+  16.2 via the shared dll_queue, ~25 s incremental). Godot exe: ../godot_472_tmw/bin/godot.windows.editor.x86_64.exe
+  (console exe fails 193); run scripts from project/: --headless --xr-mode off --path . -s <abs script> -- args.
+- project/rendering/tmw_state_model.gd + tmw_state_scene.gd (commit 2 after 6a6774e): GDScript decode + scene driver
+  (spawn mesh nodes from res://assets/meshes/<leaf>.glb / debug boxes, transforms, despawn, Camera3D from SEC_VIEWS,
+  bind hooks, feedback vis ids). Headless replay test: keyframe 4239 nodes (151 meshes), delta 3 -> 4214 nodes.
+- Scratch tests: .oak/tmp/shared/test_state_bridge.gd, test_state_model.gd, test_state_scene.gd; logs temp9/gd*.log.
+- NOT yet done: binding to the port's existing scene nodes (node_by_path/register_binding ready but unused), materials/
+  lights/skeletons/FX/materials sections not applied, parity run vs normal renderer (SSIM/FLIP) not started.
