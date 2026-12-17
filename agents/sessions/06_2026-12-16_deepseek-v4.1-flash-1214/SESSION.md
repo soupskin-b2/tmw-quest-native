@@ -607,3 +607,19 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   running; then TCP frames + feedback on device.
 - TMW_SNAP_MS=<ms> added (wall-clock snapshot cadence; Quest nullrhi ticks are not 72 Hz). quest_hybrid.sh LINGER_S,
   tick:0 = no single-shot. q8/q10/q11 device snapshots: 1011016 B / 1024664 B / 1011016 B early-stream comps 4163-4239.
+
+### B2 Quest: full state loop working on device (UE exporter -> TCP loopback -> Godot Android state driver -> feedback)
+- Root cause of the "stalls": the Godot app's scene build/load on Quest takes ~55-90 s of heavy CPU; if the UE run
+  starts/ends inside that window the UE barely ticks (and the script killed it before the app hooked). Also the Godot
+  app at the potboy spot default res ran at fps 1-2 / proc_ms 35-84 ms -> with --ue-screen-percentage=25 it runs at
+  fps 70-72 / proc_ms ~15 ms. Correct order: launch the Godot app first, wait for logcat "TMW_STATE: hooked", then
+  start the UE hybrid run (TCP listener); the app retries connect every 1 s (godot repo b4c7c9c).
+- q16/q17 (LINGER_S=70, tick:0, TMW_TCP_PORT=47100, TMW_SNAP_MS=100): UE "tcp: client connected", "feedback: vis=1335
+  hit=1335 miss=0"; Godot logcat "TMW_STATE frame=24..26 nodes=1337 ... moved=1669..1699 feedback=24..26 tree_bound=
+  1209" -> live state-driven port scene + feedback loop working on the Quest 3. (export.log pulled via adb can lag /
+  show fewer snapshots than were actually sent - trust "tcp: client connected" + Godot frame lines.)
+- Still to do for B2: OpenXR/tmwxr frame loop (Godot sends tracking-space eye/hand poses + buttons in feedback; UE
+  exports tracking_origin_world; live 6DoF poses), 72 fps budget at full quality profile (proc_ms 15 at 25% res;
+  target <=12 ms), disable XR_FB_space_warp, then the dynamic-state driver features (skeleton poses + morphs,
+  spawns/despawns via primary_asset_id, MID/MPC params, dynamic lights, SEC_LEVELS, SEC_ENV_STATE, FX state, ISM,
+  widgets, tracking origin/fades) and unmasked animated parity on PC with .tmwsnap tapes.
