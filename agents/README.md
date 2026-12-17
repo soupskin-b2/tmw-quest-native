@@ -10,7 +10,7 @@ and the reference pages that stay true across sessions. Project code and evidenc
 2026-12-16; DeepSeek has full control from B.1 onwards). Findings so far: `sessions/05_2026-12-16_quick-smart/B1_FINDINGS.md`.
 D1 results (why Branch B): `sessions/04_2026-12-16_deepseek-v4.1-flash-1214/RESULTS.md`.
 
-Before you touch the headset, read `reference/DEVICE.md`. For what each script does, read `reference/TOOLS.md`.
+Before you touch the headset, read `reference/DEVICE.md`. For what each script does, read `reference/TOOLS.md`. Branch B plan going forward (consolidated, current): `reference/PLAN_BRANCH_B.md`; per-frame state contract: `reference/STATE_CONTRACT.md`.
 
 ## Sessions
 

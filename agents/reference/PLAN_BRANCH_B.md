@@ -1,0 +1,78 @@
+# Branch B (hybrid) plan going forward
+
+Consolidated from `sessions/05_.../HANDOFF.md` (work order), `reference/STATE_CONTRACT.md` v0.1 (contract, hook
+points, frame loop, parity rules; reviewed with Neon), `sessions/06_.../B1_RESULTS.md` + `SESSION.md`
+(measurements, fixes, open items). Keep this page current when a stage closes or the order changes.
+
+## Goal
+
+The shipped exe runs unmodified on disk on the Quest 3 (Wine/FEX) as the authority for every game behaviour
+(logic, physics, AI, audio, UMG logic, streaming). It runs in memory-patched `nullrhi_render` mode (null RHI with
+`FApp::CanEverRender()` = true; patches in memory only). The native Godot port (`mod dev/the_midnight_walk`) is
+the renderer: it draws the world from a per-frame state stream and tells UE what it drew. Visual parity is judged
+on PC against the normal renderer (same exporter binary, same frame); lossless first, anything lossy is labelled
+and needs the user's review. Anything that changes game behaviour vs the shipped exe needs the user's sign-off.
+
+## Architecture (STATE_CONTRACT v0.1, byte layout in `hybrid/contract/tmw_contract.h`)
+
+- **Exporter** = `tmw_export.dll`, injected in-process, GameThread only. Hook: vtable swap on the live `UGameEngine`
+  object's `Tick` slot (slot 95, rva 0x2fbdc90). PreTick: apply feedback (input, `LastRenderTime`, ack), fill
+  `UWorld::ViewLocationsRenderedLastFrame`, call `UWorld::UpdateLevelStreaming`, keep
+  `FViewport::bIsGameRenderingEnabled` = 0. Then the original `Tick`. PostTick: write snapshot N+1.
+- **Launcher** `tmw_launch.exe`: CreateProcess suspended → verify exe stamp/bytes → apply nullrhi_render patches
+  (flag/guard, `RHIInit` je, maxgroups) → resume → inject `tmw_export.dll` (600 ms later; loader must be up).
+- **Snapshot** `.tmwsnap`: self-contained blob (64 B header + section table + sections), little-endian, 8-byte
+  aligned, raw UE state (world cm, left-handed, Z-up, doubles for world roots). Interned `asset_id`s (paths,
+  names, classes, meshes, materials, textures, Niagara, ...) and `entity_id`s = (generation << 20) | slot per
+  live component object. Keyframe re-declares all ids; deltas carry only changes. Transport on device: one
+  shared-memory slot holding the same bytes; a tape of `.tmwsnap` files is an exact record/replay.
+- **Feedback packet** (384 B, Godot → UE, one per rendered frame): ack_frame_id, eyes/head poses (tracking
+  space), input, drawn/visible entity ids (main + shadow), haptics events, flags (REQ_KEYFRAME, PAUSE, SHUTDOWN).
+- **Frame loop (Quest, live)**: Godot: `xrWaitFrame` → bounded wait 2–3 ms for snapshot N → zero-copy read →
+  compose world eyes = `tracking_origin_world(N)` × live OpenXR eye pose → stereo render at exactly the
+  `XrView` poses passed to `xrEndFrame` → submit → collect drawn ids → feedback(ack = N). On miss: re-render
+  snapshot N−1 with fresh pose (no extrapolation; head tracking stays 72 Hz). Zero-lag pose means the displayed
+  world is one UE tick behind input = **presentation pipelining (needs the user's sign-off)**; no
+  `XR_FB_space_warp`; layer pose == rendered pose. PC parity runs free-running (`ack_frame_id = 0`).
+
+## Stages
+
+| stage | what | state |
+|---|---|---|
+| B.1 | Measure `nullrhi_render` vs normal on PC (4 checkpoints × 3 modes × 2), fix divergences | **done** (B1_RESULTS.md). Divergences now: PBO level **solved** (exporter calls `UpdateLevelStreaming` each PreTick → sublevel loads, sky MID present); GPU Niagara active state (**open**, see below); 4 UI/blink MIDs (`DefaultTextMaterialOpaque`, `MI_Eyelids`, `PP_VignetteBlur5_Spiral_Inst` ×2) tied to the skipped viewport/UI draw path. `tick_opt ≥ 2` animation needs `LastRenderTime` feedback (exporter Stage 2). |
+| Contract | `STATE_CONTRACT.md` v0.1 + `tmw_contract.h` (static asserts) | **done** (Neon review applied, v0.1). Update when a section gains fields. |
+| Launcher | `tmw_launch.exe` patches + injects | **done, verified** normal + patched. |
+| Exporter Stage 1a | in-process reflection (FNamePool/GUObjectArray from invariants), GameEngine lookup, Tick hook | **done, verified**. |
+| Exporter Stage 1b | full snapshot writer (all contract sections) by walking GUObjectArray on the GameThread | **done, verified** (menu; potboy checkpoint: 4164 components = Python dump, views POV exact, FX active 107/146 = dump). |
+| Exporter Stage 2 | per-frame exporter: hot path via World→Levels→Actors→OwnedComponents (not GUObjectArray per frame); persistent entity ids/generation + epoch sweep with despawn; delta snapshots (hash/dead-band) + keyframes on request; MID/param discovery from visited components; PreTick feedback: `LastRenderTime`/`OnScreen` writes for the drawn list, viewloc fill, input, haptics; FX state/age source; shared-memory slot + frame signalling; PC free-running first | **next** |
+| Stage 3 (Godot) | GDExtension: zero-copy cast from the slot, bind entities to the Godot scene by `object_path_id` (fallback: create node from `primary_asset_id`), dynamic spawns, stereo render, feedback write, `.tmwsnap` replay loader; parity run vs normal exe frame (SSIM/FLIP + state diff) on PC | after Stage 2 |
+| B2 (Quest) | same patches under FEX from the injected module; integrate with `tmwxr.dll`/OpenXR; frame loop above; measure GameThread + exporter cost at 72 fps; disable `XR_FB_space_warp` | after Stage 3 parity |
+| B3 | streaming wins on device only if parity holds (repo boundaries etc. unchanged until then) | open |
+
+## Open design items
+
+- **GPU Niagara active state in `nullrhi_render`**: with `fx.NiagaraAllowGPUParticles=0` the GPU-sim systems
+  auto-complete (inactive). With the cvars at default they stay active (potboy 108/146 vs normal 107/146) but the
+  render-side GPU dispatch crashes (`0x21fc481`, after `0x4528d50`/`0x453a040`). Stub `ab` (ret on both rvas):
+  no crash, FX active, but tick release stalls (~8 MB/s RSS leak). Stub `a` only: flat RSS on fireplace and no
+  crash, potboy still crashes; `b` only: leaks. Root fix: stub the GameThread-side GPU tick submission so no GPU
+  ticks are queued (pending: locate the submission function; the exporter has a GT stack sampler for that), or an
+  equivalent leak-free variant. FX `age_s` is 0 in snapshots (no reflected `Age` property found) — needs hooking
+  Activate/ResetSystem or a layout offset.
+- **`tick_opt ≥ 2` animation**: PreTick writes `LastRenderTime`/`LastRenderTimeOnScreen` from Godot's drawn list
+  (equals UE's own behaviour). Until Stage 2 exists, snapshots of such meshes may show frozen poses in
+  `nullrhi_render`.
+- **FX particles**: CPU Niagara particle payload (section SEC_NIAGARA_CPU) vs Godot replica split; GPU Niagara is a
+  labelled visual replica in Godot driven by the active/age/params state.
+- **UI**: UMG CachedGeometry under the null RHI Slate renderer may be zero; semantic subtitles/prompts first
+  (SEC_WIDGETS), full UMG primitive export later; the 4 UI MIDs belong here.
+- **Audio listener**: lives in the skipped draw path; handle explicitly only if a parity test shows it matters
+  (audio stays in UE either way).
+
+## Order of work from now
+
+1. Close GPU Niagara leak-free path (and FX age) under `nullrhi_render`.
+2. Exporter Stage 2 (hot path, ids/deltas, feedback, shared slot), PC free-running; re-diff normal vs
+   `nullrhi_render` snapshots from the exporter on all 4 checkpoints (expect only the 4 UI MIDs).
+3. Stage 3: Godot GDExtension + `.tmwsnap` parity run vs normal frame; iterate on parity (SSIM/FLIP) with Neon.
+4. B2 on the Quest with `tmwxr.dll`; then decide streaming.
