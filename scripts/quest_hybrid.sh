@@ -22,9 +22,21 @@ Q shell "mkdir -p $DEV_DIR" >/dev/null
 Q push "$WIN_ROOT/out/hybrid/tmw_launch.exe" "$WIN_ROOT/out/hybrid/tmw_export.dll" "$DEV_DIR/" >/dev/null || { echo "push failed"; exit 1; }
 Q shell "rm -f $DEV_DIR/export.log $DEV_DIR/snap.tmwsnap $DEV_DIR/snap_*.tmwsnap $DEV_DIR/xr/tmwxr.log" >/dev/null
 WXR='D:\Download\amphora-test\tmw\xr'
+BENCH="$(dirname "$DEV_DIR")/tmwxr"; AMPH_DIR="$(dirname "$DEV_DIR")"
 if [ "${VR:-0}" = "1" ]; then
-  Q shell "mkdir -p $DEV_DIR/xr" >/dev/null
-  Q push "$WIN_ROOT/out/xr/tmwxr.dll" "$WIN_ROOT/out/xr/tmwxr.json" "$DEV_DIR/xr/" >/dev/null || { echo "tmwxr push failed"; exit 1; }
+  # VR on Quest: the game is started directly (no launcher); the OpenXR loader takes tmwxr from the bench dir
+  # (%DEV_DIR%/../tmwxr), tmwxr.dll pulls tmw_export.dll in from ..\tmw_export.dll (AMPH_DIR) and the exporter reads
+  # tmw_export.cfg next to itself (env vars XR_*/TMW_* are unreliable along the Amphora/wine chain on the device).
+  Q push "$WIN_ROOT/out/xr/tmwxr.dll" "$WIN_ROOT/out/xr/tmwxr.json" "$BENCH/" >/dev/null || { echo "tmwxr push failed"; exit 1; }
+  Q push "$WIN_ROOT/out/hybrid/tmw_export.dll" "$AMPH_DIR/" >/dev/null || { echo "exporter push failed"; exit 1; }
+  CFG="TMW_EXPORT_LOG=$WLOG
+TMW_SNAP_PATH=$WSNAP
+TMW_TCP_PORT=${TMW_TCP_PORT:-47100}
+TMW_SNAP_MS=${TMW_SNAP_MS:-100}"
+  for kv in "$@"; do case "$kv" in TMW_*) CFG="$CFG
+$kv";; esac; done
+  printf '%s\n' "$CFG" > "$O/tmw_export.cfg"
+  Q push "$(cd "$O" && pwd -W)/tmw_export.cfg" "$AMPH_DIR/tmw_export.cfg" >/dev/null || { echo "cfg push failed"; exit 1; }
 fi
 xenv() { printf '%s' "$1"; }
 if [ "${VR:-0}" = "1" ]; then
@@ -50,13 +62,11 @@ for kv in "$@"; do XENV="$XENV
 $(xenv "$kv")"; done
 bash "$ROOT/scripts/q.sh" end >/dev/null 2>&1
 if [ "${VR:-0}" = "1" ]; then
-  # XR_RUNTIME_JSON from wine.env does not reach the launcher's child on the Quest -> --xr-json/--xr-log make the
-  # launcher set them in its own environment block (inherited by the game process).
-  ARGS="${LAUNCH_FLAGS:---no-patch} --xr-json \"$WXR\\tmwxr.json\" --xr-log \"$WXR\\tmwxr.log\" --inject \"$WDLL\" \"$WEXE\" TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720 -nosplash"
+  bash "$ROOT/scripts/q.sh" start '/sdcard/Games/The Midnight Walk/TheMidnightWalk/Binaries/Win64/TheMidnightWalk-Win64-Shipping.exe' "TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720 -nosplash" 'wine.sync=wineserver' "wine.env=$XENV" > "$O/start.txt" 2>&1 || { echo "start failed"; cat "$O/start.txt"; exit 1; }
 else
   ARGS="${LAUNCH_FLAGS:-} --inject \"$WDLL\" \"$WEXE\" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash"
+  bash "$ROOT/scripts/q.sh" start "$DEV_DIR/tmw_launch.exe" "$ARGS" 'wine.sync=wineserver' "wine.env=$XENV" > "$O/start.txt" 2>&1 || { echo "start failed"; cat "$O/start.txt"; exit 1; }
 fi
-bash "$ROOT/scripts/q.sh" start "$DEV_DIR/tmw_launch.exe" "$ARGS" 'wine.sync=wineserver' "wine.env=$XENV" > "$O/start.txt" 2>&1 || { echo "start failed"; cat "$O/start.txt"; exit 1; }
 t0=$(date +%s)
 while :; do
   sleep 5

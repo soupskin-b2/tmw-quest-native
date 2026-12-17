@@ -710,3 +710,28 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   the tmwxr log has NO "exporter:" line and no export.log -> the exporter still was not pulled in (LoadLibrary in
   DllMain under Wine loader lock? block not reached?) - UNRESOLVED, next suspect: LoadLibrary inside DllMain deadlock
   avoidance in Wine (try loading from a thread created in DllMain, or via a timer, or MakeSureDirectoryPathExists...).
+
+### B2/VR on Quest: exporter loading solved (tmwxr thread -> tmw_export.dll); VR session begins; ticks too slow under Godot+UE VR load
+- KEY FINDING: on the Quest the OpenXR loader loads tmwxr from the BENCH dir (D:\Download\amphora-test\tmwxr\tmwxr.json
+  + tmwxr.dll), not from tmw/xr (XR_RUNTIME_JSON is NOT set in the direct-start game either: export log "env
+  XR_RUNTIME_JSON not set"); registry ActiveRuntime points to a nonexistent C:\openxr\wineopenxr64.json. Our new
+  tmwxr builds only took effect after pushing them to /sdcard/Download/amphora-test/tmwxr/.
+- tmwxr.dll DllMain now starts exporter_loader_thread (CreateThread) which LoadLibraryA's TMW_EXPORT_DLL or
+  <tmwxr dir>..\tmw_export.dll -> xlog "exporter: ... -> handle". VERIFIED on Quest: "exporter: default
+  'D:\Download\amphora-test\tmwxr\..\tmw_export.dll' -> 0000005FFA2A0000", exporter log: "tmw_export attached base=
+  0000000140000000", "engine ... slot 95 -> rva 2fbdc90", "hook installed at tick 0", "first tick ok tid=248".
+  (LoadLibrary inside DllMain itself did NOT run/log - the thread fixes it. Also log "tmwxr module: <path>".)
+- tmw_export reads tmw_export.cfg next to its DLL (path bug fixed: GetModuleFileNameW(hm,...) was missing) -> on the
+  Quest TMW_* env vars DO reach the direct-start game (export log env TMW_TCP_PORT=47100 etc.), XR_* do not.
+- quest_hybrid.sh VR=1 recipe (works): push tmwxr.{dll,json} to %DEV_DIR%/../tmwxr, tmw_export.dll + tmw_export.cfg
+  (TMW_EXPORT_LOG/TMW_SNAP_PATH/TMW_TCP_PORT/TMW_SNAP_MS + TMW_* kvs) to %DEV_DIR%/.., start the game DIRECTLY via q.sh
+  start '/sdcard/Games/.../TheMidnightWalk-Win64-Shipping.exe' "TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720
+  -nosplash" (no launcher, no --no-patch); pull export.log from $DEV_DIR and tmwxr.log from $DEV_DIR/xr.
+- q19/q20 (Godot app hooked first, --state-tcp=47100 --state-feedback): tmwxr loaded (bench) + exporter loaded via
+  thread + xrCreateSession ok (Turnip Adreno 740v3) + xrBeginSession viewConfig=2 + "first tick ok tid=248".
+  BUT no snapshots: unpatched mode only looks for the world every 120 ticks and the VR-mode UE under FEX (rendering
+  2x1680x1760 via D3D11) + Godot app (25% res) together ticks < ~1/s -> <120 ticks in the 170 s run. No TCP client
+  connected (Godot app may have been killed by LMK or just slow). NEXT: (a) world search every few ticks in unpatched
+  mode (env TMW_WORLD_EVERY?) so VR runs snapshot at tick ~10; (b) measure VR-mode tick rate with/without the Godot
+  app; (c) real fix for 72fps: UE VR path must not really render (needs XR session without real RHI or tmwxr accepting
+  nullrhi: under -nullrhi UE never calls xrCreateSession (probed PC)).

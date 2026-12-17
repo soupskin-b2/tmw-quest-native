@@ -696,7 +696,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
         }
         { /* optional config file next to this DLL: NAME=VALUE lines (sets env vars not already set) */
           wchar_t cp[MAX_PATH * 2]; HMODULE hm = NULL; GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)(const void *)&open_log, &hm); DWORD n = GetModuleFileNameW(hm, cp, MAX_PATH * 2);
-          if (n && n < MAX_PATH * 2) { while (n && cp[n - 1] != L'\\' && cp[n - 1] != L'/') n--; wcscat(cp, L"tmw_export.cfg");
+          if (n && n < MAX_PATH * 2) { while (n && cp[n - 1] != L'\\' && cp[n - 1] != '/') n--; wcscat(cp, L"tmw_export.cfg");
             FILE *cf = _wfopen(cp, L"r"); if (cf) { char ln[512]; while (fgets(ln, sizeof ln, cf)) { char *e = strchr(ln, '='); if (!e) continue; *e = 0; char *v = e + 1; size_t vl = strlen(v); while (vl && (v[vl - 1] == '\n' || v[vl - 1] == '\r' || v[vl - 1] == ' ')) v[--vl] = 0;
               if (*ln && !GetEnvironmentVariableA(ln, NULL, 0)) SetEnvironmentVariableA(ln, v); } fclose(cf); } }
         }
