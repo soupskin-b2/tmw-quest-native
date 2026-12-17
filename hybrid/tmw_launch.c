@@ -107,6 +107,7 @@ int wmain(int argc, wchar_t **wargv) {
     for (int k = i + 1; k < argc && len + 2048 < cap; k++) { cmd[len++] = L' '; wcsncpy(cmd + len, wargv[k], 1024); len += wcslen(cmd + len); }
     cmd[len] = 0;
 
+    if (do_patch) SetEnvironmentVariableW(L"TMW_EXPORT_PATCHED", L"1");   /* inherited by the exporter DLL */
     STARTUPINFOW si; memset(&si, 0, sizeof(si)); si.cb = sizeof(si);
     if (desktop) si.lpDesktop = (LPWSTR)desktop;
     PROCESS_INFORMATION pi; memset(&pi, 0, sizeof(pi));

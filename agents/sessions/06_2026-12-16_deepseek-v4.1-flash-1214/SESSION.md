@@ -331,3 +331,35 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   nullrhi_render with Niagara cvars = 1; (3) exporter Stage 2: World->Levels walk, persistent entities, deltas,
   feedback + LastRenderTime + viewloc + UpdateLevelStreaming, shared slot, frame signalling; (4) Godot GDExtension
   reading .tmwsnap; Stage 1 parity (SSIM/FLIP vs normal render).
+
+### Stage 2 bring-up: nullrhi_render fixes (PBO solved, bool bug, crash capture)
+- **Persistent_Background_Objects SOLVED**: in nrr the streaming level `LevelStreamingDynamic_2` sits at
+  CurrentState=Unloaded(1), TargetState=LoadedNotVisible(2) forever (state bytes at LS+233/+234); the engine stops
+  calling UWorld::UpdateLevelStreaming late (FViewport::Draw no longer runs / consideration never processed), while
+  plain -nullrhi + zeroed viewport byte still loads it (control run pbo_probe.py plain-zero: PBO loaded, so
+  bIsGameRenderingEnabled=0 alone is NOT the cause). r.PSOPrecaching=0 does not help. Fix: the exporter DLL in
+  patched mode (env TMW_EXPORT_PATCHED=1 set by tmw_launch when it patches) calls
+  UWorld::UpdateLevelStreaming (rva 0x36a3170) on the persistent world (found via any PlayerCameraManager ->
+  ULevel -> UWorld) in PreTick, and keeps FViewport::bIsGameRenderingEnabled (0x7e69630) = 0.
+  Verified on potboy_valley nrr: PBO loaded (level "Persistent_Background_Objects", 10 fog comps + sky light),
+  snapshot 4163 comps vs 4164 normal (only diff: one runtime AudioComponent on BP_Crawler); MID diff vs normal
+  shrinks to 4: DefaultTextMaterialOpaque 1, MI_Eyelids 1, PP_VignetteBlur5_Spiral_Inst 2 (UI/blink/post MIDs).
+- **BoolProperty bug fixed** in tmw_snap.h: FBoolProperty layout is FieldSize@0x70, ByteOffset@0x71, ByteMask@0x72,
+  FieldMask@0x73; value = (byte[o+off+ByteOffset] & ByteMask) != 0. (Before, all bool props were wrong: FX active
+  flags all 0 etc.) After fix: normal potboy snapshot fx active = 107/146 == Python dump 107/146 ✓.
+- **Robustness**: readable-range guard layer (rd_ok/valid_addr/rd_mem over a cached VirtualQuery range table) in
+  tmw_export.c + guards in cls_cache/fname/ue_name/obj accessors/arrays/MIDs/ISM; in-process walking with the
+  game running hit a stale class pointer (mid-walk AV in cls_cache) before this. VEH + unhandled filter now log
+  crash code/rva/module/stage/snap_i/stack.
+- **GPU Niagara**: nrr with Niagara cvars left at default (patch-gpu: fx.NiagaraAllowGPUParticles=1) on
+  potboy_valley: FX active 108/146 (normal 107/146) -> GPU systems stay active when allowed! But the_fireplace
+  patch-gpu crashes at rva 0x21fc481 (scene renderer code, "Scene"/"Nanite::VisBuffer"/DBuffer strings, called on
+  a non-game thread) after ~20 s; the_fireplace with cvars=0 + UpdateLevelStreaming works (4765 comps, 160 skinned).
+  So GPU Niagara needs the GPU-tick submission stub (Neon Option A). Not yet located: 0x4528d50 / 0x453a040 are
+  render-side (NiagaraGpuComputeDispatch.cpp); the GT-side GenerateAndSubmitGPUTick has no strings. Plan: sample
+  the game thread stack in-process (SuspendThread + GetThreadContext walk in a helper thread) during patch-gpu
+  gameplay to find the submission function, install early-return stub in patched mode, verify active/age + no crash.
+- Files: hybrid/tmw_export.c (patched_pretick, find_game_world, crash_filter, veh_handler, rd_ok layer),
+  hybrid/tmw_snap.h, hybrid/tmw_launch.c (TMW_EXPORT_PATCHED env). Scratch: .oak/tmp/temp5/pbo_probe.py,
+  test_cp_snap.py modes normal|patch|patch-gpu.
+- Note: FX age_s is 0 in snapshots (UNiagaraComponent has no reflected "Age" prop found by name).

@@ -51,6 +51,50 @@ static void open_log(void) {
     g_log = _wfopen(path, L"w");
 }
 
+/* ------------------------------------------------------------------ readable-range guard
+ * The exporter reads memory owned by the game; pointers found in objects can be stale (GC / async loading), which the
+ * Python probe never noticed because ReadProcessMemory just fails. In-process every dereference is checked against a
+ * cached list of committed readable ranges so garbage pointers are skipped instead of faulting. */
+typedef struct { uint64_t lo, hi; } RdRange;
+#define RD_MAX 4096
+static RdRange g_rd[RD_MAX]; static int g_nrd; static uint64_t g_rd_stamp;
+static void rd_rebuild(void) {
+    g_nrd = 0; uint8_t *p = (uint8_t *)(uintptr_t)0x10000; const uintptr_t limit = 0x7FFFFFFF0000ull;
+    while ((uintptr_t)p < limit && g_nrd < RD_MAX) {
+        MEMORY_BASIC_INFORMATION mbi;
+        if (!VirtualQuery(p, &mbi, sizeof(mbi))) { p += 0x10000; continue; }
+        uint8_t *rb = (uint8_t *)mbi.BaseAddress, *re = rb + mbi.RegionSize;
+        DWORD prot = mbi.Protect;
+        int readable = (prot & (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) && !(prot & PAGE_GUARD) && !(prot & PAGE_NOACCESS);
+        if (mbi.State == MEM_COMMIT && readable) {
+            if (g_nrd && g_rd[g_nrd - 1].hi == (uint64_t)(uintptr_t)rb) g_rd[g_nrd - 1].hi = (uint64_t)(uintptr_t)re;
+            else { g_rd[g_nrd].lo = (uint64_t)(uintptr_t)rb; g_rd[g_nrd].hi = (uint64_t)(uintptr_t)re; g_nrd++; }
+        }
+        if ((uintptr_t)re <= (uintptr_t)p) break;
+        p = re;
+    }
+    g_rd_stamp = GetTickCount64();
+}
+static int rd_ok(uint64_t a, size_t n) {
+    if (!a) return 0;
+    uint64_t end = a + (n ? n : 1);
+    if (end < a) return 0;
+    for (int attempt = 0; attempt < 2; attempt++) {
+        int lo = 0, hi = g_nrd - 1;
+        while (lo <= hi) {
+            int m = (lo + hi) / 2;
+            if (end <= g_rd[m].lo) hi = m - 1;
+            else if (a >= g_rd[m].hi) lo = m + 1;
+            else return end <= g_rd[m].hi;
+        }
+        if (attempt == 0 && (g_nrd == 0 || GetTickCount64() - g_rd_stamp > 200)) { rd_rebuild(); continue; }
+        return 0;
+    }
+    return 0;
+}
+static int valid_addr(uint64_t a) { return rd_ok(a, 1); }
+static int rd_mem(uint64_t a, void *dst, size_t n) { if (!rd_ok(a, n)) return 0; memcpy(dst, (void *)(uintptr_t)a, n); return 1; }
+
 /* ------------------------------------------------------------------ FNamePool / GUObjectArray */
 #define CHUNK_SIZE 65536u
 #define OBJ_ITEM   24u
@@ -68,10 +112,11 @@ static const char *ue_name_into(char *buf, size_t cap, uint32_t ci, uint32_t num
     uint32_t block = ci >> 16, off = (ci & 0xFFFFu) * 2u;
     uint64_t bp = 0;
     memcpy(&bp, (void *)(uintptr_t)(g_name_blocks + 8ull * block), 8);
-    if (!bp) { snprintf(buf, cap, "?"); return buf; }
+    if (!bp || !rd_ok(bp + off, 2)) { snprintf(buf, cap, "?"); return buf; }
     uint16_t hdr = 0; memcpy(&hdr, (void *)(uintptr_t)(bp + off), 2);
     int wide = hdr & 1; uint32_t len = hdr >> 6;
     if (len > 1023) len = 1023;
+    if (!rd_ok(bp + off + 2, wide ? (uint64_t)len * 2 : (uint64_t)len)) { snprintf(buf, cap, "?"); return buf; }
     size_t o = 0;
     if (wide) {
         const uint16_t *w = (const uint16_t *)(uintptr_t)(bp + off + 2);
@@ -104,6 +149,7 @@ static const char *ue_name(uint32_t ci, uint32_t number) {
 }
 
 static void fname_str(uint64_t fname_ptr, char *buf, size_t cap, uint32_t *ci_out, uint32_t *num_out) {
+    if (!rd_ok(fname_ptr, 8)) { if (ci_out) *ci_out = 0; if (num_out) *num_out = 0; snprintf(buf, cap, "?"); return; }
     uint32_t ci = 0, num = 0;
     memcpy(&ci, (void *)(uintptr_t)fname_ptr, 4);
     memcpy(&num, (void *)(uintptr_t)(fname_ptr + 4), 4);
@@ -199,21 +245,22 @@ static uint64_t obj_at(uint32_t idx) {
     uint64_t chunk = 0;
     memcpy(&chunk, (void *)(uintptr_t)(g_objects_chunks + 8ull * (idx / CHUNK_SIZE)), 8);
     if (!chunk) return 0;
-    uint64_t o = 0; memcpy(&o, (void *)(uintptr_t)(chunk + (uint64_t)OBJ_ITEM * (idx % CHUNK_SIZE)), 8);
-    return o;
+    uint64_t o = 0; if (!rd_mem(chunk + (uint64_t)OBJ_ITEM * (idx % CHUNK_SIZE), &o, 8)) return 0;
+    return valid_addr(o) ? o : 0;
 }
 static uint32_t obj_num_now(void) { int32_t n = 0; memcpy(&n, (void *)(uintptr_t)(g_objects_struct + 20), 4); return (uint32_t)n; }
-static uint32_t obj_flags(uint64_t o) { uint32_t f; memcpy(&f, (void *)(uintptr_t)(o + 0x08), 4); return f; }
-static uint64_t obj_class(uint64_t o) { uint64_t c; memcpy(&c, (void *)(uintptr_t)(o + 0x10), 8); return c; }
-static uint64_t obj_outer(uint64_t o) { uint64_t c; memcpy(&c, (void *)(uintptr_t)(o + 0x20), 8); return c; }
+static uint32_t obj_flags(uint64_t o) { uint32_t f = 0; if (!rd_ok(o + 0x08, 4)) return 0; memcpy(&f, (void *)(uintptr_t)(o + 0x08), 4); return f; }
+static uint64_t obj_class(uint64_t o) { uint64_t c = 0; if (!rd_mem(o + 0x10, &c, 8) || !valid_addr(c)) return 0; return c; }
+static uint64_t obj_outer(uint64_t o) { uint64_t c = 0; if (!rd_mem(o + 0x20, &c, 8) || !valid_addr(c)) return 0; return c; }
 static const char *obj_name(uint64_t o) {
-    char b[1100]; fname_str(o + 0x18, b, sizeof(b), NULL, NULL);
+    char b[1100]; if (rd_ok(o + 0x18, 8)) fname_str(o + 0x18, b, sizeof(b), NULL, NULL); else strcpy(b, "?");
     static _Thread_local char t[4][1100]; static _Thread_local int ti;
     char *out = t[ti = (ti + 1) & 3]; strcpy(out, b); return out;
 }
 static const char *class_name_of_obj(uint64_t o) { return obj_name(obj_class(o)); }
 static int class_chain_has(uint64_t cls, const char *want, int maxd) {
     for (int d = 0; cls && d < maxd; d++) {
+        if (!valid_addr(cls)) return 0;
         if (strcmp(obj_name(cls), want) == 0) return 1;
         uint64_t sup; memcpy(&sup, (void *)(uintptr_t)(cls + 0x40), 8); cls = sup;
     }
@@ -233,6 +280,35 @@ static int reflection_init(void) {
 
 #include "tmw_snap.h"
 
+/* ------------------------------------------------------------------ nullrhi_render support (patched mode) */
+#define RVA_FVIEWPORT_IS_GAME_RENDERING 0x7e69630u
+#define RVA_WORLD_UPDATE_LEVEL_STREAMING 0x36a3170u
+static int g_patched;
+static uint64_t g_world;           /* persistent UWorld (found via any PlayerCameraManager: actor -> ULevel -> UWorld) */
+static uint64_t find_game_world(void) {
+    uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
+    for (uint32_t i = 0; i < num; i++) {
+        uint64_t o = obj_at(i); if (!o) continue;
+        if (obj_flags(o) & 0x30) continue;
+        uint64_t cls = obj_class(o); if (!cls) continue;
+        if (!class_chain_has(cls, "PlayerCameraManager", 64)) continue;
+        uint64_t lvl = obj_outer(o); uint64_t w = lvl ? obj_outer(lvl) : 0;
+        if (w && class_chain_has(obj_class(w), "World", 16)) return w;
+    }
+    return 0;
+}
+static void patched_pretick(void) {
+    *(volatile uint8_t *)(g_base + RVA_FVIEWPORT_IS_GAME_RENDERING) = 0;   /* keep FViewport::Draw on its headless branch */
+    if (!g_world) {
+        g_world = find_game_world();
+        if (g_world) logf_("patched mode: world %llx found, calling UpdateLevelStreaming every tick", (unsigned long long)g_world);
+    }
+    if (g_world) {
+        typedef void (*upd_fn)(void *world);
+        ((upd_fn)(void *)(g_base + RVA_WORLD_UPDATE_LEVEL_STREAMING))((void *)(uintptr_t)g_world);
+    }
+}
+
 /* ------------------------------------------------------------------ Tick hook */
 typedef void (*tick_fn)(void *self, float dt, unsigned char idle);
 static tick_fn g_orig_tick;
@@ -243,7 +319,9 @@ static uint64_t g_snap_frame;
 static uint64_t g_snap_delay_ms; static int g_snap_at_ms_set;
 
 static void pretick(uint64_t n) {
+    if (g_patched) patched_pretick();
     if (g_snap_frame && n == g_snap_frame) logf_("pretick frame %llu", (unsigned long long)n);
+    (void)n;
 }
 
 static void snap_now(uint64_t n, uint32_t seq) {
@@ -308,13 +386,47 @@ static int install_hook(void *engine) {
     return 1;
 }
 
+static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep);
+static LONG CALLBACK veh_handler(EXCEPTION_POINTERS *ep) {
+    EXCEPTION_RECORD *er = ep->ExceptionRecord;
+    uint64_t rip = (uint64_t)(uintptr_t)er->ExceptionAddress;
+    logf_("VEH code=%08lx rva=%llx snap_i=%u tid=%lu", (unsigned long)er->ExceptionCode, (unsigned long long)(rip - (uint64_t)(uintptr_t)g_base), (unsigned)g_snap_i, (unsigned long)GetCurrentThreadId());
+    if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION) crash_filter(ep);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
+    EXCEPTION_RECORD *er = ep->ExceptionRecord; CONTEXT *c = ep->ContextRecord;
+    uint64_t base = (uint64_t)(uintptr_t)g_base, end = base + g_mod_size;
+    uint64_t rip = (uint64_t)(uintptr_t)er->ExceptionAddress;
+    wchar_t modp[MAX_PATH] = L"?"; HMODULE mh = NULL; wchar_t modn[MAX_PATH] = L"?";
+    if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)(uintptr_t)rip, &mh) && mh) {
+        GetModuleFileNameW(mh, modp, MAX_PATH); wchar_t *sl = wcsrchr(modp, L'\\'); if (sl) wcscpy(modn, sl + 1);
+    }
+    char modn8[MAX_PATH]; wcstombs(modn8, modn, sizeof(modn8));
+    logf_("CRASH code=%08lx rip=%llx rva=%llx mod=%s mod_rva=%llx snap_i=%u stage=%u tid=%lu", (unsigned long)er->ExceptionCode, (unsigned long long)rip,
+          (unsigned long long)(rip - base), modn8, (unsigned long long)(rip - (uint64_t)(uintptr_t)mh), (unsigned)g_snap_i, (unsigned)g_snap_stage, (unsigned long)GetCurrentThreadId());
+    uint64_t regs[6] = { (uint64_t)c->Rcx, (uint64_t)c->Rdx, (uint64_t)c->R8, (uint64_t)c->R9, (uint64_t)c->Rax, (uint64_t)c->Rbx };
+    for (int i = 0; i < 6; i++) if (regs[i] >= base && regs[i] < end) logf_("  reg[%d] rva=%llx", i, (unsigned long long)(regs[i] - base));
+    uint64_t rsp = (uint64_t)c->Rsp;
+    for (int i = 0; i < 96; i++) {
+        uint64_t v = 0; if (IsBadReadPtr((void *)(uintptr_t)(rsp + 8 * i), 8)) break;
+        memcpy(&v, (void *)(uintptr_t)(rsp + 8 * i), 8);
+        if (v >= base && v < end) logf_("  stack[%d] rva=%llx", i, (unsigned long long)(v - base));
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 static DWORD WINAPI init_thread(LPVOID param) {
+    SetUnhandledExceptionFilter(crash_filter);
+    AddVectoredExceptionHandler(1, veh_handler);
     (void)param;
     wchar_t env[64];
     if (GetEnvironmentVariableW(L"TMW_SNAP_FRAME", env, 64) > 0) g_snap_frame = _wtoi64(env);
     { wchar_t de[32]; if (GetEnvironmentVariableW(L"TMW_SNAP_DELAY_S", de, 32) > 0) { g_snap_at_ms_set = 1; g_snap_delay_ms = (uint64_t)_wtoi64(de) * 1000ull; } }
     int hook_ok = 1;
     if (GetEnvironmentVariableW(L"TMW_EXPORT_HOOK_TICK", env, 64) > 0 && env[0] == L'0') hook_ok = 0;
+    if (GetEnvironmentVariableW(L"TMW_EXPORT_PATCHED", env, 64) > 0 && env[0] == L'1') g_patched = 1;
 
     uint64_t t0 = GetTickCount64();
     while (!reflection_init()) {

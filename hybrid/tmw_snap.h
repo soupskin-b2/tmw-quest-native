@@ -54,10 +54,10 @@ static TClassCache *cls_cache(uint64_t cls) {
     for (TClassCache *c = g_tcc; c; c = c->next) if (c->cls == cls) return c;
     TClassCache *c = (TClassCache *)calloc(1, sizeof(TClassCache)); c->cls = cls;
     uint64_t chain[64]; int nc = 0;
-    for (uint64_t s = cls; s && nc < 64; ) { chain[nc++] = s; uint64_t sup; memcpy(&sup, (void *)(uintptr_t)(s + 0x40), 8); s = sup; }
+    for (uint64_t s = cls; s && nc < 64 && valid_addr(s); ) { chain[nc++] = s; uint64_t sup = 0; rd_mem(s + 0x40, &sup, 8); if (sup && !valid_addr(sup)) sup = 0; s = sup; }
     for (int ci = nc - 1; ci >= 0; ci--) {
-        uint64_t f; memcpy(&f, (void *)(uintptr_t)(chain[ci] + 0x50), 8);
-        for (int g = 0; f && g < 6000; g++) {
+        uint64_t f = 0; if (!rd_mem(chain[ci] + 0x50, &f, 8)) continue;
+        for (int g = 0; f && valid_addr(f) && g < 6000; g++) {
             char nb[512]; fname_str(f + 0x20, nb, sizeof(nb), NULL, NULL);
             const char *nm = ue_name(0, 0); (void)nm;
             TProp tp; memset(&tp, 0, sizeof(tp));
@@ -65,10 +65,10 @@ static TClassCache *cls_cache(uint64_t cls) {
             memcpy(&tp.offset, (void *)(uintptr_t)(f + 0x44), 4);
             memcpy(&tp.size, (void *)(uintptr_t)(f + 0x34), 4);
             memcpy(&tp.dim, (void *)(uintptr_t)(f + 0x30), 4);
-            uint64_t fcls; memcpy(&fcls, (void *)(uintptr_t)(f + 0x08), 8);
-            char tb[128]; if (fcls) fname_str(fcls, tb, sizeof(tb), NULL, NULL); else strcpy(tb, "?");
+            uint64_t fcls = 0; rd_mem(f + 0x08, &fcls, 8);
+            char tb[128]; if (fcls && valid_addr(fcls)) fname_str(fcls, tb, sizeof(tb), NULL, NULL); else strcpy(tb, "?");
             tp.type = (uint8_t)field_kind(tb);
-            if (tp.type == PT_BOOL) memcpy(&tp.bo, (void *)(uintptr_t)(f + 0x70), 4);
+            if (tp.type == PT_BOOL) { uint8_t d4[4]; memcpy(d4, (void *)(uintptr_t)(f + 0x70), 4); tp.bm = d4[0]; tp.bo = d4[1]; tp.fm = d4[2]; }   /* FieldSize, ByteOffset, ByteMask, FieldMask */
             int idx = -1;
             for (int i = 0; i < c->n; i++) if (strcmp(c->names[i], nb) == 0) { idx = i; break; }
             if (idx < 0) {
@@ -76,7 +76,7 @@ static TClassCache *cls_cache(uint64_t cls) {
                 idx = c->n++; c->names[idx] = _strdup(nb);
             }
             c->props[idx] = tp;
-            uint64_t nx; memcpy(&nx, (void *)(uintptr_t)(f + 0x18), 8); f = nx;
+            uint64_t nx = 0; if (!rd_mem(f + 0x18, &nx, 8)) break; f = nx;
         }
     }
     c->next = g_tcc; g_tcc = c;
@@ -136,7 +136,7 @@ static int p_vec3d(uint64_t o, const char *name, double out[3]) {
     memcpy(out, (void *)(uintptr_t)(o + (uint32_t)tp->offset), 24); return 1;
 }
 /* struct-typed property -> its UStruct */
-static uint64_t struct_of(const TProp *tp) { uint64_t s = 0; if (tp && tp->type == PT_STRUCT) memcpy(&s, (void *)(uintptr_t)(tp->field + 0x70), 8); return s; }
+static uint64_t struct_of(const TProp *tp) { uint64_t s = 0; if (tp && tp->type == PT_STRUCT && valid_addr(tp->field)) { rd_mem(tp->field + 0x70, &s, 8); if (!valid_addr(s)) s = 0; } return s; }
 static int p_struct_field(const TProp *outer, uint64_t o, const char *field, double *out) {
     uint64_t s = struct_of(outer); if (!s) return 0;
     const TProp *fp = find_prop(s, field); if (!fp) return 0;
@@ -169,7 +169,7 @@ static int p_nested(const TProp *outer, uint64_t o, const char *f1, const char *
 /* object path (Outer chain names joined by '.') */
 static void obj_path_str(uint64_t o, char *out, size_t cap) {
     uint64_t parts[32]; int n = 0;
-    for (uint64_t c = o; c && n < 32; ) { parts[n++] = c; c = obj_outer(c); }
+    for (uint64_t c = o; c && valid_addr(c) && n < 32; ) { parts[n++] = c; c = obj_outer(c); }
     size_t pos = 0; out[0] = 0;
     for (int i = n - 1; i >= 0; i--) {
         char nm[512]; fname_str(parts[i] + 0x18, nm, sizeof(nm), NULL, NULL);
@@ -290,7 +290,7 @@ static uint32_t mid_id_of(uint64_t o) {
     return id;
 }
 static uint32_t mat_ref(uint64_t mat_obj) {   /* material slot reference: asset or 0x80000000|mid_id */
-    if (!mat_obj) return 0;
+    if (!mat_obj || !valid_addr(mat_obj) || !obj_class(mat_obj)) return 0;
     if (strcmp(obj_name(obj_class(mat_obj)), "MaterialInstanceDynamic") == 0) return 0x80000000u | mid_id_of(mat_obj);
     char p[1024]; obj_path_str(mat_obj, p, sizeof(p));
     return asset_id(ASSET_MATERIAL, p);
@@ -329,16 +329,16 @@ static void emit_named_array(const TProp *ap, uint64_t o, uint16_t *count_out, B
     uint64_t data = 0; int32_t num = 0;
     memcpy(&data, (void *)(uintptr_t)(o + (uint32_t)ap->offset), 8);
     memcpy(&num, (void *)(uintptr_t)(o + (uint32_t)ap->offset + 8), 4);
-    uint64_t inner = 0; memcpy(&inner, (void *)(uintptr_t)(ap->field + 0x78), 8);
-    if (!data || num <= 0 || !inner) return;
+    uint64_t inner = 0; if (valid_addr(ap->field)) rd_mem(ap->field + 0x78, &inner, 8);
+    if (!data || num <= 0 || !valid_addr(inner)) return;
     if (num > 8192) num = 8192;
     int32_t esize = 0; memcpy(&esize, (void *)(uintptr_t)(inner + 0x34), 4);
     int32_t adim = 0; memcpy(&adim, (void *)(uintptr_t)(inner + 0x30), 4);
-    if (esize <= 0 || esize > 4096 || adim != 1) return;
-    uint64_t fcls; memcpy(&fcls, (void *)(uintptr_t)(inner + 0x08), 8);
-    char tb[128]; if (fcls) fname_str(fcls, tb, sizeof(tb), NULL, NULL); else strcpy(tb, "?");
+    if (esize <= 0 || esize > 4096 || adim != 1 || !rd_ok(data, (uint64_t)esize * (uint64_t)num)) return;
+    uint64_t fcls = 0; rd_mem(inner + 0x08, &fcls, 8);
+    char tb[128]; if (fcls && valid_addr(fcls)) fname_str(fcls, tb, sizeof(tb), NULL, NULL); else strcpy(tb, "?");
     if (field_kind(tb) != PT_STRUCT) return;
-    uint64_t sobj = 0; memcpy(&sobj, (void *)(uintptr_t)(inner + 0x70), 8);
+    uint64_t sobj = 0; rd_mem(inner + 0x70, &sobj, 8); if (!valid_addr(sobj)) return;
     const TProp *pi = find_prop(sobj, "ParameterInfo"), *pv = find_prop(sobj, "ParameterValue");
     if (!pi || !pv) return;
     uint64_t pinfo_s = struct_of(pi);
@@ -455,8 +455,12 @@ static void emit_env_record(Buf *out, uint64_t o, const char **fields, int asset
 }
 
 static int64_t g_snap_seq;
+volatile uint32_t g_snap_i;   /* debug: current object index during the snapshot walk */
+volatile uint32_t g_snap_stage;
+#define STG(x) (g_snap_stage = (x))
 
 static int snap_write(const char *path) {
+    logf_("snap_write: start objs=%u", obj_num_now());
     sec_reset(); ent_reset();
     if (!g_ctw_off) {
         int ok = calibrate_ctw(0);
@@ -468,10 +472,11 @@ static int snap_write(const char *path) {
     uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
 
     for (uint32_t i = 0; i < num; i++) {
+        g_snap_i = i;
         uint64_t o = obj_at(i); if (!o) continue;
         if (obj_flags(o) & 0x30) continue;
         uint64_t cls = obj_class(o); if (!cls) continue;
-        char cn_buf[256]; strcpy(cn_buf, obj_name(cls)); const char *cn = cn_buf;
+        STG(1); char cn_buf[256]; strcpy(cn_buf, obj_name(cls)); const char *cn = cn_buf; STG(2);
         if (!strcmp(cn, "MaterialInstanceDynamic")) {
             emit_mid_params(o, SEC_MIDS, &S[SEC_MIDS]);
             st.mids++;
@@ -528,7 +533,7 @@ static int snap_write(const char *path) {
         }
         if (is_a(o, "LevelStreaming")) {
             TmwLevel lv; memset(&lv, 0, sizeof(lv));
-            uint64_t loaded = p_obj(o, "LoadedLevel");
+            uint64_t loaded = p_obj(o, "LoadedLevel"); if (loaded && !valid_addr(loaded)) loaded = 0;
             char lname[512];
             if (loaded) { uint64_t w = obj_outer(loaded); if (w) fname_str(w + 0x18, lname, sizeof(lname), NULL, NULL); else strcpy(lname, "?"); }
             else fname_str(o + 0x18, lname, sizeof(lname), NULL, NULL);
@@ -538,7 +543,7 @@ static int snap_write(const char *path) {
             b_put(&S[SEC_LEVELS], &lv, sizeof(lv)); st.levels++; g_sec_cnt[SEC_LEVELS]++;
             continue;
         }
-        if (is_a(o, "UserWidget")) {
+        STG(3); if (is_a(o, "UserWidget")) {
             TmwWidget wv; memset(&wv, 0, sizeof(wv));
             wv.widget_id = (uint32_t)(st.widgets + 1);
             char wcn[256]; strcpy(wcn, cn); wv.class_name_id = asset_id(ASSET_CLASS, wcn);
@@ -547,7 +552,7 @@ static int snap_write(const char *path) {
             b_put(&S[SEC_WIDGETS], &wv, sizeof(wv)); st.widgets++; g_sec_cnt[SEC_WIDGETS]++;
             continue;
         }
-        if (!is_a(o, "SceneComponent")) continue;
+        STG(4); if (!is_a(o, "SceneComponent")) continue;
         uint64_t actor = obj_outer(o); if (!actor) continue;
         if (!is_a(actor, "Actor")) continue;
         if (!(p_bool(o, "bVisible", 1) || 1)) continue;
@@ -570,7 +575,7 @@ static int snap_write(const char *path) {
             double rot[3] = {0, 0, 0}; p_vec3d(o, "RelativeLocation", pos); p_vec3d(o, "RelativeRotation", rot); p_vec3d(o, "RelativeScale3D", scale); rotator_to_quat(rot, quat);
         }
 
-        /* classify */
+        STG(5); /* classify */
         int is_prim = is_a(o, "PrimitiveComponent");
         uint16_t kind = ENT_STATIC_MESH; uint32_t primary = 0;
         uint32_t skeleton_asset = 0;
@@ -590,7 +595,7 @@ static int snap_write(const char *path) {
                 if (ip && ip->type == PT_ARRAY) {
                     uint64_t data = 0; int32_t n = 0;
                     memcpy(&data, (void *)(uintptr_t)(o + (uint32_t)ip->offset), 8); memcpy(&n, (void *)(uintptr_t)(o + (uint32_t)ip->offset + 8), 4);
-                    if (data && n > 0 && n <= 200000) {
+                    if (data && n > 0 && n <= 200000 && rd_ok(data, (uint64_t)n * 128)) {
                         Buf ib = {0}; TmwIsmHeader ih = { ent_id_of(o), (uint32_t)n }; b_put(&ib, &ih, sizeof(ih));
                         for (int k = 0; k < n; k++) {
                             double m16[16]; memcpy(m16, (void *)(uintptr_t)(data + (uint64_t)k * 128), 128);
@@ -628,7 +633,7 @@ static int snap_write(const char *path) {
             kind = ENT_STATIC_MESH;
         }
 
-        /* flags */
+        STG(6); /* flags */
         uint32_t sfl = 0;
         if (is_prim) {
             if (p_bool(o, "CastShadow", 1)) sfl |= TMW_ENT_CAST_SHADOW;
@@ -647,7 +652,7 @@ static int snap_write(const char *path) {
         sfl |= dmode << TMW_ENT_DETAIL_MODE_SHIFT;
         if (kind == ENT_NIAGARA) { if (p_bool(o, "bAutoActivate", 0)) sfl |= TMW_ENT_AUTO_ACTIVATE; }
 
-        /* entity id + spawn record */
+        STG(7); /* entity id + spawn record */
         uint32_t eid = ent_id_of(o);
         TmwEntitySpawn sp; memset(&sp, 0, sizeof(sp));
         sp.entity_id = eid; sp.parent_entity_id = 0;
@@ -664,7 +669,7 @@ static int snap_write(const char *path) {
         const TProp *om = obj_prop(o, "OverrideMaterials");
         if (om && om->type == PT_ARRAY) {
             uint64_t data = 0; int32_t n = 0; memcpy(&data, (void *)(uintptr_t)(o + (uint32_t)om->offset), 8); memcpy(&n, (void *)(uintptr_t)(o + (uint32_t)om->offset + 8), 4);
-            if (data && n > 0 && n <= 32) { for (int k = 0; k < n; k++) { uint64_t mp = 0; memcpy(&mp, (void *)(uintptr_t)(data + 8 * k), 8); mats[nmat++] = mat_ref(mp); } }
+            if (data && n > 0 && n <= 32 && rd_ok(data, (uint64_t)n * 8)) { for (int k = 0; k < n; k++) { uint64_t mp = 0; memcpy(&mp, (void *)(uintptr_t)(data + 8 * k), 8); mats[nmat++] = mat_ref(mp); } }
         }
         sp.mat_count = (uint16_t)nmat;
         b_put(&S[SEC_ENTITY_SPAWN], &sp, sizeof(sp));
@@ -672,7 +677,7 @@ static int snap_write(const char *path) {
         b_pad8(&S[SEC_ENTITY_SPAWN]);
         g_sec_cnt[SEC_ENTITY_SPAWN]++; st.comps++;
 
-        /* transform */
+        STG(8); /* transform */
         TmwTransform tr; memset(&tr, 0, sizeof(tr));
         tr.entity_id = eid;
         tr.dyn_flags = (p_bool(o, "bVisible", 1) ? 1u : 0u) | (p_bool(o, "bHiddenInGame", 0) ? 2u : 0u) | (p_bool(actor, "bHidden", 0) ? 4u : 0u);
@@ -680,7 +685,7 @@ static int snap_write(const char *path) {
         tr.bounds_r = 0; /* filled from Bounds.BoxExtent if the port needs it; 0 = unknown */
         b_put(&S[SEC_TRANSFORMS], &tr, sizeof(tr)); g_sec_cnt[SEC_TRANSFORMS]++;
 
-        /* skeleton: ComponentSpaceTransformsArray[2] at 0x608 / 0x618, 96-byte FTransform3d elements */
+        STG(9); /* skeleton: ComponentSpaceTransformsArray[2] at 0x608 / 0x618, 96-byte FTransform3d elements */
         if (kind == ENT_SKEL_MESH) {
             st.skinned++;
             for (int arr = 0; arr < 2; arr++) {
@@ -711,7 +716,7 @@ static int snap_write(const char *path) {
                 break;   /* one array (the current read buffer that validates) */
             }
         }
-        /* lights */
+        STG(10); /* lights */
         if (kind == ENT_LIGHT) {
             TmwLight L; memset(&L, 0, sizeof(L)); L.entity_id = eid;
             uint32_t type = 0;
@@ -734,14 +739,14 @@ static int snap_write(const char *path) {
         /* fog / skylight */
         if (is_a(o, "ExponentialHeightFogComponent")) { emit_env_record(&S[SEC_ENV_STATE], o, FOG_FIELDS, 0); st.env++; }
         if (is_a(o, "SkyLightComponent")) { emit_env_record(&S[SEC_ENV_STATE], o, SKY_FIELDS, 0); st.env++; }
-        /* decals */
+        STG(11); /* decals */
         if (kind == ENT_DECAL) {
             TmwDecal dc; memset(&dc, 0, sizeof(dc)); dc.entity_id = eid; dc.material_id = mat_ref(p_obj(o, "DecalMaterial"));
             double sz[3] = {0, 0, 0}; p_vec3d(o, "DecalSize", sz); dc.size[0] = (float)sz[0]; dc.size[1] = (float)sz[1]; dc.size[2] = (float)sz[2];
             dc.fade_alpha = 1.0f - p_f32(o, "FadeScreenSize", 0); dc.sort_order = p_i32(o, "SortOrder", 0);
             b_put(&S[SEC_DECALS], &dc, sizeof(dc)); st.decals++; g_sec_cnt[SEC_DECALS]++;
         }
-        /* FX component state */
+        STG(12); /* FX component state */
         if (kind == ENT_NIAGARA || kind == ENT_CASCADE) {
             Buf fb = {0}; TmwFxHeader fh; memset(&fh, 0, sizeof(fh)); fh.entity_id = eid; fh.system_asset_id = primary;
             fh.age_s = p_f32(o, "Age", 0); fh.reset_epoch = 0;
@@ -760,7 +765,7 @@ static int snap_write(const char *path) {
             sc.fov_deg = p_f32(o, "FOVAngle", 90); sc.width = (uint16_t)p_i32(o, "TextureTarget", 0) * 0 + 0; sc.height = 0;
             b_put(&S[SEC_SCENE_CAPTURES], &sc, sizeof(sc)); st.caps++; g_sec_cnt[SEC_SCENE_CAPTURES]++;
         }
-        /* custom primitive data */
+        STG(13); /* custom primitive data */
         {
             const TProp *cd = obj_prop(o, "CustomPrimitiveData");
             if (cd && cd->type == PT_ARRAY) {
@@ -778,6 +783,7 @@ static int snap_write(const char *path) {
         }
     }
 
+    logf_("snap_write: walk done at obj %u comps=%d", g_snap_i, st.comps); g_snap_i = 0xFFFFFFFFu;
     /* MPCs (usually none or few) */
     for (uint32_t i = 0; i < num; i++) {
         uint64_t o = obj_at(i); if (!o || (obj_flags(o) & 0x30)) continue;
