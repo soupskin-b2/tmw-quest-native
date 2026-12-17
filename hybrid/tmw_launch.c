@@ -64,13 +64,15 @@ static DWORD WINAPI keep_groups_thread(LPVOID p) {
 int wmain(int argc, wchar_t **wargv) {
     /* Convert args to UTF-8 via the ANSI command line is lossy for non-ASCII paths; build wide cmdline instead. */
     int do_patch = 1, do_inject = 1;
-    const wchar_t *desktop = NULL, *inject = NULL, *exe = NULL;
+    const wchar_t *desktop = NULL, *inject = NULL, *exe = NULL, *xr_json = NULL, *xr_log = NULL;
     int i = 1;
     for (; i < argc; i++) {
         if (!wcscmp(wargv[i], L"--no-patch")) do_patch = 0;
         else if (!wcscmp(wargv[i], L"--no-inject")) do_inject = 0;
         else if (!wcscmp(wargv[i], L"--inject") && i + 1 < argc) inject = wargv[++i];
         else if (!wcscmp(wargv[i], L"--desktop") && i + 1 < argc) desktop = wargv[++i];
+        else if (!wcscmp(wargv[i], L"--xr-json") && i + 1 < argc) xr_json = wargv[++i];
+        else if (!wcscmp(wargv[i], L"--xr-log") && i + 1 < argc) xr_log = wargv[++i];
         else if (!wcscmp(wargv[i], L"--")) { i++; break; }
         else break;
     }
@@ -97,6 +99,7 @@ int wmain(int argc, wchar_t **wargv) {
     }
     UnmapViewOfFile(img); CloseHandle(map); CloseHandle(fh);
     printf("tmw_launch: exe stamp %08x ok, patch=%d inject=%d\n", stamp, do_patch, do_inject);
+    { static const wchar_t *dn[] = { L"XR_RUNTIME_JSON", L"XR_TESTPROBE", L"TMW_EXPORT_LOG" }; for (int k = 0; k < 3; k++) { wchar_t xv[600]; if (GetEnvironmentVariableW(dn[k], xv, 600) > 0) printf("tmw_launch: env %ls=%ls\n", dn[k], xv); else printf("tmw_launch: env %ls not set\n", dn[k]); } fflush(stdout); }
     fflush(stdout);
 
     /* ---- build command line ---- */
@@ -108,10 +111,15 @@ int wmain(int argc, wchar_t **wargv) {
     cmd[len] = 0;
 
     if (do_patch) SetEnvironmentVariableW(L"TMW_EXPORT_PATCHED", L"1");   /* inherited by the exporter DLL */
+    /* Wine/Amphora drops XR_* vars on the way through explorer; set them explicitly in our (inherited) environment block */
+    if (xr_json) SetEnvironmentVariableW(L"XR_RUNTIME_JSON", xr_json);
+    if (xr_log) SetEnvironmentVariableW(L"TMWXR_LOG", xr_log);
     STARTUPINFOW si; memset(&si, 0, sizeof(si)); si.cb = sizeof(si);
     if (desktop) si.lpDesktop = (LPWSTR)desktop;
     PROCESS_INFORMATION pi; memset(&pi, 0, sizeof(pi));
-    if (!CreateProcessW(exe, cmd, NULL, NULL, TRUE, CREATE_SUSPENDED, NULL, NULL, &si, &pi)) {
+    wchar_t exedir[MAX_PATH * 2]; wcsncpy(exedir, exe, MAX_PATH * 2 - 1); exedir[MAX_PATH * 2 - 1] = 0;
+    { wchar_t *sl = wcsrchr(exedir, L'\\'); wchar_t *sl2 = wcsrchr(exedir, L'/'); if (sl2 && (!sl || sl2 > sl)) sl = sl2; if (sl) *sl = 0; }
+    if (!CreateProcessW(exe, cmd, NULL, NULL, TRUE, CREATE_SUSPENDED, NULL, exedir[0] ? exedir : NULL, &si, &pi)) {
         fprintf(stderr, "tmw_launch: CreateProcessW failed (%lu)\n", GetLastError());
         return 4;
     }

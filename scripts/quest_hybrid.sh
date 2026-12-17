@@ -20,9 +20,21 @@ Q() { adb -s "$S" "$@"; }
 adb connect "$S" >/dev/null 2>&1 || true
 Q shell "mkdir -p $DEV_DIR" >/dev/null
 Q push "$WIN_ROOT/out/hybrid/tmw_launch.exe" "$WIN_ROOT/out/hybrid/tmw_export.dll" "$DEV_DIR/" >/dev/null || { echo "push failed"; exit 1; }
-Q shell "rm -f $DEV_DIR/export.log $DEV_DIR/snap.tmwsnap $DEV_DIR/snap_*.tmwsnap" >/dev/null
+Q shell "rm -f $DEV_DIR/export.log $DEV_DIR/snap.tmwsnap $DEV_DIR/snap_*.tmwsnap $DEV_DIR/xr/tmwxr.log" >/dev/null
+WXR='D:\Download\amphora-test\tmw\xr'
+if [ "${VR:-0}" = "1" ]; then
+  Q shell "mkdir -p $DEV_DIR/xr" >/dev/null
+  Q push "$WIN_ROOT/out/xr/tmwxr.dll" "$WIN_ROOT/out/xr/tmwxr.json" "$DEV_DIR/xr/" >/dev/null || { echo "tmwxr push failed"; exit 1; }
+fi
 xenv() { printf '%s' "$1"; }
-XENV="$(xenv 'XR_RUNTIME_JSON=Z:\nonexistent.json')
+if [ "${VR:-0}" = "1" ]; then
+  XENV="$(xenv "XR_RUNTIME_JSON=$WXR\\tmwxr.json")
+$(xenv "TMWXR_LOG=$WXR\\tmwxr.log")
+$(xenv "TMWXR_STATS_EVERY=72")"
+else
+  XENV="$(xenv 'XR_RUNTIME_JSON=Z:\nonexistent.json')"
+fi
+XENV="$XENV
 $(xenv "TMW_EXPORT_LOG=$WLOG")
 $(xenv "TMW_SNAP_PATH=$WSNAP")
 $(xenv "TMW_SNAP_EVERY=0")"
@@ -37,7 +49,13 @@ esac
 for kv in "$@"; do XENV="$XENV
 $(xenv "$kv")"; done
 bash "$ROOT/scripts/q.sh" end >/dev/null 2>&1
-ARGS="${LAUNCH_FLAGS:-} --inject \"$WDLL\" \"$WEXE\" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash"
+if [ "${VR:-0}" = "1" ]; then
+  # XR_RUNTIME_JSON from wine.env does not reach the launcher's child on the Quest -> --xr-json/--xr-log make the
+  # launcher set them in its own environment block (inherited by the game process).
+  ARGS="${LAUNCH_FLAGS:---no-patch} --xr-json \"$WXR\\tmwxr.json\" --xr-log \"$WXR\\tmwxr.log\" --inject \"$WDLL\" \"$WEXE\" TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720 -nosplash"
+else
+  ARGS="${LAUNCH_FLAGS:-} --inject \"$WDLL\" \"$WEXE\" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash"
+fi
 bash "$ROOT/scripts/q.sh" start "$DEV_DIR/tmw_launch.exe" "$ARGS" 'wine.sync=wineserver' "wine.env=$XENV" > "$O/start.txt" 2>&1 || { echo "start failed"; cat "$O/start.txt"; exit 1; }
 t0=$(date +%s)
 while :; do
@@ -57,6 +75,7 @@ done
 Q shell "ls -la $DEV_DIR/" > "$O/ls.txt" 2>&1 || true
 Q pull "$DEV_DIR/export.log" "$O/export.log" >/dev/null 2>&1 || true
 Q pull "$DEV_DIR/snap.tmwsnap" "$O/snap.tmwsnap" >/dev/null 2>&1 || true
+Q pull "$DEV_DIR/xr/tmwxr.log" "$O/tmwxr.log" >/dev/null 2>&1 || true
 bash "$ROOT/scripts/q.sh" end >/dev/null 2>&1; bash "$ROOT/scripts/q.sh" cleanup >/dev/null 2>&1
 echo "== waited ${el}s; log lines: $(wc -l < "$O/export.log" 2>/dev/null || echo 0); snap: $(ls -la "$O/snap.tmwsnap" 2>/dev/null | awk '{print $5}')"
 grep -aE "hook|patched|snapshot written|snapshot |error|failed|time" "$O/export.log" 2>/dev/null | tail -14 | cut -c1-220

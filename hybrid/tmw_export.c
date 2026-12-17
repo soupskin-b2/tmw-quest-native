@@ -696,6 +696,9 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
         }
         open_log();
         logf_("tmw_export attached base=%p size=%zx", g_base, g_mod_size);
+        { const wchar_t *cl = GetCommandLineW(); if (cl) logf_("cmdline: %ls", cl);
+          static const wchar_t *dn[] = { L"XR_RUNTIME_JSON", L"TMWXR_LOG", L"TMW_EXPORT_LOG", L"TMW_TCP_PORT", L"TMW_SNAP_PATH", L"XR_TESTPROBE" };
+          for (int k = 0; k < 6; k++) { wchar_t xv[600]; if (GetEnvironmentVariableW(dn[k], xv, 600) > 0) logf_("env %ls=%ls", dn[k], xv); else logf_("env %ls not set", dn[k]); } }
         HANDLE th = CreateThread(NULL, 0, init_thread, NULL, 0, NULL);
         if (th) CloseHandle(th);
     }

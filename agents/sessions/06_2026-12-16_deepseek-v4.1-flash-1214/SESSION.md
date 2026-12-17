@@ -668,3 +668,29 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
 - Remaining XR bridge items: verify the Godot XR action names in _collect_xr_state (ax_button/by_button/trigger/grip/
   primary) against the port's OpenXR action map (project.godot xr/openxr or tmw_openxr_driver); test the VR path on
   the Quest (game --no-patch -vr via tmwxr under Wine, Godot app = XR source); 72fps budget; XR_FB_space_warp off.
+
+### B2/VR on Quest: VR path works directly (bench_vr style) with our tmwxr; via tmw_launch tmwxr does not load yet
+- quest_hybrid.sh VR=1 mode added: pushes out/xr/{tmwxr.dll,tmwxr.json} to $DEV_DIR/xr, launches tmw_launch
+  --no-patch --inject ... with game args "-dx11 -vr -windowed -ResX=1280 -ResY=720 -nosplash" (no -nullrhi/-nohmd),
+  pulls tmwxr.log into captures/quest/<tag>/.
+- q18 (VR=1, GameDefaultMap sav, Godot app hooked with --state-tcp=47100): the UE ran unpatched (no "patched mode"
+  lines), exported 81 snapshots (keyframe + 6 KB deltas, alive=4202, xform=45, live skinned=50, niagara=118), TCP
+  listening on 47100; no tmwxr.log -> tmwxr.dll was NEVER loaded; no "tcp: client connected" (the Godot app's
+  retry-connect never got a listener... hmm: listener was up; the Godot app probably died under memory pressure
+  (LMK / logcat buffer scrolled: no TMW_STATE lines)).
+- Probe (direct exe via q.sh start, bench_vr style, XR_RUNTIME_JSON=.../tmw/xr/tmwxr.json): tmwxr loads at once:
+  "tmwxr loaded ...", xrCreateInstance, "graphics requirements: adapter 'Turnip Adreno (TM) 740v3'",
+  "xrCreateSession ok", session state -> 1 (took ~11 s instance->session). So tmwxr + json path + VR path work on
+  the Quest with our build.
+- Root cause found for the launcher path: XR_* variables set via wine.env do NOT reach the launcher's child game
+  process (amphora env log lists them [wine.env], the injected game logs "env XR_RUNTIME_JSON not set"; TMW_* vars DO
+  arrive; a test var XR_TESTPROBE also missing -> the XR_ prefix or something in that chain drops them; wine.env line
+  order irrelevant). FIXED in tmw_launch.c: new options --xr-json <path> / --xr-log <path> call SetEnvironmentVariableW
+  in the launcher's own env block before CreateProcessW -> the game process now logs env XR_RUNTIME_JSON=... ✓.
+  (tmw_launch also now passes the game exe's dir as the child's lpCurrentDirectory.) tmw_export.c logs cmdline + env
+  at init (diagnostic, keep: "cmdline:", "env XR_RUNTIME_JSON=...").
+- STILL: even with XR_RUNTIME_JSON now set in the game process via tmw_launch --no-patch --inject, tmwxr.log is not
+  created (tmwxr never loaded) while the same launcher+exporter on PC loads tmwxr and the direct exe start on Quest
+  loads tmwxr. Suspects: the injected exporter under Wine breaking UE's OpenXR loader init (VEH installed at load?
+  init_thread reflection scan / hooking during startup?) - next: try skipping the VEH (env), deferring init_thread
+  work until after engine init, or injecting after XR init.
