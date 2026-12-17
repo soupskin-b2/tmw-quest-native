@@ -382,7 +382,7 @@ typedef struct EntEnt {
      * on the other snapshots only their visibility bits are polled (cached addresses) and any change forces a full read now. */
     uint64_t a_vis, a_hid, a_ahid; uint8_t m_vis, m_hid, m_ahid, d_vis, d_hid, d_ahid, cold, w_n;
     uint32_t c_sfl, c_nmat; uint32_t c_sp[10]; uint64_t ctw_addr; uint8_t ctw[88];      /* raw ComponentToWorld watch (a component that moves is picked up on the very next snapshot) */
-    uint64_t w_addr[32]; uint8_t w_len[32]; uint8_t w_b[32][32];   /* raw watches: material array header+elements, mesh pointer, ISM / custom-primitive-data headers */
+    uint64_t w_addr[32]; uint8_t w_len[32]; uint8_t w_b[32][32]; uint8_t w_int[32]; uint32_t cpsz;   /* raw watches: material array header+elements, mesh pointer, ISM / custom-primitive-data headers; w_int = inside [obj, obj+cpsz) so one rd_ok(obj, cpsz) validates all of them */
 } EntEnt;
 static int g_cold_every = 1, g_cold_chk, g_cold_nd; static uint64_t g_cold_skipped, g_miss[8], g_cold_full, g_cold_cls, g_mobh[6][4], g_cold_fail[3];
 typedef struct EntMapSlot { uint64_t key; uint32_t idx, used; } EntMapSlot;
@@ -468,12 +468,17 @@ static EntEnt *ent_peek(uint64_t o) {
     return NULL;
 }
 static int cold_vis_same(const EntEnt *e) {
-    uint8_t b;
-    if (e->m_vis)  { if (!rd_mem(e->a_vis,  &b, 1) || ((b & e->m_vis)  != 0) != (e->d_vis  != 0)) return 0; }
-    if (e->m_hid)  { if (!rd_mem(e->a_hid,  &b, 1) || ((b & e->m_hid)  != 0) != (e->d_hid  != 0)) return 0; }
-    if (e->m_ahid) { if (!rd_mem(e->a_ahid, &b, 1) || ((b & e->m_ahid) != 0) != (e->d_ahid != 0)) return 0; }
-    { uint8_t cb[88]; if (!rd_mem(e->ctw_addr, cb, 88) || memcmp(cb, e->ctw, 88)) return 0; }
-    for (int i = 0; i < e->w_n; i++) { uint8_t buf[32]; if (!rd_mem(e->w_addr[i], buf, e->w_len[i]) || memcmp(buf, e->w_b[i], e->w_len[i])) return 0; }
+    /* one range check for the object itself covers every in-object watch (w_int, visibility bits, ComponentToWorld) */
+    if (!e->cpsz || !rd_ok(e->obj, e->cpsz)) return 0;
+    if (memcmp((const void *)(uintptr_t)e->ctw_addr, e->ctw, 88)) return 0;
+    if (e->m_vis)  { uint8_t b = *(const uint8_t *)(uintptr_t)e->a_vis; if (((b & e->m_vis)  != 0) != (e->d_vis  != 0)) return 0; }
+    if (e->m_hid)  { uint8_t b = *(const uint8_t *)(uintptr_t)e->a_hid; if (((b & e->m_hid)  != 0) != (e->d_hid  != 0)) return 0; }
+    if (e->m_ahid) { uint8_t b; if (!rd_mem(e->a_ahid, &b, 1) || ((b & e->m_ahid) != 0) != (e->d_ahid != 0)) return 0; }
+    for (int i = 0; i < e->w_n; i++) {
+        const uint8_t *p = (const uint8_t *)(uintptr_t)e->w_addr[i]; uint8_t buf[32];
+        if (!e->w_int[i]) { if (!rd_mem(e->w_addr[i], buf, e->w_len[i])) return 0; p = buf; }
+        if (memcmp(p, e->w_b[i], e->w_len[i])) return 0;
+    }
     return 1;
 }
 /* despawn sweep: entities not touched this frame emit SEC_ENTITY_DESPAWN and release their slot */
@@ -499,13 +504,28 @@ static void ent_world_reset(void) {
 /* MID table: runtime id -> object (persistent; emitted_frame gates delta emission) */
 typedef struct MidEnt { uint64_t obj; uint32_t id, emitted_frame; } MidEnt;
 static MidEnt *g_mids; static int g_nmids, g_mids_cap;
+static struct { uint64_t obj; uint32_t id; } *g_midmap; static uint32_t g_midmap_cap, g_midmap_n;   /* obj -> mid id hash map (was a linear scan of g_mids per MID object) */
+static void midmap_put(uint64_t obj, uint32_t id);
 static uint32_t mid_id_of(uint64_t o) {
-    for (int i = 0; i < g_nmids; i++) if (g_mids[i].obj == o) return g_mids[i].id;
     if (!o) return 0;
+    if (!g_midmap) { g_midmap_cap = 1024; g_midmap = calloc(g_midmap_cap, sizeof(*g_midmap)); }
+    { uint32_t m = g_midmap_cap - 1, p = (uint32_t)(((o >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
+      while (g_midmap[p].obj) { if (g_midmap[p].obj == o) return g_midmap[p].id; p = (p + 1) & m; } }
     if (g_nmids == g_mids_cap) { g_mids_cap = g_mids_cap ? g_mids_cap * 2 : 256; g_mids = (MidEnt *)realloc(g_mids, g_mids_cap * sizeof(MidEnt)); }
     uint32_t id = (uint32_t)(g_nmids + 1);
     g_mids[g_nmids].obj = o; g_mids[g_nmids].id = id; g_mids[g_nmids].emitted_frame = 0; g_nmids++;
+    midmap_put(o, id);
     return id;
+}
+static void midmap_put(uint64_t obj, uint32_t id) {
+    if ((g_midmap_n + 1) * 10 > g_midmap_cap * 6) {
+        uint32_t nc = g_midmap_cap * 2; void *n2 = calloc(nc, sizeof(*g_midmap));
+        for (uint32_t i = 0; i < g_midmap_cap; i++) if (g_midmap[i].obj) { uint32_t q = (uint32_t)(((g_midmap[i].obj >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & (nc - 1); while (((typeof(*g_midmap) *)n2)[q].obj) q = (q + 1) & (nc - 1); ((typeof(*g_midmap) *)n2)[q] = g_midmap[i]; }
+        free(g_midmap); g_midmap = (typeof(*g_midmap) *)n2; g_midmap_cap = nc;
+    }
+    uint32_t m = g_midmap_cap - 1, p = (uint32_t)(((obj >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
+    while (g_midmap[p].obj) p = (p + 1) & m;
+    g_midmap[p].obj = obj; g_midmap[p].id = id; g_midmap_n++;
 }
 static uint32_t mat_ref(uint64_t mat_obj) {   /* material slot reference: asset or 0x80000000|mid_id (pointer-cached) */
     typedef struct { uint64_t obj; uint32_t val; } MRef;
@@ -681,8 +701,10 @@ static void emit_env_record(Buf *out, uint64_t o, const char **fields, int asset
 static int64_t g_snap_seq;
 volatile uint32_t g_snap_i;   /* debug: current object index during the snapshot walk */
 volatile uint32_t g_snap_stage;
-static double g_stg_ms[16]; static LARGE_INTEGER g_stg_t; static int g_stg_on; static double g_qpf = 0.0;
-#define STG(x) do { if (g_stg_on) { LARGE_INTEGER _n; QueryPerformanceCounter(&_n); if (!g_qpf) { LARGE_INTEGER _f; QueryPerformanceFrequency(&_f); g_qpf = (double)_f.QuadPart; } g_stg_ms[g_snap_stage & 15] += 1000.0 * (double)(_n.QuadPart - g_stg_t.QuadPart) / g_qpf; g_stg_t = _n; } g_snap_stage = (x); } while (0)
+static double g_stg_ms[32]; static LARGE_INTEGER g_stg_t; static int g_stg_on; static double g_qpf = 0.0;
+static int g_stg_env = 1;   /* TMW_STAGES=0 disables the per-stage timers (default on until the Quest overhead is known) */
+static int g_log_snap, g_log_all;   /* snapshot summary lines: first 10, every 100th, keyframes, check runs; TMW_SNAP_LOG=1 = every snapshot */
+#define STG(x) do { if (g_stg_on) { LARGE_INTEGER _n; QueryPerformanceCounter(&_n); if (!g_qpf) { LARGE_INTEGER _f; QueryPerformanceFrequency(&_f); g_qpf = (double)_f.QuadPart; } g_stg_ms[g_snap_stage & 31] += 1000.0 * (double)(_n.QuadPart - g_stg_t.QuadPart) / g_qpf; g_stg_t = _n; } g_snap_stage = (x); } while (0)
 
 /* ---- world clock + FX age tracking ---- */
 static uint64_t g_snap_world;      /* persistent UWorld, set by the exporter when found (patched mode) */
@@ -732,7 +754,8 @@ static float fx_age_s(uint32_t eid, int active, double now, uint32_t *epoch_out)
 }
 
 /* ---- class -> hot is_a bitmask cache (the per-object class checks were the bulk of the delta frame time) ---- */
-enum { CI_SCENE = 1, CI_PRIM = 2, CI_SKINNED = 4, CI_STATICMESH = 8, CI_ISM = 16, CI_LIGHTBASE = 32, CI_NIAGARA = 64, CI_CASCADE = 128, CI_DECAL = 256, CI_CAPTURE = 512, CI_WIDGETCOMP = 1024, CI_MID = 2048, CI_MPC = 4096, CI_PPV = 8192, CI_PCM = 16384, CI_LSTREAM = 32768, CI_WIDGET = 65536, CI_ACTOR = 131072 };
+enum { CI_SCENE = 1, CI_PRIM = 2, CI_SKINNED = 4, CI_STATICMESH = 8, CI_ISM = 16, CI_LIGHTBASE = 32, CI_NIAGARA = 64, CI_CASCADE = 128, CI_DECAL = 256, CI_CAPTURE = 512, CI_WIDGETCOMP = 1024, CI_MID = 2048, CI_MPC = 4096, CI_PPV = 8192, CI_PCM = 16384, CI_LSTREAM = 32768, CI_WIDGET = 65536, CI_ACTOR = 131072,
+       CI_LEVEL = 262144, CI_FOG = 524288, CI_SKY = 1048576, CI_DIRLIGHT = 2097152, CI_SPOTLIGHT = 4194304, CI_RECTLIGHT = 8388608 };
 static struct { uint64_t cls, mask; } *g_ci; static uint32_t g_ci_cap, g_ci_n;
 static uint64_t cls_info(uint64_t cls) {
     if (!g_ci_cap) { g_ci_cap = 2048; g_ci = (void *)calloc(g_ci_cap, sizeof(*g_ci)); }
@@ -752,7 +775,13 @@ static uint64_t cls_info(uint64_t cls) {
       if (class_chain_has(cls, "PlayerCameraManager", 64)) mm |= CI_PCM;
       if (class_chain_has(cls, "LevelStreaming", 64)) mm |= CI_LSTREAM;
       if (class_chain_has(cls, "UserWidget", 64)) mm |= CI_WIDGET;
-      if (class_chain_has(cls, "Actor", 64)) mm |= CI_ACTOR; }
+      if (class_chain_has(cls, "Actor", 64)) mm |= CI_ACTOR;
+      if (!strcmp(nm, "Level")) mm |= CI_LEVEL;
+      if (class_chain_has(cls, "ExponentialHeightFogComponent", 64)) mm |= CI_FOG;
+      if (class_chain_has(cls, "SkyLightComponent", 64)) mm |= CI_SKY;
+      if (class_chain_has(cls, "DirectionalLightComponent", 64)) mm |= CI_DIRLIGHT;
+      if (class_chain_has(cls, "SpotLightComponent", 64)) mm |= CI_SPOTLIGHT;
+      if (class_chain_has(cls, "RectLightComponent", 64)) mm |= CI_RECTLIGHT; }
     if (class_chain_has(cls, "SceneComponent", 64)) {
         mm |= CI_SCENE;
         if (class_chain_has(cls, "PrimitiveComponent", 64)) mm |= CI_PRIM;
@@ -807,11 +836,11 @@ static int whash_add(uint64_t o) {   /* 1 = already there */
     g_whash[p] = o; return 0;
 }
 static void walk_push_dedup(uint64_t o) { if (!whash_add(o)) walk_push(o); }
-static int vobj(uint64_t p, const char *must_has) {
+static int vobj_m(uint64_t p, uint64_t mask) {   /* valid object; mask = CI_* bits that its class must have (0 = any) */
     if (!p || (p & 7) || !valid_addr(p)) return 0;
     if (obj_flags(p) & 0x30) return 0;
     uint64_t c = obj_class(p); if (!c || !valid_addr(c)) return 0;
-    if (must_has && !class_chain_has(c, must_has, 64)) return 0;
+    if (mask && !(cls_info(c) & mask)) return 0;
     return 1;
 }
 static int discover_level_actors(uint64_t level) {
@@ -825,7 +854,7 @@ static int discover_level_actors(uint64_t level) {
         int ok = 1;
         for (int k = 0; k < n; k++) {
             uint64_t a = 0; memcpy(&a, (void *)(uintptr_t)(p + (uint64_t)k * 8), 8);
-            if (!vobj(a, "Actor") || obj_outer(a) != level) { ok = 0; break; }
+            if (!vobj_m(a, CI_ACTOR) || obj_outer(a) != level) { ok = 0; break; }
         }
         if (ok) return (int)off;
     }
@@ -838,7 +867,7 @@ static void push_array(uint64_t base, uint32_t off) {
     if (!p || n <= 0 || n > 4096 || !rd_ok(p, (size_t)n * 8)) return;
     for (int k = 0; k < n; k++) {
         uint64_t x = 0; memcpy(&x, (void *)(uintptr_t)(p + (uint64_t)k * 8), 8);
-        if (vobj(x, NULL)) { walk_push_dedup(x); g_walk_comps++; }
+        if (vobj_m(x, 0)) { walk_push_dedup(x); g_walk_comps++; }
     }
 }
 static void actor_components(uint64_t a) {
@@ -857,9 +886,9 @@ static void comp_cache_refresh(void) {
     for (uint32_t i = 0; i < num; i++) {
         uint64_t o = obj_at(i); if (!o || (obj_flags(o) & 0x30)) continue;
         uint64_t c = obj_class(o); if (!c) continue;
-        char nm[128]; strcpy(nm, obj_name(c));
-        if (!strcmp(nm, "MaterialParameterCollection") || !strcmp(nm, "MaterialInstanceDynamic") || class_chain_has(c, "UserWidget", 64) || class_chain_has(c, "LevelStreaming", 64)) { if (g_slow_n < 4096) g_slow[g_slow_n++] = o; continue; }
-        if (class_chain_has(c, "SceneComponent", 64)) {
+        uint64_t m = cls_info(c);   /* cached per class pointer (was obj_name() + class-chain strcmp walks for all ~67k objects: 41 ms PC / 149 ms Quest) */
+        if (m & (CI_MPC | CI_MID | CI_WIDGET | CI_LSTREAM)) { if (g_slow_n < 4096) g_slow[g_slow_n++] = o; continue; }
+        if (m & CI_SCENE) {
             if (g_ccache_n == g_ccache_cap) { g_ccache_cap = g_ccache_cap ? g_ccache_cap * 2 : 8192; g_ccache = (uint64_t *)realloc(g_ccache, g_ccache_cap * 8); }
             g_ccache[g_ccache_n++] = o;
         }
@@ -880,7 +909,7 @@ static void walk_build(void) {
                 from_obj = 0;
                 for (int li = 0; li < ln; li++) {
                     uint64_t level = 0; memcpy(&level, (void *)(uintptr_t)(lp + (uint64_t)li * 8), 8);
-                    if (!vobj(level, "Level")) continue;
+                    if (!vobj_m(level, CI_LEVEL)) continue;
                     if (g_lvl_actors_off < 0) { g_lvl_actors_off = discover_level_actors(level); if (!g_walk_logged) logf_("walk: ULevel::Actors offset = 0x%x", g_lvl_actors_off); }
                     if (g_lvl_actors_off < 0) { from_obj = 1; break; }
                     uint64_t ap = 0; int32_t an = 0;
@@ -889,7 +918,7 @@ static void walk_build(void) {
                     if (!ap || an < 0 || an > 20000 || (an && !rd_ok(ap, (size_t)an * 8))) continue;
                     for (int ai = 0; ai < an; ai++) {
                         uint64_t a = 0; memcpy(&a, (void *)(uintptr_t)(ap + (uint64_t)ai * 8), 8);
-                        if (!vobj(a, "Actor")) continue;
+                        if (!vobj_m(a, CI_ACTOR)) continue;
                         walk_push_dedup(a); g_walk_actors++;
                         sig = (sig ^ a) * 1099511628211ull;
                         actor_components(a);
@@ -907,12 +936,12 @@ static void walk_build(void) {
         g_actor_sig = sig;
         for (size_t i = 0; i < g_ccache_n; i++) {
             uint64_t c = g_ccache[i];
-            if (!vobj(c, "SceneComponent")) continue;
+            if (!vobj_m(c, CI_SCENE)) continue;
             uint64_t ob = obj_outer(c);
             if (!ob || !valid_addr(ob)) continue;  /* same outer-validity rule as the Stage 1b walk */
-            if (!whash_has(c)) { walk_push_dedup(c); g_walk_cached++; }
+            if (!whash_add(c)) { walk_push(c); g_walk_cached++; }   /* one hash probe (was whash_has + whash_add) */
         }
-        for (size_t i = 0; i < g_slow_n; i++) { uint64_t o = g_slow[i]; if (vobj(o, NULL)) walk_push_dedup(o); }
+        for (size_t i = 0; i < g_slow_n; i++) { uint64_t o = g_slow[i]; if (vobj_m(o, 0)) walk_push_dedup(o); }
     }
     if (!g_walk_logged) { g_walk_logged = 1; logf_("walk: list %u objects (%s) actors=%u props_comps=%u cached_comps=%u slow=%u ccache=%u", (unsigned)g_walk_n, from_obj ? "objects" : "world walk", g_walk_actors, g_walk_comps, g_walk_cached, (unsigned)g_slow_n, (unsigned)g_ccache_n); }
     { static int diffdone; if (!diffdone && !from_obj && getenv("TMW_WALK_DIFF")) { diffdone = 1;
@@ -1187,12 +1216,14 @@ static int g_chk; static uint64_t g_chk_n, g_chk_bad;
 /* decide whether a fully-read entity may go cold and cache the addresses of its three visibility bits */
 static int cold_watch(EntEnt *ee, uint64_t addr, int len) {
     if (ee->w_n >= 32 || len > 32 || !rd_mem(addr, ee->w_b[ee->w_n], (size_t)len)) return 0;
+    ee->w_int[ee->w_n] = (addr >= ee->obj && addr + (uint64_t)len <= ee->obj + (uint64_t)ee->cpsz) ? 1 : 0;
     ee->w_addr[ee->w_n] = addr; ee->w_len[ee->w_n] = (uint8_t)len; ee->w_n++; return 1;
 }
 static int cold_setup(EntEnt *ee, uint64_t o, uint64_t actor, uint16_t kind) {
-    ee->w_n = 0;
+    ee->w_n = 0; ee->cpsz = 0;
     { int32_t cpsz = 0; memcpy(&cpsz, (void *)(uintptr_t)(obj_class(o) + 0x58), 4);
-      if (!g_ctw_off || g_ctw_off + 88 > cpsz || !rd_mem(o + (uint32_t)g_ctw_off, ee->ctw, 88)) return 0; ee->ctw_addr = o + (uint32_t)g_ctw_off; }
+      if (!g_ctw_off || g_ctw_off + 88 > cpsz || !rd_mem(o + (uint32_t)g_ctw_off, ee->ctw, 88)) return 0; ee->ctw_addr = o + (uint32_t)g_ctw_off;
+      if (cpsz > 0 && cpsz < 0x20000) ee->cpsz = (uint32_t)cpsz; else return 0; }
     { const TProp *om = obj_prop(o, "OverrideMaterials");
       if (om) { if (om->type != PT_ARRAY) return 0; uint64_t ad = o + (uint32_t)om->offset, data = 0; int32_t n = 0; rd_mem(ad, &data, 8); rd_mem(ad + 8, &n, 4);
         if (!cold_watch(ee, ad, 12)) return 0; if (n > 0) { if (n > 4 || !cold_watch(ee, data, n * 8)) return 0; } } }
@@ -1221,6 +1252,7 @@ static int cold_setup(EntEnt *ee, uint64_t o, uint64_t actor, uint16_t kind) {
         if (!t[i]) { *m[i] = 0; continue; }                 /* property missing: constant default */
         if (t[i]->type != PT_BOOL || !t[i]->fm) return 0;
         *a[i] = base[i] + (uint32_t)t[i]->offset + t[i]->bo; *m[i] = t[i]->fm;
+        if (i < 2 && (*a[i] < o || *a[i] + 1 > o + (uint64_t)ee->cpsz)) return 0;   /* cold_vis_same reads the component's own bits without a per-bit rd_ok */
     }
     return 1;
 }
@@ -1284,7 +1316,11 @@ static int snap_write(const char *path, int want_keyframe) {
     { static int ce_init; if (!ce_init) { ce_init = 1; char b[16]; g_cold_every = GetEnvironmentVariableA("TMW_COLD_EVERY", b, 16) > 0 ? atoi(b) : 1; if (g_cold_every < 1) g_cold_every = 1;
         g_cold_chk = GetEnvironmentVariableA("TMW_COLD_CHECK", NULL, 0) > 0; logf_("cold tier: every=%d check=%d", g_cold_every, g_cold_chk); } }
     g_cold_skipped = g_cold_full = g_cold_cls = 0; memset(g_mobh, 0, sizeof(g_mobh));
-    logf_("snap_write: start objs=%u", obj_num_now());
+    { static int se_init; if (!se_init) { se_init = 1; char b[8]; g_stg_env = !(GetEnvironmentVariableA("TMW_STAGES", b, 8) > 0 && atoi(b) == 0);
+        g_log_all = GetEnvironmentVariableA("TMW_SNAP_LOG", NULL, 0) > 0; } }
+    g_logf_ms = 0;
+    g_log_snap = g_log_all || g_frame_ctr < 10;
+    if (g_log_all) logf_("snap_write: start objs=%u", obj_num_now());
     uint32_t flags = 0;
     g_cur_frame = ++g_frame_ctr;
     sec_reset();
@@ -1299,15 +1335,17 @@ static int snap_write(const char *path, int want_keyframe) {
     }
     if (g_snap_world) g_last_world = g_snap_world;
     g_keyframe = want_keyframe; if (g_keyframe) flags |= TMW_FLAG_KEYFRAME;
+    g_log_snap = g_log_all || g_keyframe || g_frame_ctr <= 10 || (g_frame_ctr % 100) == 0 || g_chk || g_cold_chk;
     struct SnapStats st; memset(&st, 0, sizeof(st));
     double fx_now = world_time_s();
     Buf *S = g_sec;
     TmwViews views; memset(&views, 0, sizeof(views)); int have_cam = 0;
-    LARGE_INTEGER tq0, tq1, tq2, tq15; QueryPerformanceCounter(&tq0); memset(g_stg_ms, 0, sizeof(g_stg_ms)); g_stg_t = tq0; g_stg_on = 1;
-    walk_build();
+    LARGE_INTEGER tq0, tq1, tq2, tq15; QueryPerformanceCounter(&tq0); memset(g_stg_ms, 0, sizeof(g_stg_ms)); g_stg_t = tq0; g_stg_on = g_stg_env; g_snap_stage = 0;
+    walk_build();   /* slot 0 = walk */
     QueryPerformanceCounter(&tq1);
     uint32_t num = (uint32_t)g_walk_n;
     if (getenv("TMW_WALK_CHECK") && !g_walk_logged) { /* debug hook */ }
+    static uint64_t g_mpc_cur[256]; int g_nmpc_cur = 0;
     for (uint32_t i = 0; i < num; i++) {
         g_snap_i = i;
         uint64_t o = g_walk[i]; if (!o) continue;
@@ -1318,7 +1356,7 @@ static int snap_write(const char *path, int want_keyframe) {
             mid_id_of(o); st.mids++;     /* emitted after the walk (new MIDs only, or all on a keyframe) */
             continue;
         }
-        if (ci0 & CI_MPC) { /* MPCs: params read the same way */ continue; }
+        if (ci0 & CI_MPC) { if (g_nmpc_cur < 256) g_mpc_cur[g_nmpc_cur++] = o; continue; }   /* emitted after the walk from this list (was a scan of the whole walk list every snapshot) */
         if (ci0 & CI_PPV) {
             /* metadata + flattened Settings scalars */
             Buf rec = {0}; TmwEnvRecord h; memset(&h, 0, sizeof(h)); h.entity_id = ent_id_of(o);
@@ -1387,7 +1425,14 @@ static int snap_write(const char *path, int want_keyframe) {
         STG(3); if (ci0 & CI_WIDGET) {
             TmwWidget wv; memset(&wv, 0, sizeof(wv));
             wv.widget_id = (uint32_t)(st.widgets + 1);
-            char wcn[256]; strcpy(wcn, cn); wv.class_name_id = asset_id(ASSET_CLASS, wcn);
+            { /* widget class name asset id: cached per class pointer */
+              static struct { uint64_t cls; uint32_t id; } wc[1024];
+              uint32_t h = (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 54) & 1023u, cid = 0;
+              for (int k = 0; k < 1024; k++) { uint32_t q = (h + (uint32_t)k) & 1023u;
+                  if (wc[q].cls == cls) { cid = wc[q].id; break; }
+                  if (!wc[q].cls) { char wcn[256]; strcpy(wcn, cn); cid = asset_id(ASSET_CLASS, wcn); wc[q].cls = cls; wc[q].id = cid; break; } }
+              wv.class_name_id = cid;
+            }
             wv.owner_entity_id = 0; wv.z_order = p_i32(o, "ZOrder", 0);
             wv.visibility = p_u8(o, "Visibility", 0);
             b_put(&S[SEC_WIDGETS], &wv, sizeof(wv)); st.widgets++; g_sec_cnt[SEC_WIDGETS]++;
@@ -1395,14 +1440,16 @@ static int snap_write(const char *path, int want_keyframe) {
         }
         STG(4); uint64_t ci = ci0; if (!(ci & CI_SCENE)) continue;
         g_cold_nd = 0;
+        EntEnt *e0 = NULL;
         if (g_cold_every > 1 && !g_keyframe) {
-            EntEnt *e0 = ent_peek(o);
+            e0 = ent_peek(o);
             if (e0 && e0->cold && ((uint32_t)g_cur_frame + (e0->id & 0xFFFFFu)) % (uint32_t)g_cold_every != 0) {
                 int same = cold_vis_same(e0);
                 if (!g_cold_chk) { if (same) { st.alive++; g_cold_skipped++; continue; } }
                 else if (same) g_cold_nd = 1;      /* check mode: process fully but count what the cold tier would have missed */
             }
         }
+        STG(25);   /* 25 = actor checks + transform read; slot 4 = cold check (ent_peek + cold_vis_same) */
         uint64_t actor = obj_outer(o); if (!actor) continue;
         uint64_t acls = obj_class(actor); if (!acls || !(cls_info(acls) & CI_ACTOR)) continue;
         if (!(p_bool(o, "bVisible", 1) || 1)) continue;
@@ -1421,7 +1468,7 @@ static int snap_write(const char *path, int want_keyframe) {
         }
 
         STG(5); /* classify */
-        EntEnt *ee = ent_of(o); if (!ee) continue;
+        EntEnt *ee = e0 ? e0 : ent_of(o); if (!ee) continue;
         uint32_t eid = ee->id; int ent_new = (ee->spawned_frame == g_cur_frame);
         int is_prim = (ci & CI_PRIM) != 0;
         uint16_t kind = ENT_STATIC_MESH; uint32_t primary = 0;
@@ -1534,6 +1581,7 @@ static int snap_write(const char *path, int want_keyframe) {
           if (ent_new) tr.dyn_flags |= 8u; else if (hx != ee->h_xform) tr.dyn_flags |= 16u;   /* bit3 newly_spawned, bit4 moved_since_last_frame */
           if (g_keyframe || ent_new || hx != ee->h_xform) { if (g_cold_nd && !ent_new) g_miss[1]++; ee->h_xform = hx; b_put(&S[SEC_TRANSFORMS], &tr, sizeof(tr)); g_sec_cnt[SEC_TRANSFORMS]++; st.xforms++; } }
 
+        STG(26);   /* 26 = cold classification + cold_setup; slot 8 = transform */
         /* cold tier classification (static, non-skinned, non-FX); re-evaluated on every full read */
         ee->cold = 0;
         if (g_cold_every > 1) {
@@ -1583,7 +1631,7 @@ static int snap_write(const char *path, int want_keyframe) {
         if (kind == ENT_LIGHT) {
             TmwLight L; memset(&L, 0, sizeof(L)); L.entity_id = eid;
             uint32_t type = 0;
-            if (is_a(o, "DirectionalLightComponent")) type = 1; else if (is_a(o, "SpotLightComponent")) type = 2; else if (is_a(o, "RectLightComponent")) type = 3;
+            if (ci & CI_DIRLIGHT) type = 1; else if (ci & CI_SPOTLIGHT) type = 2; else if (ci & CI_RECTLIGHT) type = 3;
             uint32_t lf = type & 3u;
             if (p_bool(o, "CastShadows", 1)) lf |= TMW_LIGHT_CAST_SHADOWS;
             if (p_bool(o, "bUseInverseSquaredFalloff", 1)) lf |= TMW_LIGHT_INV_SQ_FALLOFF;
@@ -1599,9 +1647,10 @@ static int snap_write(const char *path, int want_keyframe) {
             L.temperature_k = p_f32(o, "Temperature", 0); L.indirect_intensity = p_f32(o, "IndirectLightingIntensity", 1);
             { uint64_t hl = fnv1a(&L, sizeof(L), 1469598103934665603ull); if (g_keyframe || hl != ee->h_light) { if (g_cold_nd) g_miss[2]++; ee->h_light = hl; b_put(&S[SEC_LIGHTS], &L, sizeof(L)); st.lights++; g_sec_cnt[SEC_LIGHTS]++; } }
         }
+        STG(27);   /* 27 = fog/skylight checks; slot 10 = lights */
         /* fog / skylight */
-        if (is_a(o, "ExponentialHeightFogComponent")) { emit_env_record(&S[SEC_ENV_STATE], o, FOG_FIELDS, 0); st.env++; }
-        if (is_a(o, "SkyLightComponent")) { emit_env_record(&S[SEC_ENV_STATE], o, SKY_FIELDS, 0); st.env++; }
+        if (ci & CI_FOG) { emit_env_record(&S[SEC_ENV_STATE], o, FOG_FIELDS, 0); st.env++; }
+        if (ci & CI_SKY) { emit_env_record(&S[SEC_ENV_STATE], o, SKY_FIELDS, 0); st.env++; }
         STG(11); /* decals */
         if (kind == ENT_DECAL) {
             TmwDecal dc; memset(&dc, 0, sizeof(dc)); dc.entity_id = eid; dc.material_id = mat_ref(p_obj(o, "DecalMaterial"));
@@ -1653,30 +1702,31 @@ static int snap_write(const char *path, int want_keyframe) {
     }
 
     if (g_hap_pending) { b_put(&S[SEC_HAPTICS], &g_hap, sizeof(g_hap)); g_sec_cnt[SEC_HAPTICS]++; g_hap_pending = 0; }
-    logf_("snap_write: walk done at obj %u comps=%d", g_snap_i, st.comps); g_snap_i = 0xFFFFFFFFu;
+    STG(14);   /* 14 = walk-done log + ent_sweep */
+    if (g_log_all) logf_("snap_write: walk done at obj %u comps=%d", g_snap_i, st.comps); g_snap_i = 0xFFFFFFFFu;
     QueryPerformanceCounter(&tq15);
     ent_sweep();
+    STG(15);   /* 15 = whole-section hashes (widgets, levels) */
     /* sections that are cheaper to hash whole than per entity: emit only when changed (or on a keyframe) */
     { uint64_t hw = S[SEC_WIDGETS].n ? fnv1a(S[SEC_WIDGETS].p, S[SEC_WIDGETS].n, 1469598103934665603ull) : 0;
       if (!g_keyframe && hw == g_h_widgets) { S[SEC_WIDGETS].n = 0; g_sec_cnt[SEC_WIDGETS] = 0; } else g_h_widgets = hw; }
     { uint64_t hl2 = S[SEC_LEVELS].n ? fnv1a(S[SEC_LEVELS].p, S[SEC_LEVELS].n, 1469598103934665603ull) : 0;
       if (!g_keyframe && hl2 == g_h_levels) { S[SEC_LEVELS].n = 0; g_sec_cnt[SEC_LEVELS] = 0; } else g_h_levels = hl2; }
-    /* MPCs (usually none or few; from the slow list part of the walk list) */
-    for (uint32_t i = 0; i < num; i++) {
-        uint64_t o = g_walk[i]; if (!o || (obj_flags(o) & 0x30)) continue;
-        uint64_t c2 = obj_class(o); if (!c2) continue;
-        if (cls_info(c2) & CI_MPC) { emit_mid_params(o, SEC_MPCS, &S[SEC_MPCS]); g_sec_cnt[SEC_MPCS]++; }
-    }
+    STG(16);   /* 16 = MPC params (collected in the main loop) */
+    for (int i = 0; i < g_nmpc_cur; i++) { emit_mid_params(g_mpc_cur[i], SEC_MPCS, &S[SEC_MPCS]); g_sec_cnt[SEC_MPCS]++; }
+    STG(17);   /* 17 = MID loop */
     /* MID params: new MIDs only (all on a keyframe) */
     for (int i = 0; i < g_nmids; i++) {
         if (!g_keyframe && g_mids[i].emitted_frame != 0) continue;   /* already declared earlier */
         emit_mid_params(g_mids[i].obj, SEC_MIDS, &S[SEC_MIDS]); g_sec_cnt[SEC_MIDS]++; g_mids[i].emitted_frame = g_cur_frame;
     }
+    STG(18);   /* 18 = views + assets_build_decl */
 
     /* views + levels already built; assemble */
     if (have_cam) { b_put(&S[SEC_VIEWS], &views, sizeof(views)); g_sec_cnt[SEC_VIEWS] = 1; }
     assets_build_decl();
     g_sec[SEC_ASSET_DECL] = g_sec_asset;
+    STG(19);   /* 19 = section table + blob alloc + section copies */
 
     TmwSectionEntry ents[24]; int nent = 0;
     size_t total = sizeof(TmwFrameHeader) + 24 * sizeof(TmwSectionEntry);
@@ -1702,26 +1752,30 @@ static int snap_write(const char *path, int want_keyframe) {
     memcpy(blob, &h, sizeof(h));
     memcpy(blob + sizeof(h), ents, (size_t)nent * sizeof(TmwSectionEntry));
     for (int k = 0; k < nent; k++) memcpy(blob + ents[k].offset, g_sec[ents[k].type].p, ents[k].byte_size);
+    STG(20);   /* 20 = crc32 over the blob */
     h.crc32 = crc32_buf(blob + sizeof(h), total - sizeof(h));
     memcpy(blob, &h, sizeof(h));
-
+    STG(21);   /* 21 = shm_publish + tcp_publish */
     shm_publish(blob, total, (uint64_t)g_cur_frame);
     tcp_publish(blob, total, (uint64_t)g_cur_frame);
+    STG(22);   /* 22 = snapshot file write (only when a path was given) */
     FILE *f = NULL; int ok = 1;
     if (path && path[0]) { f = fopen(path, "wb"); if (f) { ok = fwrite(blob, 1, total, f) == total; fclose(f); } else ok = 0; }
+    STG(23);   /* 23 = free(blob) */
     free(blob);
+    STG(24);   /* 24 = end (timers still on) */
     QueryPerformanceCounter(&tq2); g_stg_on = 0; g_oc_on = 0;
-    { char sb[256]; int sl = 0; for (int k = 0; k < 16; k++) if (g_stg_ms[k] >= 0.5) sl += snprintf(sb + sl, sizeof(sb) - sl, " s%d=%.1f", k, g_stg_ms[k]); logf_("snap stages ms:%s", sb); }
+    if (g_log_snap && g_stg_env) { char sb[512]; int sl = 0; for (int k = 0; k < 32; k++) if (g_stg_ms[k] >= 0.05) sl += snprintf(sb + sl, sizeof(sb) - sl, " s%d=%.1f", k, g_stg_ms[k]); logf_("snap stages ms:%s logf=%.1f", sb, g_logf_ms); }
     if (g_cold_every > 1 && g_keyframe) { static const char *kn[6] = { "static", "ism", "light", "skel", "fx", "other" };
         for (int k = 0; k < 6; k++) logf_("mobility %s: Static=%llu Stationary=%llu Movable=%llu other=%llu (cold setup failed: %llu)", kn[k], (unsigned long long)g_mobh[k][0], (unsigned long long)g_mobh[k][1], (unsigned long long)g_mobh[k][2], (unsigned long long)g_mobh[k][3], (unsigned long long)(k < 3 ? g_cold_fail[k] : 0)); }
-    if (g_cold_every > 1) logf_("cold tier: skipped=%llu full=%llu newly_cold=%llu | would-miss(cum) spawn=%llu xform=%llu light=%llu decal=%llu ism=%llu cpd=%llu", (unsigned long long)g_cold_skipped, (unsigned long long)g_cold_full, (unsigned long long)g_cold_cls,
+    if (g_cold_every > 1 && g_log_snap) logf_("cold tier: skipped=%llu full=%llu newly_cold=%llu | would-miss(cum) spawn=%llu xform=%llu light=%llu decal=%llu ism=%llu cpd=%llu", (unsigned long long)g_cold_skipped, (unsigned long long)g_cold_full, (unsigned long long)g_cold_cls,
         (unsigned long long)g_miss[0], (unsigned long long)g_miss[1], (unsigned long long)g_miss[2], (unsigned long long)g_miss[3], (unsigned long long)g_miss[4], (unsigned long long)g_miss[5]);
     if (g_chk) logf_("cache check: ids compared=%llu bad=%llu | find_prop compared=%llu bad=%llu | obj_class compared=%llu bad=%llu", (unsigned long long)g_chk_n, (unsigned long long)g_chk_bad,
         (unsigned long long)g_chk_fp_n, (unsigned long long)g_chk_fp_bad, (unsigned long long)g_chk_oc_n, (unsigned long long)g_chk_oc_bad);
-    { LARGE_INTEGER fq; QueryPerformanceFrequency(&fq);
+    if (g_log_snap) { LARGE_INTEGER fq; QueryPerformanceFrequency(&fq);
       double ms_walk = 1000.0 * (double)(tq1.QuadPart - tq0.QuadPart) / (double)fq.QuadPart, ms_all = 1000.0 * (double)(tq2.QuadPart - tq0.QuadPart) / (double)fq.QuadPart, ms_loop = 1000.0 * (double)(tq15.QuadPart - tq1.QuadPart) / (double)fq.QuadPart;
-      logf_("snapshot %s: %zu bytes ok=%d %s frame=%u | emitted comps=%d alive=%d xform=%d skel=%d | live skinned=%d niagara=%d cascade=%d lights=%d decals=%d widgets=%d mids=%d levels=%d env=%d ism=%d caps=%d assets=%d envprops=%u | walk %.1f loop %.1f total %.1f ms",
-          path, total, ok, g_keyframe ? "KEYFRAME" : "delta", g_cur_frame, st.comps, st.alive, st.xforms, st.skels, st.skinned, st.niagara, st.cascade, st.lights, st.decals, st.widgets, st.mids, st.levels, st.env, st.ism, st.caps, g_nassets, st_env_props, ms_walk, ms_loop, ms_all); }
+      logf_("snapshot %s: %zu bytes ok=%d %s frame=%u | emitted comps=%d alive=%d xform=%d skel=%d | live skinned=%d niagara=%d cascade=%d lights=%d decals=%d widgets=%d mids=%d levels=%d env=%d ism=%d caps=%d assets=%d envprops=%u | walk %.1f loop %.1f total %.1f ms logf_total=%.1f",
+          (path && path[0]) ? path : "(stream)", total, ok, g_keyframe ? "KEYFRAME" : "delta", g_cur_frame, st.comps, st.alive, st.xforms, st.skels, st.skinned, st.niagara, st.cascade, st.lights, st.decals, st.widgets, st.mids, st.levels, st.env, st.ism, st.caps, g_nassets, st_env_props, ms_walk, ms_loop, ms_all, g_logf_ms); }
     return ok;
 }
 

@@ -36,11 +36,16 @@ static HANDLE g_log_fd;
 static volatile LONG g_inited;
 
 /* ------------------------------------------------------------------ logging */
+static double g_logf_ms, g_logf_qpf;   /* time spent inside logf_ (file write + fflush), reported per snapshot */
 static void logf_(const char *fmt, ...) {
     if (!g_log) return;
+    LARGE_INTEGER t0, t1; QueryPerformanceCounter(&t0);
     va_list ap; va_start(ap, fmt);
     vfprintf(g_log, fmt, ap); va_end(ap);
     fputc('\n', g_log); fflush(g_log);
+    QueryPerformanceCounter(&t1);
+    if (!g_logf_qpf) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_logf_qpf = (double)f.QuadPart; }
+    g_logf_ms += 1000.0 * (double)(t1.QuadPart - t0.QuadPart) / g_logf_qpf;
 }
 
 static void open_log(void) {
@@ -526,34 +531,42 @@ static void sampler_start(DWORD tid) {
 }
 
 static uint32_t g_snap_seq_act;
-static void snap_now(uint64_t n, uint32_t seq) {
+static uint64_t g_snap_ms, g_snap_next_ms;   /* TMW_SNAP_MS: wall-clock cadence (Quest ticks are not 72 Hz in nullrhi) */
+static int g_snap_files = -1;   /* TMW_SNAP_FILES=1: keep writing a .tmwsnap file per snapshot in continuous mode */
+static void snap_now(uint64_t n, uint32_t seq, int oneshot) {
     if (g_want_sample) { ss_dump(0); g_sampling_stop = 1; }
+    if (g_snap_files < 0) { wchar_t fb[8]; g_snap_files = GetEnvironmentVariableW(L"TMW_SNAP_FILES", fb, 8) > 0 && fb[0] == L'1'; }
     wchar_t env[MAX_PATH * 2], path[MAX_PATH * 4];
     int have_path = GetEnvironmentVariableW(L"TMW_SNAP_PATH", env, MAX_PATH * 2) > 0;
-    if (have_path) wcscpy(path, env);
+    int continuous = (g_snap_every || g_snap_ms) && !oneshot;
+    int transport = g_shm != NULL || g_tcp_listen != INVALID_SOCKET;
+    if (continuous && transport && !g_snap_files) path[0] = 0;   /* continuous + transport: stream only (a file per snapshot on the device sdcard cost 9-19 ms) */
+    else if (have_path) wcscpy(path, env);
     else if (g_snap_every && g_shm) path[0] = 0;   /* continuous mode + shared-memory slot: no files */
     else {
         GetModuleFileNameW(g_self, path, MAX_PATH * 2);
         wchar_t *s = wcsrchr(path, L'\\'); if (s) *(s + 1) = 0;
         wchar_t wn[64]; swprintf(wn, 64, L"frame_%llu.tmwsnap", (unsigned long long)n); wcscat(path, wn);
     }
-    char an[MAX_PATH * 4]; wcstombs(an, path, sizeof(an));
-    if (seq > 1 && have_path) {
-        char *dot = strrchr(an, '.'); if (dot) snprintf(dot, 24, "_%u.tmwsnap", seq);
+    char an[MAX_PATH * 4]; an[0] = 0;
+    if (path[0]) {
+        wcstombs(an, path, sizeof(an));
+        if (seq > 1 && have_path) {
+            char *dot = strrchr(an, '.'); if (dot) snprintf(dot, 24, "_%u.tmwsnap", seq);
+        }
     }
     snap_write(an, g_snap_seq_act <= 1 || g_snap_always_kf || g_fb_req_keyframe || (g_keyframe_every && (g_snap_seq_act % (uint32_t)g_keyframe_every) == 0));
     g_fb_req_keyframe = 0;
     g_fb_last_sent = (uint64_t)g_cur_frame;
-    logf_("snapshot written at tick %llu (seq %u)", (unsigned long long)n, seq);
+    if (g_log_snap) logf_("snapshot written at tick %llu (seq %u)", (unsigned long long)n, seq);
 }
 static uint64_t g_snap_at_ms; static int g_snap_done;
-static uint64_t g_snap_ms, g_snap_next_ms;   /* TMW_SNAP_MS: wall-clock cadence (Quest ticks are not 72 Hz in nullrhi) */
 static void posttick(uint64_t n) {
-    for (int k = 0; k < g_n_snap_frames; k++) if (n == g_snap_frames[k]) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }
-    if (g_snap_every && g_world && (n % g_snap_every) == 0) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }   /* only once the live world is resolved (not L_StartupLoading) */
-    if (g_snap_ms && g_world) { uint64_t now = GetTickCount64(); if (now >= g_snap_next_ms) { g_snap_next_ms = now + g_snap_ms; g_snap_seq_act++; snap_now(n, g_snap_seq_act); } }
-    if (g_snap_frame && n == g_snap_frame) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; }
-    else if (!g_snap_done && g_snap_at_ms && GetTickCount64() >= g_snap_at_ms) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; if (g_n_snap_frames) g_snap_at_ms = 0; }
+    for (int k = 0; k < g_n_snap_frames; k++) if (n == g_snap_frames[k]) { g_snap_seq_act++; snap_now(n, g_snap_seq_act, 1); }
+    if (g_snap_every && g_world && (n % g_snap_every) == 0) { g_snap_seq_act++; snap_now(n, g_snap_seq_act, 0); }   /* only once the live world is resolved (not L_StartupLoading) */
+    if (g_snap_ms && g_world) { uint64_t now = GetTickCount64(); if (now >= g_snap_next_ms) { g_snap_next_ms = now + g_snap_ms; g_snap_seq_act++; snap_now(n, g_snap_seq_act, 0); } }
+    if (g_snap_frame && n == g_snap_frame) { g_snap_seq_act++; snap_now(n, g_snap_seq_act, 1); g_snap_done = 1; }
+    else if (!g_snap_done && g_snap_at_ms && GetTickCount64() >= g_snap_at_ms) { g_snap_seq_act++; snap_now(n, g_snap_seq_act, 1); g_snap_done = 1; if (g_n_snap_frames) g_snap_at_ms = 0; }
     if ((n % 600) == 0) logf_("tick %llu", (unsigned long long)n);
 }
 

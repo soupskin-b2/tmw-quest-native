@@ -22,7 +22,7 @@ def main():
     scene = next((x for x in rest if "=" not in x), "potboy_valley")
     extra = [x for x in rest if "=" in x]
     dll = Path(os.environ.get("EXP_DLL", ROOT / "out/hybrid/tmw_export.dll")); launch = ROOT / "out/hybrid/tmw_launch.exe"
-    out = ROOT / ".oak/tmp/temp8/expb"; out.mkdir(parents=True, exist_ok=True)
+    out = Path(os.environ.get("EXP_OUT", ROOT / ".oak/tmp/temp9/expb")); out.mkdir(parents=True, exist_ok=True)
     log = out / (tag + ".log")
     for p in out.glob(tag + "*"): p.unlink()
     hd._ensure_desktop(); uhg.kill_game()
@@ -36,7 +36,7 @@ def main():
             f.write("\n[SystemSettings]\nfx.NiagaraAllowGPUParticles=0\nfx.NiagaraAllowComputeShaders=0\n")
         if scene == "menu": shutil.copy2(cpt.BAK_PATH, cpt.SAVE_PATH)
         else: cpt.patch_save_tag(cpt.CHECKPOINTS[scene][0])
-        env = dict(os.environ, TMW_EXPORT_LOG=str(log), TMW_SNAP_MS="33", TMW_SNAP_EVERY="0", TMW_SNAP_PATH=str(out / (tag + ".tmwsnap")))
+        env = dict(os.environ, TMW_EXPORT_LOG=str(log), TMW_SNAP_MS="33", TMW_SNAP_EVERY="0", TMW_SNAP_PATH=str(out / (tag + ".tmwsnap")), TMW_SNAP_LOG="1")
         for kv in extra:
             k, v = kv.split("=", 1); env[k] = v
         cmd = [str(launch), "--desktop", hd.DESKTOP_NAME, "--inject", str(dll), str(uhg.SHIPPING), "TheMidnightWalk", "-dx11",
