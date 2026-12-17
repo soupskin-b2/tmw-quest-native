@@ -12,6 +12,7 @@
 | `reference/PLAN_BRANCH_B.md` | architecture, stages, open design items, order of work |
 | `reference/STATE_CONTRACT.md` | per-frame snapshot + feedback contract (normative) |
 | `reference/TOOLS.md` | what every script does, how to run PC/Quest benches |
+| `reference/PARITY_FRAMEWORK.md` | spec for the per-component parity checks + lossy-change review cards (session 08) |
 | `reference/DEVICE.md` | headset rules (read before touching it) |
 | `sessions/NN_*/` | history: `SESSION.md` log, `HANDOFF.md`/`RESULTS.md` when present. Never rewrite |
 
