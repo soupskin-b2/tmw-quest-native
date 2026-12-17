@@ -86,6 +86,19 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
   (tick-option histogram, recently rendered, LastRenderTime moving, pose arrays changing), and differences
   against the reference run.
 
+## Exporter bench and session 07 tools
+- `python scripts/pc/exp_bench.py <tag> <secs> <scene=potboy_valley> [KEY=VAL...]`: PC benchmark of `tmw_export.dll` in a
+  checkpoint (hidden desktop; patches and always restores Engine.ini / GameUserSettings.ini / Slot01.sav; no pyc).
+  `EXP_DLL=<abs path>` tests another build. Prints keyframe/delta ms, stage histogram, would-miss counters; log in
+  `.oak/tmp/temp8/expb/<tag>.log`. Run it as a background TASK.
+- Exporter env / `tmw_export.cfg` additions: `TMW_CHECK_CACHE=1` (recompute caches the slow way, log mismatches),
+  `TMW_COLD_EVERY=N` (cold tier, default 1 = off), `TMW_COLD_CHECK=1` (count what the cold tier would miss).
+- `scripts/h1_coexist.sh <tag> <secs> ...` (app and UE together; `PKG`, `APP_ARGS` env), `scripts/ue_mem.sh <tag> <secs>` (UE
+  alone + memory samples), `scripts/probe_amph.sh` (per-process memory of Amphora/Wine), `scripts/smaps_app.sh` (smaps of
+  the app by mapping; pushed to `/data/local/tmp`), `scripts/make_hybrid_copy.sh` (robocopy of the remake into `godot_hybrid/`).
+- Hybrid app: `godot_hybrid/tools/export_hybrid_apk.sh`, `split_level_loader.py`, `verify_level_split.py`, `compare_level_split.sh`,
+  `mem_compare_pc.sh`.
+
 ## Hybrid (Branch B), Quest (B2)
 - `scripts/quest_hybrid.sh <tag> tick:N|every:N [wait_s] [KEY=VAL...]`: pushes `out/hybrid/*` + game args, runs
   via `q.sh start`, waits `wait_s` s, pulls `export.log` + `snap.tmwsnap` into `captures/quest/<tag>/`, ends the

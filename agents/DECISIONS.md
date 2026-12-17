@@ -1,0 +1,56 @@
+# DECISIONS (one entry per decision; newest last; never rewrite an entry - supersede it with a new one)
+
+Format: **ID - title** (who, when) - decision. Why. Evidence. Status.
+
+**D-001 - Hybrid architecture: UE is the authority, Godot only renders** (user + sessions 03-06, 12-16)
+The unmodified exe runs all game behaviour in `nullrhi_render`; Godot renders from the snapshot stream and feeds back
+visibility + XR input. Why: the exe's own renderer cost 282 ms GPU/frame under DXVK/Turnip (geometry floor 75 ms) and a
+standalone port cannot guarantee identical behaviour. Evidence: `sessions/04_*/RESULTS.md` (D1), `sessions/06_*/B1_RESULTS.md`,
+`reference/STATE_CONTRACT.md`. Status: active.
+
+**D-002 - Hard targets** (user) Native 1680x1760/eye, 72 Hz, no AppSW/reprojection. Visuals as close to PCVR as
+possible: lossless first, then small labelled lossy changes, each approved by the user. Status: active.
+
+**D-003 - No interpolation or extrapolation** (user, 12-17) Everything native at the rate a normal game would run.
+The only latency measure in scope: Godot reads the live head pose every vsync and draws the latest UE snapshot. Status: active.
+
+**D-004 - Keep the remake and strip its runtime logic; do not rewrite** (user, 12-17)
+Rewrite rejected: it would discard extracted levels, materials and shaders and would not fix exactness. Replace single
+systems only where measured wrong/too slow, with the remake as reference. Status: active.
+
+**D-005 - Hybrid build is a separate copy: `godot_hybrid/` (nested git repo, outer repo ignores it)** (user, 12-17)
+Source: `the_midnight_walk` @ `0fa3ab0` + 476 uncommitted files (`ORIGIN_COMMIT.txt`, `ORIGIN_DIRTY_FILES.txt`).
+`project/assets` is a junction to the remake's assets (never delete through it). RenderDoc-injection helper scripts were
+deliberately not copied. Status: active.
+
+**D-006 - Split first, then strip** (user, 12-17) `spark_slice.gd` (6779 lines, the whole level loader) became a
+13-module `extends` chain under `project/level/` (blocks moved verbatim; verified: every block byte-identical in one
+module; Potboy Valley node tree 19424 nodes, 0 diff). Then `--hybrid` strips live runtime, flow graphs, collision.
+Evidence: SESSION.md 04:50 and 05:05 entries, `godot_hybrid/tools/verify_level_split.py`. Status: done (strip step 1).
+
+**D-007 - Own Android package `com.local.tmwhybrid`** (quick, 12-17) So the remake install stays untouched for A/B.
+Costs: packs must be copied/chmod 644 on the device. Status: active.
+
+**D-008 - Exporter optimisations: lossless by construction, verified by recomputation; cold tier opt-in** (quick, 12-17)
+Every cache is keyed on raw object identity (FName/outer/class pointers) and re-validated each snapshot;
+`TMW_CHECK_CACHE=1` recomputes the slow way (8.4M id, 96M property, 86M class comparisons: 0 mismatches). The cold tier
+(`TMW_COLD_EVERY=N`) skips full reads of unchanged static components but watches raw bytes; `TMW_COLD_CHECK=1` counts
+misses (0 in 1956 snapshots, idle scene only). Default stays OFF until validated in motion. Evidence: commits `0a0ddc8`,
+`d435b19`; SESSION.md 06:40. Status: active.
+
+**D-009 - Advisor (Gemini "Neon") advice is advisory** (user allowed, 12-17) Adopted: strip at build/load time not just
+tick time; measure RAM owners first; bind Godot sublevel residency to UE streaming; C++ batch driver only if the GDScript
+apply loop > ~1.5 ms. Not adopted (unverified): BCn->RGBA8 texture guess, 18-25 ms GPU guess, BIND_IMPORTANT service.
+Evidence: `.oak/tmp/temp8/gemini_resp7.txt` (scratch, not committed). Status: closed.
+
+**D-010 - Bulk work goes to the swe-main swarm** (user, 12-17) Up to 10 agents (GitHub `soupskin-b2/swe-main`).
+Reserved for per-component parity checks and dynamic-state driver features; mechanical splits stay with a script. Status: available, unused.
+
+**D-011 - Parity is checked per component with maths, plus human review of lossy changes** (user, 12-17)
+Full-screenshot parity alone is rejected ("stupid in design at its core"). Framework and review cards are NOT built. Status: open requirement.
+
+## Retractions (kept so nobody repeats them)
+- R-1 "Memory wall: app + UE do not fit in RAM": wrong. UE is ~0.93 GB PSS; the earlier 2.9 GB was a system delta.
+- R-2 "State stream stalls after 13-20 s": wrong. The last frame coincides with UE being stopped; UE boots in ~80 s.
+- R-3 "Pure renderer is a new idea": no, it is the existing contract (`STATE_CONTRACT.md`); the remake build simply never stripped its logic.
+- Real limit found instead: exporter cost per snapshot (180-260 ms on Quest at the time), now 32-62 ms.

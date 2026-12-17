@@ -41,6 +41,14 @@ Patched mode (`TMW_EXPORT_PATCHED=1`), all in `tmw_export.c` / `tmw_snap.h`:
   `TMW_SNAP_FRAME` / `TMW_SNAP_DELAY_S` for scripted tests, `TMW_SNAP_ALWAYS_KEYFRAME=1`.
 - Timings on potboy_valley (PC): keyframe ~290 ms (4163 comps, 4678 assets), delta ~115 ms (walk 3 ms; 7 KB blob).
   The snapshot summary line logs `walk/loop/total ms` and `snap stages ms:` (per-stage histogram, s0..s15).
+- **Session 07 performance work** (all lossless unless noted; PC delta 80 -> 10 ms, Quest 208-246 -> 42-62 ms): class-cache hash
+  map, `(class,name)` property front cache, per-snapshot `obj_class` memo, per-class type bits, per-entity/per-object
+  cached asset ids (validated by FName+outer+class), last-hit region in `rd_ok`. `TMW_CHECK_CACHE=1` recomputes everything
+  the slow way and logs `cache check: ... bad=0`. **Cold tier** (opt-in `TMW_COLD_EVERY=N`): static/plain components are fully
+  re-read every N snapshots (staggered by entity slot); in between raw watches (visibility bits, ComponentToWorld, render
+  flags, materials, mesh, ISM/custom-primitive headers, identity keys) force an immediate full read on any change.
+  `TMW_COLD_CHECK=1` processes everything and logs `cold miss:` + `would-miss` counters (0 in Potboy Valley idle).
+  Remaining cost outside the component loop: see `agents/sessions/07_*/HANDOFF.md` 3.1.
 - `viewloc_fill()` finds `UWorld::ViewLocationsRenderedLastFrame` (UWorld+0x110) empty under nullrhi_render
   (`data=0 num=0 max=0`, nothing allocates it) and leaves it alone: the slot cannot be grown without the engine's
   allocator. Persistent_Background_Objects still loads because the exporter calls `UpdateLevelStreaming` itself.

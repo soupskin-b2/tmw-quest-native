@@ -70,7 +70,21 @@ and needs the user's review. Anything that changes game behaviour vs the shipped
 - **Audio listener**: lives in the skipped draw path; handle explicitly only if a parity test shows it matters
   (audio stays in UE either way).
 
+## Session 07 update (2026-12-17; state page: `agents/STATUS.md`, handoff: `sessions/07_*/HANDOFF.md`)
+
+- Real limit found: the UE-side exporter, not RAM (UE ~0.93 GB PSS). Exporter lossless speedups + opt-in cold tier:
+  Quest delta snapshot 208-246 -> 42-62 ms (32-41 ms with `TMW_COLD_EVERY=16`), PC 80 -> 10 (7) ms. 72 Hz state needs
+  ~14 ms; still open: ~13 ms outside the component loop, cold tier unvalidated in moving scenes.
+- Godot side: `godot_hybrid/` (nested repo; level loader split into 13 modules; `--hybrid` strips live runtime, flow
+  graphs, collision; package `com.local.tmwhybrid`): 50 fps / App 18.0 ms / PSS 4.25 GB at native res in Potboy
+  Valley (remake as-is: 40-42 fps / 5.3 GB). Open: stream only UE-loaded sublevels, 1.45 GB native heap, snapshot-fed
+  dynamic-actor registry (world bridge removed), 13.9 ms target.
+- New requirement recorded (DECISIONS D-011): per-component parity checks + human review cards for lossy changes.
+
 ## Order of work from now
+
+0. (session 07 additions, user priority) exporter: cut the remaining ~13 ms; validate cold tier in motion; app to 72 fps
+   (see HANDOFF 3.1-3.3). Then the items below.
 
 Stage 1/2/3 and the flat B2 state loop are done. Remaining for B2 (see `sessions/06_2026-12-16_deepseek-v4.1-flash-1214/HANDOFF.md`):
 1. Verify the XR feedback loop live on Quest (new APK: `TMW_STATE xr:` logcat line, tmwxr `xr bridge: attached ...
