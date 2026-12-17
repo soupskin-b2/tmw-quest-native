@@ -305,6 +305,7 @@ static int reflection_init(void) {
 static int g_patched;
 static uint64_t g_world;           /* persistent UWorld (found via any PlayerCameraManager: actor -> ULevel -> UWorld) */
 static uint64_t g_cam;   /* PlayerCameraManager object of the game world */
+static uint64_t g_cam_found_world;
 static uint64_t find_game_world(void) {
     uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
     for (uint32_t i = 0; i < num; i++) {
@@ -313,18 +314,34 @@ static uint64_t find_game_world(void) {
         uint64_t cls = obj_class(o); if (!cls) continue;
         if (!class_chain_has(cls, "PlayerCameraManager", 64)) continue;
         uint64_t lvl = obj_outer(o); uint64_t w = lvl ? obj_outer(lvl) : 0;
-        if (w && class_chain_has(obj_class(w), "World", 16)) { char wb[128]; strcpy(wb, obj_name(w)); logf_("find_game_world: cam=%s world=%s", obj_name(o), wb); g_cam = o; return w; }
+        if (w && class_chain_has(obj_class(w), "World", 16)) { g_cam = o; g_cam_found_world = w; return w; }
     }
     return 0;
+}
+/* The game world pointer must be live: a world chosen while the process is still on L_StartupLoading (slow FEX/Wine
+ * startup on the Quest, fast on PC) is destroyed by the map transition and UpdateLevelStreaming on it faults. */
+static int world_usable(uint64_t w) {
+    if (!w || w != g_cam_found_world || !valid_addr(w)) return 0;
+    if (obj_flags(w) & 0x30) return 0;                    /* pending kill / unreachable */
+    const char *nm = obj_name(w);
+    if (!nm || !nm[0] || strstr(nm, "Loading")) return 0; /* startup / transition maps */
+    return 1;
 }
 static void dump_cvar_objs(void);
 static void set_tickflush_cvars(void);
 static void patched_pretick(void) {
     *(volatile uint8_t *)(g_base + RVA_FVIEWPORT_IS_GAME_RENDERING) = 0;   /* keep FViewport::Draw on its headless branch */
     { wchar_t de[8]; if (GetEnvironmentVariableW(L"TMW_DEBUG_CVARS", de, 8) > 0 && de[0] == L'1') dump_cvar_objs(); else set_tickflush_cvars(); }
+    if (g_world && !world_usable(g_world)) {
+        logf_("world %llx (%s) is loading / gone, re-resolving", (unsigned long long)g_world, obj_name(g_world));
+        g_world = 0; g_cam = 0; g_snap_world = 0;
+    }
     if (!g_world) {
-        g_world = find_game_world();
-        if (g_world) { g_snap_world = g_world; logf_("patched mode: world %llx found, calling UpdateLevelStreaming every tick", (unsigned long long)g_world); }
+        uint64_t nw = find_game_world();
+        if (nw && world_usable(nw)) {
+            g_world = nw; g_snap_world = nw;
+            logf_("patched mode: world %llx (%s) found, calling UpdateLevelStreaming every tick", (unsigned long long)nw, obj_name(nw));
+        } else { g_cam = 0; }
     }
     if (g_world) {
         typedef void (*upd_fn)(void *world);

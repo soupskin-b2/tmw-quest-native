@@ -37,7 +37,7 @@ esac
 for kv in "$@"; do XENV="$XENV
 $(xenv "$kv")"; done
 bash "$ROOT/scripts/q.sh" end >/dev/null 2>&1
-ARGS="--inject \"$WDLL\" \"$WEXE\" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash"
+ARGS="${LAUNCH_FLAGS:-} --inject \"$WDLL\" \"$WEXE\" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash"
 bash "$ROOT/scripts/q.sh" start "$DEV_DIR/tmw_launch.exe" "$ARGS" 'wine.sync=wineserver' "wine.env=$XENV" > "$O/start.txt" 2>&1 || { echo "start failed"; cat "$O/start.txt"; exit 1; }
 t0=$(date +%s)
 while :; do
@@ -45,6 +45,7 @@ while :; do
   el=$(( $(date +%s) - t0 ))
   Q shell "cat $DEV_DIR/export.log 2>/dev/null" > "$O/export.log" 2>/dev/null || true
   if grep -aq "snapshot written" "$O/export.log" 2>/dev/null; then break; fi
+  if [ $((el % 20)) -lt 5 ]; then echo "t=${el}s $(bash "$ROOT/scripts/q.sh" running 2>/dev/null | tr '\n' ' ' | cut -c1-120)" >> "$O/running.txt"; fi
   if [ "$el" -ge "$wait_s" ]; then break; fi
 done
 Q shell "ls -la $DEV_DIR/" > "$O/ls.txt" 2>&1 || true

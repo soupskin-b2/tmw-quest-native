@@ -537,3 +537,23 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   (0000_tmw_hotfix2.pck wins); extra args in files/tmw_extra_args.txt; APK export: bash .oak/tmp/temp7/export_apk.sh
   (project/builds/TheMidnightWalk_Quest3_FastDev.apk) after `bash .oak/tmp/shared/build_android.sh` (.so arm64).
 - tmw_world_bridge list_visual_bindings + state bridge POSIX io committed (godot repo 112cfa0).
+
+### B2 Quest: exporter snapshots on device; GDExtension reads the .tmwsnap in the Quest Godot app
+- Crash isolation: launcher patches only (--no-inject) -> game stays up 100 s (no crash). With injection the first fault
+  was UpdateLevelStreaming (rva 0x36a3231) on the cached world L_StartupLoading: on the slow FEX/Wine startup the hook
+  latches onto the loading map, which the map transition destroys. Fix in tmw_export.c: world_usable() (reject
+  flags&0x30, dead outer, names containing "Loading"), re-resolve each tick; PC re-verified (world TMW_TheSpark_Persistent,
+  comps 4163, tick 950).
+- Quest q4 (tick:3000): world MainMenu found, TimeSeconds ok, snapshot 151416 B KEYFRAME comps=631 skel=3 niagara=2
+  lights=29 decals=20 widgets=1, "snapshot written at tick 3000". Ticks are fast on device (3000 ticks in ~25 s with
+  -nullrhi).
+- Android GDExtension rebuilt with TMWStateBridge (build_android.sh, TMW_MEMBAR portable barrier) -> FastDev APK
+  exported (export_fastdev_apk.py directly; the repo export_apk.sh E2E gate fails on the other session's WIP tree:
+  set_player_hidden_in_wardrobe missing in TMWOpenXRDriver) -> adb install -r -g OK.
+- Quest Godot app (com.local.themidnightwalk) with tmw_extra_args.txt: --bundle=main_menu_ref.json --sublevel=MainMenu ...
+  --state-file=/sdcard/Android/data/com.local.themidnightwalk/files/snap.tmwsnap --state-log -> logcat:
+  "TMW_STATE: hooked file=... tree_bound=371 origin_ue=(-17600,25500,-3770)", "TMW_STATE frame=1 nodes=0 ... tree_bound
+  =335". /sdcard/Download is not readable by the Godot app (rc=-1); use the app's own files dir. nodes=0 in the menu:
+  the 335 bound menu nodes did not match the snapshot transforms (<=5 cm gate) - menu actor names/origin differ; need
+  the in-game spot (potboy_valley) to validate the driving on device.
+- Note: export kills the adb server -> restart `adb -a nodaemon server start` + connect.
