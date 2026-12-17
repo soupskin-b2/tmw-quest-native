@@ -296,15 +296,16 @@ static uint64_t find_game_world(void) {
         uint64_t cls = obj_class(o); if (!cls) continue;
         if (!class_chain_has(cls, "PlayerCameraManager", 64)) continue;
         uint64_t lvl = obj_outer(o); uint64_t w = lvl ? obj_outer(lvl) : 0;
-        if (w && class_chain_has(obj_class(w), "World", 16)) return w;
+        if (w && class_chain_has(obj_class(w), "World", 16)) { char wb[128]; strcpy(wb, obj_name(w)); logf_("find_game_world: cam=%s world=%s", obj_name(o), wb); return w; }
     }
     return 0;
 }
 static void patched_pretick(void) {
     *(volatile uint8_t *)(g_base + RVA_FVIEWPORT_IS_GAME_RENDERING) = 0;   /* keep FViewport::Draw on its headless branch */
+    { wchar_t de[8]; if (GetEnvironmentVariableW(L"TMW_DEBUG_CVARS", de, 8) > 0 && de[0] == L'1') dump_cvar_objs(); else set_tickflush_cvars(); }
     if (!g_world) {
         g_world = find_game_world();
-        if (g_world) logf_("patched mode: world %llx found, calling UpdateLevelStreaming every tick", (unsigned long long)g_world);
+        if (g_world) { g_snap_world = g_world; logf_("patched mode: world %llx found, calling UpdateLevelStreaming every tick", (unsigned long long)g_world); }
     }
     if (g_world) {
         typedef void (*upd_fn)(void *world);
@@ -322,7 +323,7 @@ static void stub_niagara_gpu(void) {
     /* Patched mode default = a (stub only 0x4528d50, the per-tick GPU dispatch setup): GPU-sim Niagara systems stay
        active/aging on the GameThread, GPU compute never runs, tick lifecycle intact -> flat RSS. Env TMW_NIAGARA_STUB
        overrides: a|b|ab (b = 0x453a040 UpdateDrawIndirectBuffers; stubbing it stalls tick release -> leak). */
-    wchar_t sel[16]; int do0 = g_patched, do1 = 0;
+    wchar_t sel[16]; int do0 = 0, do1 = 0;
     if (GetEnvironmentVariableW(L"TMW_NIAGARA_STUB", sel, 16) == 0) sel[0] = 0;
     if (sel[0]) {
         do0 = sel[0] == L'a' || sel[0] == L'1';
@@ -341,6 +342,42 @@ static void stub_niagara_gpu(void) {
     }
 }
 
+/* ---- Niagara TickFlush cvars (engine's own built-in "kill pending GPU ticks" mode) ----
+ * FX below sit in FNiagaraGpuComputeDispatch::ProcessPendingTicksFlush() Mode 1 (dummy view flush) under null RHI with
+ * no scene render draining ticks: that path reads a half-initialised view/scene state and AVs (0x21fc481). Mode 2
+ * ("kill pending ticks") plus MaxQueuedFrames=1 / MaxPendingTicks=1 discards+ frees queued GPU ticks every frame:
+ * GPU-sim systems stay active on the GameThread, RSS stays flat, no crash (verified on PC, potboy + fireplace). */
+static const uint32_t RVA_CVAR_PTRS[3] = { 0x82f1ad0u, 0x82f1ac0u, 0x82f1ae0u };   /* registered IConsoleVariable* globals: MaxPendingTicks, MaxQueuedFrames, Mode */
+static int g_cvars_dumped;
+static int g_tf_done;
+static void set_tickflush_cvars(void) {
+    /* Objects are FConsoleVariable<int32>-like: value at +0x50; globals RVA_CVAR_PTRS hold the registered pointers
+       (set by the engine's lazy static-init thunks: MaxPendingTicks 0xac5490, MaxQueuedFrames 0xac5590, Mode 0xac5690). */
+    static const int want[3] = { 1, 1, 2 };   /* MaxPendingTicks=1, MaxQueuedFrames=1, Mode=2 (kill pending ticks) */
+    if (g_tf_done) return;
+    for (int i = 0; i < 3; i++) {
+        uint64_t ptr = 0; memcpy(&ptr, (void *)(g_base + RVA_CVAR_PTRS[i]), 8);
+        if (!valid_addr(ptr)) return;   /* not registered yet */
+    }
+    for (int i = 0; i < 3; i++) {
+        uint64_t ptr = 0; memcpy(&ptr, (void *)(g_base + RVA_CVAR_PTRS[i]), 8);
+        int oldv = 0; memcpy(&oldv, (void *)(uintptr_t)(ptr + 0x50), 4);
+        memcpy((void *)(uintptr_t)(ptr + 0x50), &want[i], 4);
+        logf_("tickflush cvar[%d] global=%x: %d -> %d", i, RVA_CVAR_PTRS[i], oldv, want[i]);
+    }
+    g_tf_done = 1;
+}
+static void dump_cvar_objs(void) {
+    if (g_cvars_dumped) return; g_cvars_dumped = 1;
+    for (int i = 0; i < 3; i++) {
+        uint64_t ptr = 0; memcpy(&ptr, (void *)(g_base + RVA_CVAR_PTRS[i]), 8);
+        if (!valid_addr(ptr)) { logf_("cvar[%d] global=%llx ptr=%llx (not valid)", i, (unsigned long long)RVA_CVAR_PTRS[i], (unsigned long long)ptr); continue; }
+        uint8_t b[0x60]; if (!rd_mem(ptr, b, sizeof(b))) continue;
+        char hx[0x60 * 2 + 1]; for (int k = 0; k < 0x60; k++) sprintf(hx + 2 * k, "%02x", b[k]);
+        logf_("cvar[%d] global=%llx ptr=%llx vt=%llx data=%s", i, (unsigned long long)RVA_CVAR_PTRS[i], (unsigned long long)ptr, (unsigned long long)*(uint64_t *)b, hx);
+    }
+}
+
 /* ------------------------------------------------------------------ Tick hook */
 typedef void (*tick_fn)(void *self, float dt, unsigned char idle);
 static tick_fn g_orig_tick;
@@ -353,6 +390,7 @@ static int g_want_sample;
 
 static void pretick(uint64_t n) {
     if (g_patched) patched_pretick();
+    else if (!g_world && (n % 120) == 0) { g_world = find_game_world(); if (g_world) { g_snap_world = g_world; logf_("world %llx found (tick %llu)", (unsigned long long)g_world, (unsigned long long)n); } }
     if (g_snap_frame && n == g_snap_frame) logf_("pretick frame %llu", (unsigned long long)n);
     (void)n;
 }
@@ -500,6 +538,19 @@ static LONG CALLBACK veh_handler(EXCEPTION_POINTERS *ep) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+static void log_backtrace(CONTEXT *c0) {
+    CONTEXT ctx = *c0; uint64_t base = (uint64_t)(uintptr_t)g_base, end = base + g_mod_size;
+    for (int f = 0; f < 22; f++) {
+        uint64_t rip = (uint64_t)ctx.Rip;
+        if (rip < base || rip >= end) { logf_("BT %d: rip=%llx (out of exe) rsp=%llx", f, (unsigned long long)rip, (unsigned long long)ctx.Rsp); break; }
+        logf_("BT %d: rva=%llx rsp=%llx", f, (unsigned long long)(rip - base), (unsigned long long)ctx.Rsp);
+        DWORD64 ib = 0; PRUNTIME_FUNCTION rf = RtlLookupFunctionEntry(rip, &ib, NULL);
+        if (!rf) { uint64_t ra = 0; if (!rd_ok(ctx.Rsp, 8)) break; memcpy(&ra, (void *)(uintptr_t)ctx.Rsp, 8); ctx.Rip = (DWORD64)ra; ctx.Rsp += 8; continue; }
+        PVOID hd = NULL; DWORD64 est = 0; KNONVOLATILE_CONTEXT_POINTERS kcp; memset(&kcp, 0, sizeof(kcp));
+        RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, rip, rf, &ctx, &hd, &est, &kcp);
+    }
+}
+
 static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
     EXCEPTION_RECORD *er = ep->ExceptionRecord; CONTEXT *c = ep->ContextRecord;
     uint64_t base = (uint64_t)(uintptr_t)g_base, end = base + g_mod_size;
@@ -513,6 +564,7 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
           (unsigned long long)(rip - base), modn8, (unsigned long long)(rip - (uint64_t)(uintptr_t)mh), (unsigned)g_snap_i, (unsigned)g_snap_stage, (unsigned long)GetCurrentThreadId());
     uint64_t regs[6] = { (uint64_t)c->Rcx, (uint64_t)c->Rdx, (uint64_t)c->R8, (uint64_t)c->R9, (uint64_t)c->Rax, (uint64_t)c->Rbx };
     for (int i = 0; i < 6; i++) if (regs[i] >= base && regs[i] < end) logf_("  reg[%d] rva=%llx", i, (unsigned long long)(regs[i] - base));
+    log_backtrace(c);
     uint64_t rsp = (uint64_t)c->Rsp;
     for (int i = 0; i < 96; i++) {
         uint64_t v = 0; if (IsBadReadPtr((void *)(uintptr_t)(rsp + 8 * i), 8)) break;

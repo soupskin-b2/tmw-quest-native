@@ -107,6 +107,14 @@ static int32_t p_i32(uint64_t o, const char *name, int32_t def) {
     if (tp->type == PT_FLOAT) { float v; memcpy(&v, (void *)(uintptr_t)a, 4); return (int32_t)v; }
     return def;
 }
+static int p_set_bool(uint64_t o, const char *name, int val) {
+    const TProp *tp = obj_prop(o, name); if (!tp || tp->type != PT_BOOL) return 0;
+    uint8_t *p = (uint8_t *)(uintptr_t)(o + (uint32_t)tp->offset + tp->bo);
+    if (!valid_addr((uint64_t)(uintptr_t)p)) return 0;
+    if (val) *p |= tp->fm; else *p &= (uint8_t)~tp->fm;
+    return 1;
+}
+
 static uint8_t p_u8(uint64_t o, const char *name, uint8_t def) {
     const TProp *tp = obj_prop(o, name); if (!tp) return def;
     uint64_t a = o + (uint32_t)tp->offset;
@@ -459,6 +467,52 @@ volatile uint32_t g_snap_i;   /* debug: current object index during the snapshot
 volatile uint32_t g_snap_stage;
 #define STG(x) (g_snap_stage = (x))
 
+/* ---- world clock + FX age tracking ---- */
+static uint64_t g_snap_world;      /* persistent UWorld, set by the exporter when found (patched mode) */
+static int g_wtoff = -1;           /* byte offset of UWorld::TimeSeconds (layout signature, see scripts/pc/worldtime.py) */
+static double world_time_s(void) {
+    if (!g_snap_world) return 0.0;
+    if (g_wtoff < 0) {
+        uint8_t raw[0x4000]; size_t n = 0;
+        for (size_t off = 0; off < sizeof(raw); off += 8) { uint64_t q; if (!rd_mem(g_snap_world + off, &q, 8)) break; memcpy(raw + off, &q, 8); n = off + 8; }
+        for (size_t o = 0; o + 48 <= n; o += 8) {
+            double a, b, c, d; float f0, f1;
+            memcpy(&a, raw + o, 8); memcpy(&b, raw + o + 8, 8); memcpy(&c, raw + o + 16, 8); memcpy(&d, raw + o + 24, 8);
+            memcpy(&f0, raw + o + 32, 4); memcpy(&f1, raw + o + 36, 4);
+            if (!(a > 0.25 && a < 1e8)) continue;
+            /* TimeSeconds == UnpausedTimeSeconds; RealTimeSeconds == AudioTimeSeconds (may run ~7% ahead under dilation) */
+            if (fabs(a - b) > 0.5 || fabs(c - d) > 0.5 || fabs(a - c) > 0.25 * a + 1.0) continue;
+            if (!(f0 > 1e-5f && f0 < 2.0f && f1 >= 0.0f && f1 < 2.0f)) continue;
+            if (o >= 8) { double pv; memcpy(&pv, raw + o - 8, 8); if (pv > 0.25 && pv < 1e8 && fabs(pv - a) < 0.5) continue; }
+            g_wtoff = (int)o; break;
+        }
+        if (g_wtoff < 0) { static int once; if (!once) { once = 1; logf_("world_time: TimeSeconds signature not found (will retry)"); } return 0.0; }
+        logf_("world_time: TimeSeconds at UWorld+0x%x", g_wtoff);
+    }
+    if (g_wtoff < 0) return 0.0;
+    double ts = 0; if (!rd_mem(g_snap_world + (uint64_t)g_wtoff, &ts, 8)) return 0.0;
+    return ts;
+}
+typedef struct FxTrack { uint32_t eid, epoch; double t_on; uint8_t active; } FxTrack;
+static FxTrack g_fxt[2048]; static int g_nfxt;
+static FxTrack *fx_track(uint32_t eid) {
+    for (int i = 0; i < g_nfxt; i++) if (g_fxt[i].eid == eid) return &g_fxt[i];
+    if (g_nfxt >= 2048) return NULL;
+    FxTrack *e = &g_fxt[g_nfxt++]; memset(e, 0, sizeof(*e)); e->eid = eid; return e;
+}
+/* Age of a Niagara/Cascade component: not a reflected property, so it is measured as world time since the component
+ * was last seen starting (inactive->active or first sighting); reset_epoch counts restarts. */
+static float fx_age_s(uint32_t eid, int active, double now, uint32_t *epoch_out) {
+    FxTrack *e = fx_track(eid); if (!e) { *epoch_out = 0; return 0.0f; }
+    if (active) {
+        if (!e->active) { e->active = 1; if (e->t_on > 0) e->epoch++; e->t_on = now ? now : 0.0; }
+        *epoch_out = e->epoch;
+        if (!now || !e->t_on) return 0.0f;
+        return (float)(now - e->t_on);
+    }
+    e->active = 0; *epoch_out = e->epoch; return 0.0f;
+}
+
 static int snap_write(const char *path) {
     logf_("snap_write: start objs=%u", obj_num_now());
     sec_reset(); ent_reset();
@@ -467,6 +521,7 @@ static int snap_write(const char *path) {
         logf_("calibrate_ctw: %s (offset %x)", ok ? "ok" : "FAILED", (unsigned)g_ctw_off);
     }
     struct SnapStats st; memset(&st, 0, sizeof(st));
+    double fx_now = world_time_s();
     Buf *S = g_sec;
     TmwViews views; memset(&views, 0, sizeof(views)); int have_cam = 0;
     uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
@@ -749,9 +804,10 @@ static int snap_write(const char *path) {
         STG(12); /* FX component state */
         if (kind == ENT_NIAGARA || kind == ENT_CASCADE) {
             Buf fb = {0}; TmwFxHeader fh; memset(&fh, 0, sizeof(fh)); fh.entity_id = eid; fh.system_asset_id = primary;
-            fh.age_s = p_f32(o, "Age", 0); fh.reset_epoch = 0;
+            uint32_t fxep = 0; int fxact = p_bool(o, "bIsActive", 0);
+            fh.age_s = fx_age_s(eid, fxact, fx_now, &fxep); fh.reset_epoch = fxep;
             uint32_t ff = 0;
-            if (p_bool(o, "bIsActive", 0)) ff |= TMW_FX_ACTIVE;
+            if (fxact) ff |= TMW_FX_ACTIVE;
             if (p_bool(o, "bAutoActivate", 0)) ff |= TMW_FX_AUTO_ACTIVATE;
             fh.flags = ff; fh.scalar_count = 0; fh.vector_count = 0;
             b_put(&fb, &fh, sizeof(fh)); b_pad8(&fb);

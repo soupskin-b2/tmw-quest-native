@@ -407,3 +407,25 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   had not finished streaming at 85 s delay (3884 comps; 01_The_Crater 3266, no Navmesh_Collision/PBO) while
   patch-gpu had everything (4765). Compare only when both modes are fully loaded (or at equal world state), not by
   tick number.
+
+### Advisor resp6: 0x21fc481 crash is the Niagara tick flush, fixed with engine cvars (no code stub)
+- Real backtrace via RtlVirtualUnwind in the VEH: render thread (FRunnableThreadWin::GuardedRun <- 0x243f350 <-
+  0xb54eb0) -> 0x452cf20 (TEnqueueUniqueRenderCommand DoTask wrapper, FNiagaraGpuComputeDispatch::Tick's lambda)
+  -> 0x453a040 (FNiagaraGpuComputeDispatch::ProcessPendingTicksFlush) -> 0x2045390 -> 0x2058fd0 (view uniform
+  buffer setup) -> 0x21fc420 -> AV. So nothing renders the main viewport/captures: with no scene renderer draining
+  queued GPU ticks, the Niagara batcher hits a "dummy view" flush (cvar fx.Niagara.Batcher.TickFlush.Mode=1
+  default) that runs the flush with a half-initialised view/scene state -> intermittent AV.
+- Fix (Neon): set fx.Niagara.Batcher.TickFlush.Mode=2 (kill pending ticks), MaxQueuedFrames=1, MaxPendingTicks=1.
+  Verified via Engine.ini on potboy_valley + the_fireplace (110 s each): no crash, RSS flat (941->949 / 1070->1074),
+  FX active 108/146 and 55/90 (same as normal-mode snapshot). No code stub needed (0x4528d50 real again -> the
+  tick lifecycle stays intact, no leak).
+- Production path (no Engine.ini edit): exporter writes the 3 cvar values in-process. The engine registers them
+  through lazy static-init thunks (0xac5490 MaxPendingTicks, 0xac5590 MaxQueuedFrames, 0xac5690 Mode) that store
+  the IConsoleVariable* into .data globals 0x82f1ad0 / 0x82f1ac0 / 0x82f1ae0; value int32 at object +0x50
+  (defaults read: 10 / 3 / 1). set_tickflush_cvars() in tmw_export.c writes 1 / 1 / 2 once the globals are valid.
+  Verified potboy: "tickflush cvar[0] global=82f1ad0: 10 -> 1, [1] 3 -> 1, [2] 1 -> 2", no crash, RSS 946->951
+  over ~110 s, FX active 108/146.
+- Not needed after all: scene-capture flag disabling (removed from the exporter) - no view was being rendered.
+- Also: world clock now available in both modes (UWorld::TimeSeconds at UWorld+0x6a8, layout signature: Time==Unpaused,
+  RealTime==AudioTime may run ahead); FX age_s/reset_epoch tracked from it via observed activation transitions
+  (first snapshot after activation reads 0; ages advance on later snapshots).
