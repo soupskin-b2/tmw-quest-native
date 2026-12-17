@@ -7,8 +7,8 @@ cd "$(dirname "$0")"
 mkdir -p ../out/hybrid
 CC=${CC:-x86_64-w64-mingw32-gcc}
 CFLAGS="-O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Icontract"
-$CC $CFLAGS -municode -o ../out/hybrid/tmw_launch.exe tmw_launch.c
+$CC $CFLAGS -municode -o ../out/hybrid/tmw_launch.exe tmw_launch.c -static
 if [ -f tmw_export.c ]; then
-  $CC $CFLAGS -shared -static-libgcc -o ../out/hybrid/tmw_export.dll tmw_export.c -lpsapi
+  $CC $CFLAGS -shared -static -static-libgcc -o ../out/hybrid/tmw_export.dll tmw_export.c -lpsapi
 fi
 ls -la ../out/hybrid

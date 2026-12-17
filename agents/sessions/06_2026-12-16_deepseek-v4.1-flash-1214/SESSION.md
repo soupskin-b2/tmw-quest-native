@@ -522,3 +522,18 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   driven by the snapshot stream; the standalone scene remains for replay/debug of decoded state.
 - UE command for snapshots at checkpoints: SNAP_EXPECT=1 TMW_SNAP_FRAMES=950 SNAP_DELAY=999 python .oak/tmp/temp5/
   test_cp_snap.py <slug> patch-gpu (potboy_valley, the_fireplace, puzzle_area, midnightwalk).
+
+### B2 Quest started: exporter loads on device, patched-mode crash at first ticks (needs isolation)
+- scripts/quest_hybrid.sh <tag> tick:N|every:N|snap:N [wait_s] [KEY=VAL...]: pushes out/hybrid/{tmw_launch.exe,
+  tmw_export.dll} to /sdcard/Download/amphora-test/tmw, starts via q.sh with wine.sync=wineserver + wine.env=
+  (plain NAME=value per line, NOT prefixed with wine.env=), polls export.log on /sdcard, pulls captures/quest/<tag>/.
+- hybrid/build.sh: tmw_export.dll + tmw_launch.exe now -static (libwinpthread-1.dll was missing under Wine on Quest).
+- Quest run q2: hook installed at tick 0, world L_StartupLoading found, UpdateLevelStreaming every tick, "first tick
+  ok tid=336", then CRASH c0000005 rva=c80390 (Shipping.exe; second fault tid=500 rva=cd78c4); no snapshot. PC runs
+  of the same DLL are fine (re-verify after the -static change). Next: isolate (--no-inject = patches only, --no-patch,
+  device save/config: bench scripts overwrote Engine.ini/GameUserSettings.ini on the prefix; headless_quest.sh cfg).
+- Quest Godot app com.local.themidnightwalk (com.godot.game.GodotAppLauncher); hotfix pck via
+  tools/build_quest_hotfix_pck.gd --cutoff= -> /sdcard/Android/data/com.local.themidnightwalk/files/builds/
+  (0000_tmw_hotfix2.pck wins); extra args in files/tmw_extra_args.txt; APK export: bash .oak/tmp/temp7/export_apk.sh
+  (project/builds/TheMidnightWalk_Quest3_FastDev.apk) after `bash .oak/tmp/shared/build_android.sh` (.so arm64).
+- tmw_world_bridge list_visual_bindings + state bridge POSIX io committed (godot repo 112cfa0).
