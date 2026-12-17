@@ -593,3 +593,17 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   connected", UE log "feedback: vis=1326 hit=1326 miss=0" over TCP (47 frames).
 - Godot side: tmw_state_scene.gd start_tcp(port)/_tcp_poll/_send_feedback over TCP; boot hook --state-tcp=<port>
   (godot repo 1d2afd8). FastDev APK re-exported with it. quest_hybrid.sh LINGER_S keeps the UE streaming N s.
+
+### B2 Quest: TCP tried on device - INTERNET permission added; coexistence CPU starvation seen
+- Godot FastDev APK had NO INTERNET permission -> StreamPeerTCP.connect_to_host failed ("_sock == -1" in _inet_open).
+  Added to export_presets.cfg [preset.1.options]: permissions/internet=true + permissions/custom_permissions=
+  PackedStringArray("android.permission.INTERNET"); re-exported + installed; dumpsys shows INTERNET granted=true.
+- Godot app with --state-tcp=47100 hooks ("TMW_STATE: hooked file= slot= tcp=47100 tree_bound=1700") but no frames
+  arrived: the UE side under FEX barely ticked while the Godot app was rendering (q11: 45 ticks in ~55 s and the
+  script killed the game at the first snapshot because el>=LINGER_S; q12: world found, then NO further ticks for
+  170 s). Alone the UE reaches tick 4000 in ~90 s (~44 ticks/s). Godot app at the spot logs proc_ms 35-84 ms,
+  fps 1-2 -> the two together overload the Quest 3 CPU/GPU. NEXT: lighten the Quest Godot profile (resolution scale,
+  no msaa, foveation, fewer lights) or test the app in a lighter/flat mode, and measure UE ticks/s alone vs with Godot
+  running; then TCP frames + feedback on device.
+- TMW_SNAP_MS=<ms> added (wall-clock snapshot cadence; Quest nullrhi ticks are not 72 Hz). quest_hybrid.sh LINGER_S,
+  tick:0 = no single-shot. q8/q10/q11 device snapshots: 1011016 B / 1024664 B / 1011016 B early-stream comps 4163-4239.

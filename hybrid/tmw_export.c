@@ -539,9 +539,11 @@ static void snap_now(uint64_t n, uint32_t seq) {
     logf_("snapshot written at tick %llu (seq %u)", (unsigned long long)n, seq);
 }
 static uint64_t g_snap_at_ms; static int g_snap_done;
+static uint64_t g_snap_ms, g_snap_next_ms;   /* TMW_SNAP_MS: wall-clock cadence (Quest ticks are not 72 Hz in nullrhi) */
 static void posttick(uint64_t n) {
     for (int k = 0; k < g_n_snap_frames; k++) if (n == g_snap_frames[k]) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }
     if (g_snap_every && g_world && (n % g_snap_every) == 0) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }   /* only once the live world is resolved (not L_StartupLoading) */
+    if (g_snap_ms && g_world) { uint64_t now = GetTickCount64(); if (now >= g_snap_next_ms) { g_snap_next_ms = now + g_snap_ms; g_snap_seq_act++; snap_now(n, g_snap_seq_act); } }
     if (g_snap_frame && n == g_snap_frame) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; }
     else if (!g_snap_done && g_snap_at_ms && GetTickCount64() >= g_snap_at_ms) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; if (g_n_snap_frames) g_snap_at_ms = 0; }
     if ((n % 600) == 0) logf_("tick %llu", (unsigned long long)n);
@@ -638,6 +640,7 @@ static DWORD WINAPI init_thread(LPVOID param) {
     (void)param;
     wchar_t env[64];
     if (GetEnvironmentVariableW(L"TMW_SNAP_FRAME", env, 64) > 0) g_snap_frame = _wtoi64(env);
+    { wchar_t ev[64]; if (GetEnvironmentVariableW(L"TMW_SNAP_MS", ev, 64) > 0) g_snap_ms = _wtoi64(ev); }
     { wchar_t ev[64]; if (GetEnvironmentVariableW(L"TMW_SNAP_EVERY", ev, 64) > 0) g_snap_every = _wtoi64(ev);
       if (GetEnvironmentVariableW(L"TMW_KEYFRAME_EVERY", ev, 64) > 0) g_keyframe_every = _wtoi(ev); }
     { wchar_t fl[512]; if (GetEnvironmentVariableW(L"TMW_SNAP_FRAMES", fl, 512) > 0) {
