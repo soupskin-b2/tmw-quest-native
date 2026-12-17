@@ -1,0 +1,167 @@
+tmw_export attached base=0000000140000000 size=8b55000
+cmdline: "D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash
+env XR_RUNTIME_JSON not set
+env TMWXR_LOG not set
+env TMW_EXPORT_LOG=D:\Download\amphora-test\tmw\export.log
+env TMW_TCP_PORT=47100
+env TMW_SNAP_PATH=D:\Download\amphora-test\tmw\snap.tmwsnap
+env XR_TESTPROBE not set
+tcp: listening on 127.0.0.1:47100
+shm slot: Local\TMWState open (16 MB)
+guobjectarray pattern not found
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=344
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=368
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=372
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=376
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=380
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=384
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=388
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=392
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=396
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=400
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=404
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=408
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=412
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=420
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=424
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=344
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=428
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=444
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=448
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=452
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=456
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=460
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=464
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=468
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=480
+reflection ok: names_blocks=1480633d0 objects=148109720 num=21993 base=0000000140000000
+waiting for GameEngine: objs=22773
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=484
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=488
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=492
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=496
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=500
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=504
+waiting for GameEngine: objs=29659
+waiting for GameEngine: objs=30360
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=508
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=512
+engine 000000001DD65560 vtable 0000000146986138 slot 95 -> rva 2fbdc90
+hook installed at tick 0 (waiting for ticks)
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=516
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=536
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=540
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=556
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=344
+tickflush cvar[0] global=82f1ad0: 10 -> 1 (var 147ed3ee8)
+tickflush cvar[1] global=82f1ac0: 3 -> 1 (var 147ed3ee4)
+tickflush cvar[2] global=82f1ae0: 1 -> 2 (var 147ed3eec)
+patched mode: world 30c064e0 (TMW_TheSpark_Persistent) found, calling UpdateLevelStreaming every tick
+cold tier: every=16 check=0
+calibrate_ctw: ok (offset 240)
+world_time: TimeSeconds signature not found (will retry)
+walk: ULevel::Actors offset = 0xa8
+walk: actor component array props: 2 (offsets 268 278)
+walk: list 4926 objects (world walk) actors=99 props_comps=145 cached_comps=4087 slow=595 ccache=4202
+tcp: client connected
+mobility static: Static=2287 Stationary=3 Movable=1091 other=0 (cold setup failed: 0)
+mobility ism: Static=24 Stationary=0 Movable=0 other=0 (cold setup failed: 0)
+mobility light: Static=11 Stationary=33 Movable=165 other=0 (cold setup failed: 0)
+mobility skel: Static=0 Stationary=0 Movable=52 other=0 (cold setup failed: 0)
+mobility fx: Static=0 Stationary=0 Movable=145 other=0 (cold setup failed: 0)
+mobility other: Static=0 Stationary=0 Movable=386 other=0 (cold setup failed: 0)
+cold tier: skipped=0 full=4197 newly_cold=3791 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 992856 bytes ok=1 KEYFRAME frame=1 | emitted comps=4197 alive=4197 xform=4197 skel=49 | live skinned=52 niagara=117 cascade=28 lights=209 decals=220 widgets=233 mids=350 levels=9 env=11 ism=24 caps=1 assets=4738 envprops=187 | walk 169.1 loop 174.3 total 376.4 ms logf_total=0.4
+snapshot written at tick 1 (seq 1)
+first tick ok tid=344
+viewloc: data=0 num=0 max=0
+cold tier: skipped=3497 full=700 newly_cold=294 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 5584 bytes ok=1 delta frame=2 | emitted comps=0 alive=4197 xform=76 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=2 ism=0 caps=0 assets=4738 envprops=221 | walk 4.5 loop 8.6 total 14.4 ms logf_total=0.5
+snapshot written at tick 2 (seq 2)
+world_time: TimeSeconds at UWorld+0x6a8
+cold tier: skipped=3515 full=682 newly_cold=276 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 5280 bytes ok=1 delta frame=3 | emitted comps=0 alive=4197 xform=47 skel=2 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=238 | walk 1.8 loop 6.3 total 8.7 ms logf_total=0.1
+snapshot written at tick 3 (seq 3)
+cold tier: skipped=3521 full=676 newly_cold=270 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 13048 bytes ok=1 delta frame=4 | emitted comps=0 alive=4197 xform=47 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=255 | walk 2.0 loop 6.5 total 10.1 ms logf_total=0.0
+snapshot written at tick 4 (seq 4)
+cold tier: skipped=3520 full=677 newly_cold=271 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 3944 bytes ok=1 delta frame=5 | emitted comps=0 alive=4197 xform=47 skel=1 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=272 | walk 2.5 loop 6.0 total 9.1 ms logf_total=0.1
+snapshot written at tick 6 (seq 5)
+xr bridge: shm Local\TMWXRBridge ready
+feedback: vis=1335 hit=1335 miss=0 shadow=0 shit=0 boot=0 flags=0 ack=0 buttons=0
+cold tier: skipped=3520 full=677 newly_cold=271 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 3944 bytes ok=1 delta frame=6 | emitted comps=0 alive=4197 xform=47 skel=1 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=289 | walk 2.7 loop 5.7 total 8.9 ms logf_total=0.1
+snapshot written at tick 7 (seq 6)
+cold tier: skipped=3521 full=676 newly_cold=270 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 3728 bytes ok=1 delta frame=7 | emitted comps=0 alive=4197 xform=47 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=306 | walk 4.0 loop 7.2 total 13.0 ms logf_total=0.1
+snapshot written at tick 8 (seq 7)
+cold tier: skipped=3518 full=679 newly_cold=273 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 3944 bytes ok=1 delta frame=8 | emitted comps=0 alive=4197 xform=47 skel=1 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=323 | walk 4.5 loop 13.5 total 20.3 ms logf_total=0.1
+snapshot written at tick 9 (seq 8)
+cold tier: skipped=3514 full=725 newly_cold=314 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 35984 bytes ok=1 delta frame=9 | emitted comps=42 alive=4239 xform=96 skel=0 | live skinned=52 niagara=122 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=2 ism=5 caps=5 assets=4755 envprops=357 | walk 100.9 loop 40.4 total 142.7 ms logf_total=0.1
+snapshot written at tick 10 (seq 9)
+VEH code=c0000005 rva=5ebb1a93f0 snap_i=4294967295 tid=344
+CRASH code=c0000005 rip=5ffb1a93f0 rva=5ebb1a93f0 mod=tmw_export.dll mod_rva=93f0 snap_i=4294967295 stage=0 tid=344
+BT 0: rip=5ffb1a93f0 (out of exe) rsp=b9dd40
+  xstack[29] rva=b1a9
+VEH code=c06d007f rva=5ebfc552a8 snap_i=4294967295 tid=364
+VEH code=c0000005 rva=d7e879 snap_i=4294967295 tid=508
+CRASH code=c0000005 rip=140d7e879 rva=d7e879 mod=TheMidnightWalk-Win64-Shipping.exe mod_rva=d7e879 snap_i=4294967295 stage=0 tid=508
+BT 0: rva=d7e879 rsp=25dcfed0
+BT 1: rva=cfbaa7 rsp=25dcff40
+BT 2: rva=cf9101 rsp=25dcff70
+BT 3: rip=5fffe13b4c (out of exe) rsp=25dcffb0
+  stack[13] rva=cfbaa7
+  stack[19] rva=cf9101
+VEH code=c0000005 rva=b546e0 snap_i=4294967295 tid=364
+CRASH code=c0000005 rip=140b546e0 rva=b546e0 mod=TheMidnightWalk-Win64-Shipping.exe mod_rva=b546e0 snap_i=4294967295 stage=0 tid=364
+BT 0: rva=b546e0 rsp=578fb60
+BT 1: rva=b80ed2 rsp=578fba0
+BT 2: rva=2438b48 rsp=578fbd0
+BT 3: rva=2437633 rsp=578fd00
+BT 4: rva=5991d97 rsp=578fd80
+BT 5: rva=59921d4 rsp=578fdc0
+BT 6: rva=60ff6a0 rsp=578fdf0
+BT 7: rip=5fffa3f8e4 (out of exe) rsp=578fe20
+  stack[7] rva=b80ed2
+  stack[13] rva=2438b48
+  stack[37] rva=bba190
+  stack[38] rva=614b888
+  stack[51] rva=2437633
+  stack[64] rva=803f740
+  stack[67] rva=5991d97
+  stack[68] rva=803f740
+  stack[69] rva=803f740
+  stack[75] rva=59921d4
+  stack[78] rva=803f740
+  stack[81] rva=60ff6a0
+  stack[89] rva=803f740
+VEH code=c0000005 rva=b555a2 snap_i=4294967295 tid=536
+CRASH code=c0000005 rip=140b555a2 rva=b555a2 mod=TheMidnightWalk-Win64-Shipping.exe mod_rva=b555a2 snap_i=4294967295 stage=0 tid=536
+BT 0: rva=b555a2 rsp=2ab6fa00
+BT 1: rva=b89ca9 rsp=2ab6fa50
+BT 2: rva=29c0e49 rsp=2ab6fa80
+BT 3: rva=29c1860 rsp=2ab6fab0
+BT 4: rva=29d761d rsp=2ab6fae0
+BT 5: rva=29d86fc rsp=2ab6fb20
+BT 6: rva=29c7f1e rsp=2ab6fb90
+BT 7: rva=29cb683 rsp=2ab6fca0
+BT 8: rva=29cb656 rsp=2ab6fce0
+BT 9: rva=29c67b2 rsp=2ab6fd50
+BT 10: rva=29d6749 rsp=2ab6fd90
+BT 11: rva=18bdc79 rsp=2ab6fe00
+BT 12: rva=18be50b rsp=2ab6feb0
+BT 13: rva=18be48e rsp=2ab6ff10
+BT 14: rva=cfbaa7 rsp=2ab6ff40
+BT 15: rva=cf9101 rsp=2ab6ff70
+BT 16: rip=5fffe13b4c (out of exe) rsp=2ab6ffb0
+  stack[9] rva=b89ca9
+  stack[15] rva=29c0e49
+  stack[21] rva=29c1860
+  stack[27] rva=29d761d
+  stack[35] rva=29d86fc
+  stack[49] rva=29c7f1e
+  stack[83] rva=29cb683
+  stack[91] rva=29cb656
