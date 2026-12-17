@@ -500,3 +500,25 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
 - Scratch tests: .oak/tmp/shared/test_state_bridge.gd, test_state_model.gd, test_state_scene.gd; logs temp9/gd*.log.
 - NOT yet done: binding to the port's existing scene nodes (node_by_path/register_binding ready but unused), materials/
   lights/skeletons/FX/materials sections not applied, parity run vs normal renderer (SSIM/FLIP) not started.
+
+### Stage 3 PC parity green (truth-bench masked SSIM) — Godot repo commits 036e413..2276ac5
+- Parity bar = tools/bench_truth.py (UE truth frames truth/pc_truth_<slug>_f0.png + measured dynamic mask f0..f3, ceiling
+  ~0.97-0.99; the old bench_parity.py 0.60-0.75 seeds are obsolete). Normal run baseline potboy_valley: 0.9681 with
+  overlay / 0.9686 without overlay (`--driver d3d12 --no-msaa --ue-screen-percentage=75`, 111 s / 33 s, 0 errs).
+- tools/state_parity.py: renders the state-driven scene (standalone or `--port` = port scene + boot hook args matching
+  the bench) and scores with bench_truth's dynamic mask (`--truth`), same Godot binary (bench_parity.find_godot_bin).
+- Port-scene state driver: boot_controller hook `--state-file=`/`--state-slot=` (partial-index commits only: the file
+  has other sessions' WIP), binds TMWWorldBridge.list_visual_bindings + the slice scene tree (`<actor>__<comp>` nodes
+  incl. split/chunk variants, rescanned every 60 frames), picks the candidate node whose placement matches the snapshot
+  transform (<= 5 cm; actor names repeat across sublevels, skinned/attached comps are in bone space -> port node left
+  alone), drives the port's own camera with the SEC_VIEWS eye (vertical fov from up/down tangents), applies visibility
+  from dyn_flags, --state-feedback writes vis ids to Local\TMWFeedback (or file), --state-log prints applied frames.
+- Results (masked SSIM, ceiling, normal-bench in brackets):
+  potboy_valley file 0.9701 (0.9895) [0.9681 / 0.9686]; live slot 0.9777 raw 0.9728 PSNR 38.35 MAE 1.58, UE log
+  "feedback: vis=1326 hit=1326 miss=0", 46 slot frames published; the_fireplace 0.9677 (0.9898) [0.9716/0.9704];
+  midnightwalk 0.9603 raw 0.9443 (0.9682) [0.9646]; puzzle_area: port cannot snap without the overlay even with no
+  state hook (normal --no-overlay also fails) -> open.
+- Standalone TMWStateScene (own meshes, default glb materials, no env) = 0.40 -> the parity path is the port scene
+  driven by the snapshot stream; the standalone scene remains for replay/debug of decoded state.
+- UE command for snapshots at checkpoints: SNAP_EXPECT=1 TMW_SNAP_FRAMES=950 SNAP_DELAY=999 python .oak/tmp/temp5/
+  test_cp_snap.py <slug> patch-gpu (potboy_valley, the_fireplace, puzzle_area, midnightwalk).
