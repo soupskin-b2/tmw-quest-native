@@ -108,3 +108,12 @@ Numbers (Quest, UE alone, delta snapshot, TMW_SNAP_MS=100, timers off):
   occluders, /dev/kgsl-3d0 135-139 MB, EGL mtrack 35 MB. App's own PSS 1.67-2.25 GB depending on occluders.
 - Device: 6 CPUs: 2x 1.38 GHz + 4x 1.92 GHz (the 4 fast cores carry app main+render+OpenXR and UE/Wine/FEX). simpleperf
   and taskset exist on /system/bin (not tried yet).
+- s8_co2d (default args = hybrid occluders off, guarded exporter, cold tier 16): state 415 logged frames (1..420) in 17.8 s
+  = 23.6 Hz; guard aborted snapshot 14 (rva 0x94e5) -> keyframe 15. App fps: 70-72 during UE load, 67-70 during the stream
+  window, 72 after. Keyframe hitches: first keyframe state=16.86 ms/frame avg (~340 ms in one frame: st_apply 4.94 (~100 ms)
+  + st_sync 11.11 (~220 ms for 1337 _ensure_node + 4197 transforms) + st_cam 0.56 + st_fb 2.08); keyframe 15 state=8.17
+  (~160 ms: st_apply 4.27, st_sync 3.63). Next target: smooth/chunk the keyframe sync; apply_blob 1 MB = 75-100 ms.
+- Advisor answer saved: agents/sessions/08_.../advisor_resp8.txt (.oak/tmp/temp9/gemini_resp8.txt). Adopted: occluder A/B (done,
+  D-013), native heap bisect plan (mem_static vs Native Heap vs smaps: done partially: mem_static 727-821 MB, Native Heap
+  1.37-1.44 GB, GL mtrack 1.68 GB), keep lossless cold default. Not adopted: "loop 0.2-0.5 ms" (FEX x2.4), 12 Hz alarm
+  (stream is 23.6 Hz with occluders off).

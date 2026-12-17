@@ -1,0 +1,80 @@
+Gemini said
+
+Two hidden red flags stand out in these measurements before optimizing anything: 9.25M occluder triangles (TMW_OCC_EXACT) are almost certainly burning both Godot’s Native Heap and CPU culling time, and UE’s non-exporter GameThread jumped from ~6.8 ms on the menu to ~28 ms alone (and ~50–65 ms alongside Godot)
+—meaning neither moving the exporter off-thread nor the cold tier will get you to 30+ Hz until you find why UE slowed down 4–8×.   
+RESULTS.md
+
+A. Attack Order for Godot 72 fps (15.5–16.9 ms → under 13.9 ms)
+
+Profile Godot’s main thread for 15 s (simpleperf) + time tmw_state_scene.gd first.
+Right now ~10 ms of proc_ms is unattributed. Confirm three things before changing code: (a) whether rcpu (5.9–7.8 ms) runs inside proc_ms or on a separate render thread, (b) whether proc_ms excludes xrWaitFrame wait time, and (c) the exact top C++ hotspots.
+Verification: Your top 5 functions + GDScript timings account for at least 85% of proc_ms.
+
+Test disabling TMW_OCC_EXACT (4.95M + 4.3M occluder tris) immediately.
+Godot 4 Mobile-specific catch #1: Godot 4’s software occlusion culling uses CPU Embree rasterization/BVH traversal built for ~50k–200k simplified occluder tris—feeding it 9.25M render-mesh tris can eat several milliseconds of CPU per frame.
+Verification: Compare proc_ms, rcpu, and draw calls with occlusion culling off; expect a sharp CPU drop (if draw calls jump too much, decimate occluders by 50–100× rather than disabling permanently).
+
+Strip level_loader._process (1.9–2.1 ms → ~0 ms in --hybrid).
+UE already owns lights, moving lights (_lf_update), hand rigs, and runtime spawns. Replace per-frame GDScript light draw-distance sweeps with Godot’s native distance_fade_enabled / visibility_range_end (or throttle to 4–6 Hz).
+Verification: --gd-prof reports level_loader._process under 0.1 ms with zero visual diff on lights.
+
+Bind sublevel residency to UE SEC_LEVELS (19,424 nodes → active sublevels only).
+Godot 4 Mobile-specific catch #2: 19,424 live Node3Ds bloat RendererSceneCull’s dynamic BVH and Mobile’s CPU per-object light pairing (8-light cap per object). Also set process_mode = DISABLED and set_notify_transform(false) on static nodes, and check rendering/driver/threads/thread_model (if currently single-threaded, switching to Multi-Threaded moves rcpu off the main thread, reclaiming ~6 ms—verify OpenXR compatibility in 4.7).
+Verification: Active node count drops proportionally to loaded SEC_LEVELS and proc_ms drops under 11.5 ms alongside UE at sp25.
+
+Gate tmw_state_scene.gd optimization on Step 1’s timing.
+Do not move Node3D writes to WorkerThreadPool—SceneTree is not thread-safe (you may only parse/unpack the TCP blob on a worker thread). Keep GDScript if apply time is under 1.5 ms; switch to a C++ GDExtension writing straight to RenderingServer once it exceeds 1.5 ms or when skeletal bone arrays land.
+Verification: tmw_state_scene.gd (or its GDExtension replacement) stays under 1.0 ms per applied snapshot.
+
+(Note: Once CPU fits 72 Hz at sp25, immediately re-test sp100—8.2 ms GPU at sp25 means native-resolution fragment cost is still likely to be your next wall.)
+
+B. Is ~12 Hz Acceptable? Should the Exporter Move Off UE’s GameThread?
+
+12 Hz is not acceptable. With no interpolation/extrapolation, 12 Hz (83 ms/update) means player hands, held items, controller rays, locomotion, physics, and flickering lights step once every 6 VR frames—violating both VR comfort and PCVR-identical behaviour. Aim for at least 36 Hz (exact 2× divisor of 72 Hz) as an interim bar and 72 Hz for parity.
+
+Do not move UE memory reads onto a second thread:
+
+Math doesn’t add up: If UE’s tick with Godot running is 60–80 ms and the exporter is 10–13 ms, offloading the exporter only raises you from ~12 Hz to ~15–19 Hz.
+
+Unsafe even with "validated reads": Address validation (VirtualQuery / SEH) stops segfaults on unmapped pages, not torn FTransform3d/TArray reads, freed-page reuse during UE GC, or ComponentSpaceTransformsArray buffer flips—producing silent NaNs, teleporting meshes, and corrupted bone poses.
+
+What to fix instead (two much bigger wins):
+
+Find why UE’s non-exporter tick is ~28 ms alone and ~50–65 ms with Godot: Run fexprof.sh on Quest Potboy Valley and check /proc/<ue_pid>/cgroup + cpufreq while Godot is foreground. If Horizon OS is confining background Amphora to throttled cores (Android 14 background cgroup), fix priority with a BIND_IMPORTANT service binding; if FEX gameplay GT itself is 28 ms (AngelScript/physics), you have hit Gate G2 and need Branch C
+.
+Verification: /proc/<ue_pid>/cgroup stays out of background/restricted, and fexprof.py shows where the 28 ms goes.   
+PLAN.md
+
+Cut the exporter loop from 8.8–11.0 ms to under 1.5 ms on the GameThread: Iterating ~4,163 components in C++ should take ~0.2–0.5 ms, not 10 ms. The usual culprits under Wine/FEX are per-read VirtualQuery/SEH validation syscalls, per-frame FName/path string lookups, or x64 FEX JIT overhead. Cache UObject* → EntitySlot in a flat pointer hash table, drop per-read validation (unnecessary on the GameThread where GC cannot run!), and compile the exporter hot loop as ARM64EC native if FEX still adds over 2 ms. If TCP serialization/send still costs over 0.5 ms, memcpy compact raw structs on GT (~0.2 ms) and serialize/send on a worker thread.
+Verification: Lossless delta snapshot time on Quest drops below 2.0 ms with zero validation syscalls in fexprof.py.
+
+C. Cheapest Plan to Bisect the 1.42 GB Godot Native Heap
+
+Run these four checks in order (~20 minutes total):
+
+Split Godot allocator vs. external native heap: Compare Performance.get_monitor(Performance.MEMORY_STATIC) against dumpsys meminfo Native Heap, and run smaps_app.sh grouping anonymous mappings (scudo:secondary exposes every large multi-MB allocation directly, vs libvulkan/Adreno driver/OpenXR/.pck).
+Verification: You immediately know how many MB belong to Godot memalloc (MEMORY_STATIC) vs. Vulkan driver/external libraries.
+
+A/B #1 — Disable TMW_OCC_EXACT load (top suspect): 9.25M triangles (vertex + index + Embree BVH) can easily consume 350–650 MB of MEMORY_STATIC alone.
+Verification: Record MEMORY_STATIC and Native Heap delta with occluders disabled.
+
+A/B #2 — Load 1 sublevel (03_Potboy_Valley) vs. all 3 sublevels: Measures exact per-sublevel CPU heap (19,424 Node3Ds + CPU-retained mesh/material/resource copies).
+Verification: Native Heap drops linearly with unloaded sublevel count; if it barely drops, the bulk is fixed driver/engine/asset-cache overhead.
+
+A/B #3 — Empty scene vs. Potboy Valley + check retained Image/ArrayMesh caches: Establishes the fixed floor (Godot + Vulkan pipeline cache + OpenXR) and flags any GDScript/loader dictionary holding Image or .pck buffers after GPU upload.
+Verification: Floor + occluders + per-sublevel heap sums to at least 85% of the 1.42 GB Native Heap.
+
+D. Cold Tier Default (12–13.5 ms Lossless vs. 8–10.5 ms Cold)
+
+Keep lossless as the default and leave cold tier opt-in.
+
+Saving 3 ms does not fix a 60–80 ms UE tick, whereas 8–10.5 ms is still ~10× too slow for walking 4,163 components.
+
+Zero misses on 3 scripted PC scenes does not guarantee zero misses on every gameplay trigger (e.g., runtime material swaps, actor visibility toggles, or attachment moves outside the watched byte ranges).
+
+Fix the 8.8–11.0 ms loop bottleneck in B first; once lossless runs in 1–2 ms, the cold tier isn’t needed at all.
+
+Which measurement do you want to run or unpack next?
+Bisect UE 40-80ms tick
+Speed up exporter loop
+Audit Godot TMW_OCC_EXACT
