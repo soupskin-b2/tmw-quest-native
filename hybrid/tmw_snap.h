@@ -383,6 +383,7 @@ typedef struct EntEnt {
     uint64_t a_vis, a_hid, a_ahid; uint8_t m_vis, m_hid, m_ahid, d_vis, d_hid, d_ahid, cold, w_n;
     uint32_t c_sfl, c_nmat; uint32_t c_sp[10]; uint64_t ctw_addr; uint8_t ctw[88];      /* raw ComponentToWorld watch (a component that moves is picked up on the very next snapshot) */
     uint64_t w_addr[32]; uint8_t w_len[32]; uint8_t w_b[32][32]; uint8_t w_int[32]; uint32_t cpsz;   /* raw watches: material array header+elements, mesh pointer, ISM / custom-primitive-data headers; w_int = inside [obj, obj+cpsz) so one rd_ok(obj, cpsz) validates all of them */
+    uint8_t cold_ok, lay_n; uint64_t lay_a[8]; uint8_t lay_len[8]; uint8_t lay_b[8][24];   /* cold_setup layout key: identity keys + TArray headers; if unchanged the watch addresses are reused and only the values re-read */
 } EntEnt;
 static int g_cold_every = 1, g_cold_chk, g_cold_nd; static uint64_t g_cold_skipped, g_miss[8], g_cold_full, g_cold_cls, g_mobh[6][4], g_cold_fail[3];
 typedef struct EntMapSlot { uint64_t key; uint32_t idx, used; } EntMapSlot;
@@ -467,6 +468,17 @@ static EntEnt *ent_peek(uint64_t o) {
     }
     return NULL;
 }
+static int bytes_differ(const uint8_t *a, const uint8_t *b, int n) {
+    switch (n) {
+        case 1: return a[0] != b[0];
+        case 4: { uint32_t x, y; memcpy(&x, a, 4); memcpy(&y, b, 4); return x != y; }
+        case 8: { uint64_t x, y; memcpy(&x, a, 8); memcpy(&y, b, 8); return x != y; }
+        case 12: { uint64_t x0, y0; uint32_t x1, y1; memcpy(&x0, a, 8); memcpy(&y0, b, 8); memcpy(&x1, a + 8, 4); memcpy(&y1, b + 8, 4); return x0 != y0 || x1 != y1; }
+        case 16: { uint64_t x0, y0, x1, y1; memcpy(&x0, a, 8); memcpy(&y0, b, 8); memcpy(&x1, a + 8, 8); memcpy(&y1, b + 8, 8); return x0 != y0 || x1 != y1; }
+        case 24: { uint64_t x0, y0, x1, y1, x2, y2; memcpy(&x0, a, 8); memcpy(&y0, b, 8); memcpy(&x1, a + 8, 8); memcpy(&y1, b + 8, 8); memcpy(&x2, a + 16, 8); memcpy(&y2, b + 16, 8); return x0 != y0 || x1 != y1 || x2 != y2; }
+        default: return memcmp(a, b, (size_t)n) != 0;
+    }
+}
 static int cold_vis_same(const EntEnt *e) {
     /* one range check for the object itself covers every in-object watch (w_int, visibility bits, ComponentToWorld) */
     if (!e->cpsz || !rd_ok(e->obj, e->cpsz)) return 0;
@@ -477,7 +489,7 @@ static int cold_vis_same(const EntEnt *e) {
     for (int i = 0; i < e->w_n; i++) {
         const uint8_t *p = (const uint8_t *)(uintptr_t)e->w_addr[i]; uint8_t buf[32];
         if (!e->w_int[i]) { if (!rd_mem(e->w_addr[i], buf, e->w_len[i])) return 0; p = buf; }
-        if (memcmp(p, e->w_b[i], e->w_len[i])) return 0;
+        if (bytes_differ(p, e->w_b[i], e->w_len[i])) return 0;
     }
     return 1;
 }
@@ -702,7 +714,7 @@ static int64_t g_snap_seq;
 volatile uint32_t g_snap_i;   /* debug: current object index during the snapshot walk */
 volatile uint32_t g_snap_stage;
 static double g_stg_ms[32]; static LARGE_INTEGER g_stg_t; static int g_stg_on; static double g_qpf = 0.0;
-static int g_stg_env = 1;   /* TMW_STAGES=0 disables the per-stage timers (default on until the Quest overhead is known) */
+static int g_stg_env = 0;   /* TMW_STAGES=1 enables the per-stage timers: on the Quest each QPC costs ~200 ns under Wine/FEX, the ~25k STG calls per snapshot cost ~5 ms */
 static int g_log_snap, g_log_all;   /* snapshot summary lines: first 10, every 100th, keyframes, check runs; TMW_SNAP_LOG=1 = every snapshot */
 #define STG(x) do { if (g_stg_on) { LARGE_INTEGER _n; QueryPerformanceCounter(&_n); if (!g_qpf) { LARGE_INTEGER _f; QueryPerformanceFrequency(&_f); g_qpf = (double)_f.QuadPart; } g_stg_ms[g_snap_stage & 31] += 1000.0 * (double)(_n.QuadPart - g_stg_t.QuadPart) / g_qpf; g_stg_t = _n; } g_snap_stage = (x); } while (0)
 
@@ -756,11 +768,11 @@ static float fx_age_s(uint32_t eid, int active, double now, uint32_t *epoch_out)
 /* ---- class -> hot is_a bitmask cache (the per-object class checks were the bulk of the delta frame time) ---- */
 enum { CI_SCENE = 1, CI_PRIM = 2, CI_SKINNED = 4, CI_STATICMESH = 8, CI_ISM = 16, CI_LIGHTBASE = 32, CI_NIAGARA = 64, CI_CASCADE = 128, CI_DECAL = 256, CI_CAPTURE = 512, CI_WIDGETCOMP = 1024, CI_MID = 2048, CI_MPC = 4096, CI_PPV = 8192, CI_PCM = 16384, CI_LSTREAM = 32768, CI_WIDGET = 65536, CI_ACTOR = 131072,
        CI_LEVEL = 262144, CI_FOG = 524288, CI_SKY = 1048576, CI_DIRLIGHT = 2097152, CI_SPOTLIGHT = 4194304, CI_RECTLIGHT = 8388608 };
-static struct { uint64_t cls, mask; } *g_ci; static uint32_t g_ci_cap, g_ci_n;
-static uint64_t cls_info(uint64_t cls) {
+static struct { uint64_t cls, mask; const char *name; } *g_ci; static uint32_t g_ci_cap, g_ci_n;
+static uint64_t cls_info_n(uint64_t cls, const char **name_out) {
     if (!g_ci_cap) { g_ci_cap = 2048; g_ci = (void *)calloc(g_ci_cap, sizeof(*g_ci)); }
     uint32_t m = g_ci_cap - 1, p = (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
-    while (g_ci[p].cls) { if (g_ci[p].cls == cls) return g_ci[p].mask; p = (p + 1) & m; }
+    while (g_ci[p].cls) { if (g_ci[p].cls == cls) { if (name_out) *name_out = g_ci[p].name; return g_ci[p].mask; } p = (p + 1) & m; }
     if ((g_ci_n + 1) * 10 > g_ci_cap * 6) {
         uint32_t nc = g_ci_cap * 2; void *n2 = calloc(nc, sizeof(*g_ci));
         for (uint32_t i = 0; i < g_ci_cap; i++) if (g_ci[i].cls) { uint32_t q = (uint32_t)(((g_ci[i].cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & (nc - 1); while (((typeof(*g_ci) *)n2)[q].cls) q = (q + 1) & (nc - 1); ((typeof(*g_ci) *)n2)[q] = g_ci[i]; }
@@ -768,8 +780,8 @@ static uint64_t cls_info(uint64_t cls) {
         m = nc - 1; p = (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m; while (g_ci[p].cls) p = (p + 1) & m;
     }
     uint64_t mm = 0;
-    { const char *nm = cls_name_c(cls);   /* per-class type bits for the walk loop (was strcmp / is_a chain walks per object) */
-      if (!strcmp(nm, "MaterialInstanceDynamic")) mm |= CI_MID;
+    const char *nm = cls_name_c(cls);   /* per-class type bits for the walk loop (was strcmp / is_a chain walks per object) */
+    { if (!strcmp(nm, "MaterialInstanceDynamic")) mm |= CI_MID;
       if (!strcmp(nm, "MaterialParameterCollection")) mm |= CI_MPC;
       if (class_chain_has(cls, "PostProcessVolume", 64)) mm |= CI_PPV;
       if (class_chain_has(cls, "PlayerCameraManager", 64)) mm |= CI_PCM;
@@ -795,9 +807,11 @@ static uint64_t cls_info(uint64_t cls) {
         if (class_chain_has(cls, "SceneCaptureComponent", 64)) mm |= CI_CAPTURE;
         if (class_chain_has(cls, "WidgetComponent", 64)) mm |= CI_WIDGETCOMP;
     }
-    g_ci[p].cls = cls; g_ci[p].mask = mm; g_ci_n++;
+    g_ci[p].cls = cls; g_ci[p].mask = mm; g_ci[p].name = nm; g_ci_n++;
+    if (name_out) *name_out = nm;
     return mm;
 }
+static uint64_t cls_info(uint64_t cls) { return cls_info_n(cls, NULL); }
 
 /* ---- hot path (Stage 2): world -> Levels -> ULevel::Actors + cached component set, instead of all UObjects ----
  * UWorld::Levels is a reflected TArray<ULevel*>; ULevel::Actors is a plain TArray<AActor*> whose offset is found
@@ -1219,30 +1233,49 @@ static int cold_watch(EntEnt *ee, uint64_t addr, int len) {
     ee->w_int[ee->w_n] = (addr >= ee->obj && addr + (uint64_t)len <= ee->obj + (uint64_t)ee->cpsz) ? 1 : 0;
     ee->w_addr[ee->w_n] = addr; ee->w_len[ee->w_n] = (uint8_t)len; ee->w_n++; return 1;
 }
+static int cold_lay(EntEnt *ee, uint64_t addr, int len) {
+    if (ee->lay_n >= 8 || len > 24 || !rd_mem(addr, ee->lay_b[ee->lay_n], (size_t)len)) return 0;
+    ee->lay_a[ee->lay_n] = addr; ee->lay_len[ee->lay_n] = (uint8_t)len; ee->lay_n++; return 1;
+}
 static int cold_setup(EntEnt *ee, uint64_t o, uint64_t actor, uint16_t kind) {
-    ee->w_n = 0; ee->cpsz = 0;
+    if (ee->cold_ok) {   /* layout key unchanged: reuse the watch addresses, just re-read the watched bytes + ctw + visibility defaults */
+        int ok = 1; uint8_t b[24];
+        for (int k = 0; k < ee->lay_n && ok; k++) if (!rd_mem(ee->lay_a[k], b, ee->lay_len[k]) || memcmp(b, ee->lay_b[k], ee->lay_len[k])) ok = 0;
+        if (ok) {
+            for (int i = 0; i < ee->w_n && ok; i++) if (!rd_mem(ee->w_addr[i], ee->w_b[i], ee->w_len[i])) ok = 0;
+            if (ok && rd_mem(ee->ctw_addr, ee->ctw, 88)) {
+                if (ee->m_vis) ee->d_vis = ((*(const uint8_t *)(uintptr_t)ee->a_vis) & ee->m_vis) != 0;
+                if (ee->m_hid) ee->d_hid = ((*(const uint8_t *)(uintptr_t)ee->a_hid) & ee->m_hid) != 0;
+                if (ee->m_ahid) { uint8_t bb = 0; if (!rd_mem(ee->a_ahid, &bb, 1)) ok = 0; else ee->d_ahid = (bb & ee->m_ahid) != 0; }
+                if (ok) return 1;
+            }
+        }
+        ee->cold_ok = 0;
+    }
+    ee->w_n = 0; ee->cpsz = 0; ee->lay_n = 0;
     { int32_t cpsz = 0; memcpy(&cpsz, (void *)(uintptr_t)(obj_class(o) + 0x58), 4);
       if (!g_ctw_off || g_ctw_off + 88 > cpsz || !rd_mem(o + (uint32_t)g_ctw_off, ee->ctw, 88)) return 0; ee->ctw_addr = o + (uint32_t)g_ctw_off;
       if (cpsz > 0 && cpsz < 0x20000) ee->cpsz = (uint32_t)cpsz; else return 0; }
     { const TProp *om = obj_prop(o, "OverrideMaterials");
       if (om) { if (om->type != PT_ARRAY) return 0; uint64_t ad = o + (uint32_t)om->offset, data = 0; int32_t n = 0; rd_mem(ad, &data, 8); rd_mem(ad + 8, &n, 4);
-        if (!cold_watch(ee, ad, 12)) return 0; if (n > 0) { if (n > 4 || !cold_watch(ee, data, n * 8)) return 0; } } }
+        if (!cold_watch(ee, ad, 12) || !cold_lay(ee, ad, 12)) return 0; if (n > 0) { if (n > 4 || !cold_watch(ee, data, n * 8)) return 0; } } }
     { /* identity keys behind object_path_id / class ids: FName, outer and class pointers of component, actor, level and world */
       uint64_t lvl = obj_outer(actor), w = lvl ? obj_outer(lvl) : 0;
       if (!cold_watch(ee, o + 0x10, 16) || !cold_watch(ee, o + 0x18, 16)) return 0;           /* class, flags?, fname, outer (0x10..0x28 spans class/name/outer) */
       if (!cold_watch(ee, actor + 0x10, 16) || !cold_watch(ee, actor + 0x18, 16)) return 0;
-      if (lvl && !cold_watch(ee, lvl + 0x18, 16)) return 0;
-      if (w && !cold_watch(ee, w + 0x18, 8)) return 0; }
+      if (!cold_lay(ee, o + 0x10, 24) || !cold_lay(ee, actor + 0x10, 24)) return 0;
+      if (lvl && (!cold_watch(ee, lvl + 0x18, 16) || !cold_lay(ee, lvl + 0x18, 16))) return 0;
+      if (w && (!cold_watch(ee, w + 0x18, 8) || !cold_lay(ee, w + 0x18, 8))) return 0; }
     { static const char *fl[] = { "CastShadow", "bRenderInMainPass", "bRenderInDepthPass", "bVisibleInSceneCaptureOnly", "bOnlyOwnerSee", "bOwnerNoSee",
                                   "bRenderCustomDepth", "CustomDepthStencilValue", "VisibilityBasedAnimTickOption", "DetailMode", "bAutoActivate", NULL };
       for (int k = 0; fl[k]; k++) { const TProp *tp = obj_prop(o, fl[k]); if (!tp) continue;
         uint64_t a = o + (uint32_t)tp->offset + (tp->type == PT_BOOL ? tp->bo : 0);
         if (!cold_watch(ee, a, tp->type == PT_INT || tp->type == PT_UINT ? 4 : 1)) return 0; } }
     { const TProp *sm = obj_prop(o, "StaticMesh"); if (sm) { if (sm->type != PT_OBJ || !cold_watch(ee, o + (uint32_t)sm->offset, 8)) return 0; } }
-    if (kind == ENT_ISM) { const TProp *ip = obj_prop(o, "PerInstanceSMData"); if (!ip || ip->type != PT_ARRAY || !cold_watch(ee, o + (uint32_t)ip->offset, 12)) return 0; }
+    if (kind == ENT_ISM) { const TProp *ip = obj_prop(o, "PerInstanceSMData"); if (!ip || ip->type != PT_ARRAY || !cold_watch(ee, o + (uint32_t)ip->offset, 12) || !cold_lay(ee, o + (uint32_t)ip->offset, 12)) return 0; }
     { const TProp *cd = obj_prop(o, "CustomPrimitiveData");
       if (cd) { if (!(cd->type == PT_ARRAY || (cd->type == PT_STRUCT && cd->size == 16))) return 0; uint64_t ad = o + (uint32_t)cd->offset, data = 0; int32_t n = 0; rd_mem(ad, &data, 8); rd_mem(ad + 8, &n, 4);
-        if (!cold_watch(ee, ad, 12)) return 0; if (n > 0) { if (n > 8 || !cold_watch(ee, data, n * 4)) return 0; } } }
+        if (!cold_watch(ee, ad, 12) || !cold_lay(ee, ad, 12)) return 0; if (n > 0) { if (n > 8 || !cold_watch(ee, data, n * 4)) return 0; } } }
     const TProp *t[3] = { obj_prop(o, "bVisible"), obj_prop(o, "bHiddenInGame"), obj_prop(actor, "bHidden") };
     uint64_t base[3] = { o, o, actor };
     int dv[3] = { p_bool(o, "bVisible", 1), p_bool(o, "bHiddenInGame", 0), p_bool(actor, "bHidden", 0) };
@@ -1254,6 +1287,25 @@ static int cold_setup(EntEnt *ee, uint64_t o, uint64_t actor, uint16_t kind) {
         *a[i] = base[i] + (uint32_t)t[i]->offset + t[i]->bo; *m[i] = t[i]->fm;
         if (i < 2 && (*a[i] < o || *a[i] + 1 > o + (uint64_t)ee->cpsz)) return 0;   /* cold_vis_same reads the component's own bits without a per-bit rd_ok */
     }
+    /* sort watches by address, then merge overlapping / adjacent ones (identity keys overlap: o+0x10..0x20 and o+0x18..0x28) */
+    for (int i = 1; i < ee->w_n; i++) {
+        uint64_t a = ee->w_addr[i]; uint8_t l = ee->w_len[i], it = ee->w_int[i]; uint8_t b[32]; memcpy(b, ee->w_b[i], 32); int j = i - 1;
+        while (j >= 0 && ee->w_addr[j] > a) { ee->w_addr[j + 1] = ee->w_addr[j]; ee->w_len[j + 1] = ee->w_len[j]; ee->w_int[j + 1] = ee->w_int[j]; memcpy(ee->w_b[j + 1], ee->w_b[j], 32); j--; }
+        ee->w_addr[j + 1] = a; ee->w_len[j + 1] = l; ee->w_int[j + 1] = it; memcpy(ee->w_b[j + 1], b, 32);
+    }
+    { int k = 0;
+      for (int i = 1; i < ee->w_n; i++) {
+          uint64_t ce = ee->w_addr[k] + ee->w_len[k], ie = ee->w_addr[i] + ee->w_len[i];
+          if (ee->w_addr[i] <= ce && ie > ce && ie - ee->w_addr[k] <= 32) {
+              memcpy(ee->w_b[k] + ee->w_len[k], ee->w_b[i] + (ce - ee->w_addr[i]), (size_t)(ie - ce));
+              ee->w_len[k] = (uint8_t)(ie - ee->w_addr[k]);
+          } else if (ee->w_addr[i] > ce) {
+              k++; ee->w_addr[k] = ee->w_addr[i]; ee->w_len[k] = ee->w_len[i]; ee->w_int[k] = ee->w_int[i]; memcpy(ee->w_b[k], ee->w_b[i], 32);
+          }   /* else: fully contained in the previous watch -> drop */
+      }
+      ee->w_n = (uint8_t)(k + 1);
+    }
+    ee->cold_ok = 1;
     return 1;
 }
 static void comp_name_ids_slow(uint64_t o, uint64_t actor, const char *cn, uint32_t out[3]) {
@@ -1316,7 +1368,7 @@ static int snap_write(const char *path, int want_keyframe) {
     { static int ce_init; if (!ce_init) { ce_init = 1; char b[16]; g_cold_every = GetEnvironmentVariableA("TMW_COLD_EVERY", b, 16) > 0 ? atoi(b) : 1; if (g_cold_every < 1) g_cold_every = 1;
         g_cold_chk = GetEnvironmentVariableA("TMW_COLD_CHECK", NULL, 0) > 0; logf_("cold tier: every=%d check=%d", g_cold_every, g_cold_chk); } }
     g_cold_skipped = g_cold_full = g_cold_cls = 0; memset(g_mobh, 0, sizeof(g_mobh));
-    { static int se_init; if (!se_init) { se_init = 1; char b[8]; g_stg_env = !(GetEnvironmentVariableA("TMW_STAGES", b, 8) > 0 && atoi(b) == 0);
+    { static int se_init; if (!se_init) { se_init = 1; char b[8]; g_stg_env = (GetEnvironmentVariableA("TMW_STAGES", b, 8) > 0 && atoi(b) != 0);
         g_log_all = GetEnvironmentVariableA("TMW_SNAP_LOG", NULL, 0) > 0; } }
     g_logf_ms = 0;
     g_log_snap = g_log_all || g_frame_ctr < 10;
@@ -1351,7 +1403,7 @@ static int snap_write(const char *path, int want_keyframe) {
         uint64_t o = g_walk[i]; if (!o) continue;
         if (obj_flags(o) & 0x30) continue;
         uint64_t cls = obj_class(o); if (!cls) continue;
-        STG(1); const char *cn = cls_name_c(cls); uint64_t ci0 = cls_info(cls); STG(2);
+        STG(1); const char *cn = NULL; uint64_t ci0 = cls_info_n(cls, &cn); STG(2);
         if (ci0 & CI_MID) {
             mid_id_of(o); st.mids++;     /* emitted after the walk (new MIDs only, or all on a keyframe) */
             continue;
