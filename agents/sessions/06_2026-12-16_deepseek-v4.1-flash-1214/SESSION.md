@@ -623,3 +623,17 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   target <=12 ms), disable XR_FB_space_warp, then the dynamic-state driver features (skeleton poses + morphs,
   spawns/despawns via primary_asset_id, MID/MPC params, dynamic lights, SEC_LEVELS, SEC_ENV_STATE, FX state, ISM,
   widgets, tracking origin/fades) and unmasked animated parity on PC with .tmwsnap tapes.
+
+### B2/VR: PC feasibility for the VR bridge + feedback XR payload
+- xr_snap_test.py (scratch .oak/tmp/temp6/) = test_cp_snap variant with XR_RUNTIME_JSON=out/xr/tmwxr.json, TMWXR_LOG,
+  game args -vr. Mode vr-null (patched -nullrhi): tmwxr loaded, xrCreateInstance ok, hook installed, world found,
+  snapshot 1011016 B comps 4163, but NO XR session created (xrCreateSession never called under nullrhi). Mode
+  vr-nopatch (--no-patch, real D3D11): full VR path: xrCreateSession ok, reference spaces, xrBeginSession viewConfig=2,
+  72 fps STATS (cpu_ms 13.9 gpu_ms 13.9 on RTX 2060), exporter snapshot 1014248 B comps=4164 tick 1500.
+  => the game needs a real RHI for its OpenXR session; the VR bridge work is independent of that choice.
+- Feedback XR payload done (godot repo 584508b): TMWStateBridge.set_feedback_xr(xr dict) merges eyes[2] (pos,
+  quat, fov, near), hand_aim/grip pos+quat, button_mask (TMW_FB_BTN_* bits added to contract), axes[8] (0/1 L stick,
+  2/3 R stick, 4 LT, 5 RT, 6 LG, 7 RG) into build_feedback; TMWStateScene._collect_xr_state() reads the Godot XR rig
+  (XRCamera3D.transform = HMD pose in tracking space relative to XROrigin3D; XRController3D = hand aim; trigger/grip/
+  primary stick/buttons); boot hook sets sc.xr_rig (cached, rescans every 300 frames). NEXT: tmw_export hands the last
+  feedback XR state to tmwxr.dll in-process; tmwxr xrLocateSpace/action state/haptics bridge.

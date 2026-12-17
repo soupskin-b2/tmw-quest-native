@@ -330,6 +330,16 @@ typedef struct TmwHaptics {
 #define TMW_FB_REQ_KEYFRAME (1u << 0)
 #define TMW_FB_PAUSE        (1u << 1)
 #define TMW_FB_SHUTDOWN     (1u << 2)
+/* feedback button_mask bits (Godot XR rig -> tmwxr bridge) */
+#define TMW_FB_BTN_A         (1ull << 0)   /* right A / RT click (secondary click) */
+#define TMW_FB_BTN_B         (1ull << 1)   /* right B */
+#define TMW_FB_BTN_X         (1ull << 2)   /* left X */
+#define TMW_FB_BTN_Y         (1ull << 3)   /* left Y */
+#define TMW_FB_BTN_MENU      (1ull << 4)
+#define TMW_FB_BTN_L3        (1ull << 5)   /* left stick click */
+#define TMW_FB_BTN_R3        (1ull << 6)   /* right stick click */
+#define TMW_FB_BTN_LT_CLICK  (1ull << 7)   /* left trigger click */
+#define TMW_FB_BTN_RT_CLICK  (1ull << 8)   /* right trigger click */
 
 typedef struct TmwFeedbackPacket {
     uint32_t magic;             /* TMW_FB_MAGIC */
@@ -341,8 +351,8 @@ typedef struct TmwFeedbackPacket {
     float    hand_aim_quat[2][4];  /* xyzw */
     double   hand_grip_pos[2][3];  /* tracking space, m */
     float    hand_grip_quat[2][4]; /* xyzw */
-    uint64_t button_mask;
-    float    axes[8];
+    uint64_t button_mask;       /* TMW_FB_BTN_* (see below) */
+    float    axes[8];           /* 0/1 left stick, 2/3 right stick, 4 LT, 5 RT, 6 LG, 7 RG */
     uint32_t vis_count, shadow_vis_count, _pad, _pad2;
     /* uint32_t vis_ids[vis_count], then uint32_t shadow_vis_ids[shadow_vis_count], padded to 8 */
 } TmwFeedbackPacket;            /* 384 bytes + arrays */
