@@ -26,6 +26,7 @@
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
 #include <openxr/openxr_loader_negotiation.h>
+#include "../hybrid/contract/tmw_contract.h"
 
 #define EXPORT __declspec(dllexport)
 #define MAX_PATHS 4096
@@ -110,7 +111,7 @@ typedef struct {
     /* stats window */
     XrTime win_start; int win_frames; double win_gpu_ms; int win_gpu_n; double win_gpu_max;
 } Session;
-typedef struct { int action; XrReferenceSpaceType type; XrPosef pose; } Space;
+typedef struct { int action; XrReferenceSpaceType type; XrPosef pose; int hand; int grip; } Space;
 typedef struct {
     ID3D11Texture2D *img[NUM_IMAGES];
     uint32_t n, next, w, h, arr, mips;
@@ -118,7 +119,7 @@ typedef struct {
     int depth;
 } Swapchain;
 typedef struct { int dummy; } ActionSet;
-typedef struct { int dummy; XrActionType type; } Action;
+typedef struct { int dummy; XrActionType type; char name[64]; int logged; } Action;
 
 static char *g_paths[MAX_PATHS];
 static uint32_t g_npaths;
@@ -340,6 +341,75 @@ static float space_y(const Space *s) {
     }
 }
 
+/* ---- XR bridge shm: tmw_export.dll (same process) publishes the Godot OpenXR session state ---- */
+static HANDLE g_xrb_map; static TmwXrBridgeState *g_xrb;
+static TmwXrBridgeState *xrb(void) {
+    if (g_xrb) return g_xrb;
+    static uint64_t last_try;
+    uint64_t now = (uint64_t)now_ns();
+    if (last_try && now - last_try < 500000000ull) return NULL;
+    last_try = now ? now : 1;
+    HANDLE h = OpenFileMappingA(FILE_MAP_READ | FILE_MAP_WRITE, FALSE, TMW_XRB_NAME);
+    if (!h) return NULL;
+    TmwXrBridgeState *m = (TmwXrBridgeState *)MapViewOfFile(h, FILE_MAP_READ | FILE_MAP_WRITE, 0, 0, 0);
+    if (!m || m->magic != TMW_XRB_MAGIC) { if (m) UnmapViewOfFile(m); CloseHandle(h); return NULL; }
+    g_xrb_map = h; g_xrb = m;
+    xlog("xr bridge: attached %s (seq=%u tracking=%u)", TMW_XRB_NAME, m->seq, m->tracking);
+    return g_xrb;
+}
+static int xb_read(TmwXrBridgeState *out) {
+    TmwXrBridgeState *m = xrb();
+    if (!m) return 0;
+    for (int k = 0; k < 4; k++) {
+        uint32_t s1 = *(volatile uint32_t *)&m->seq;
+        if (!s1) return 0;
+        *out = *m;
+        if (*(volatile uint32_t *)&m->seq == s1) return 1;
+    }
+    return 0;
+}
+static void qmul(const float a[4], const float b[4], float o[4]) {
+    float r[4];
+    r[0] = a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1];
+    r[1] = a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0];
+    r[2] = a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3];
+    r[3] = a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2];
+    memcpy(o, r, sizeof r);
+}
+static void qrot(const float q[4], const double v[3], double o[3]) {
+    double qx = q[0], qy = q[1], qz = q[2], qw = q[3];
+    double tx = 2.0 * (qy * v[2] - qz * v[1]), ty = 2.0 * (qz * v[0] - qx * v[2]), tz = 2.0 * (qx * v[1] - qy * v[0]);
+    o[0] = v[0] + qw * tx + (qy * tz - qz * ty);
+    o[1] = v[1] + qw * ty + (qz * tx - qx * tz);
+    o[2] = v[2] + qw * tz + (qx * ty - qy * tx);
+}
+/* Space origin in stage space: stage at the floor, LOCAL/VIEW raised to head height (tmwxr's fixed-pose convention);
+ * a VIEW space sits on the live head pose when the bridge has one. */
+static void base_origin(const Space *b, const XrPosef *head, double pos[3], float quat[4]) {
+    float bo[4] = { b->pose.orientation.x, b->pose.orientation.y, b->pose.orientation.z, b->pose.orientation.w };
+    if (b->type == XR_REFERENCE_SPACE_TYPE_VIEW && !b->action && head) {
+        pos[0] = head->position.x; pos[1] = head->position.y; pos[2] = head->position.z;
+        float hq[4] = { head->orientation.x, head->orientation.y, head->orientation.z, head->orientation.w };
+        float tmp[4]; qmul(bo, hq, tmp); memcpy(quat, tmp, sizeof tmp);
+        return;
+    }
+    pos[0] = b->pose.position.x; pos[1] = b->pose.position.y + space_y(b); pos[2] = b->pose.position.z;
+    memcpy(quat, bo, sizeof bo);
+}
+static void pose_to_base(const Space *b, const XrPosef *head, const double wp[3], const float wq[4], XrPosef *out) {
+    double bp[3]; float bq[4]; base_origin(b, head, bp, bq);
+    double rel[3] = { wp[0] - bp[0], wp[1] - bp[1], wp[2] - bp[2] };
+    float bi[4] = { -bq[0], -bq[1], -bq[2], bq[3] };
+    double rp[3]; qrot(bi, rel, rp);
+    float rq[4]; qmul(bi, wq, rq);
+    out->position = (XrVector3f){ (float)rp[0], (float)rp[1], (float)rp[2] };
+    out->orientation = (XrQuaternionf){ rq[0], rq[1], rq[2], rq[3] };
+}
+static void bridge_head(const TmwXrBridgeState *st, XrPosef *out) {
+    out->position = (XrVector3f){ (float)st->head.pos[0], (float)st->head.pos[1], (float)st->head.pos[2] };
+    out->orientation = (XrQuaternionf){ st->head.quat[0], st->head.quat[1], st->head.quat[2], st->head.quat[3] };
+}
+
 static XRAPI_ATTR XrResult XRAPI_CALL x_EnumerateReferenceSpaces(XrSession h, uint32_t cap, uint32_t *cnt, XrReferenceSpaceType *t) {
     (void)h;
     static const XrReferenceSpaceType k[] = { XR_REFERENCE_SPACE_TYPE_VIEW, XR_REFERENCE_SPACE_TYPE_LOCAL, XR_REFERENCE_SPACE_TYPE_STAGE };
@@ -355,9 +425,19 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_CreateReferenceSpace(XrSession h, const 
     return XR_SUCCESS;
 }
 
+static const char *ts_path(XrPath p) {
+    if (!p || p > g_npaths) return "";
+    return g_paths[p - 1];
+}
 static XRAPI_ATTR XrResult XRAPI_CALL x_CreateActionSpace(XrSession h, const XrActionSpaceCreateInfo *ci, XrSpace *out) {
-    (void)h; (void)ci;
+    (void)h;
+    const Action *a = (const Action *)ci->action;
+    const char *sub = ts_path(ci->subactionPath), *nm = a ? a->name : "";
     Space *s = calloc(1, sizeof *s); s->action = 1;
+    if (strstr(sub, "left")) s->hand = 0; else if (strstr(sub, "right")) s->hand = 1;
+    else if (strstr(nm, "left")) s->hand = 0; else s->hand = 1;
+    s->grip = (strstr(nm, "grip") || strstr(nm, "palm")) ? 1 : 0;
+    xlog("xrCreateActionSpace action='%s' sub='%s' -> hand=%d %s", nm, sub, s->hand, s->grip ? "grip" : "aim");
     *out = (XrSpace)s;
     return XR_SUCCESS;
 }
@@ -380,7 +460,24 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_LocateSpace(XrSpace sp, XrSpace base, Xr
     if (vel) { vel->velocityFlags = 0; memset(&vel->linearVelocity, 0, sizeof(XrVector3f) * 2); }
     loc->pose.orientation = (XrQuaternionf){ 0, 0, 0, 1 };
     loc->pose.position = (XrVector3f){ 0, space_y(s) - space_y(b), 0 };
-    if (s->action) { loc->locationFlags = 0; return XR_SUCCESS; } /* controllers: not tracked */
+    TmwXrBridgeState st;
+    int live = xb_read(&st);
+    XrPosef head; bridge_head(&st, &head);
+    if (s->action) {
+        if (live && (st.tracking & (2u << s->hand))) {
+            const TmwXrPose *hp = s->grip ? &st.hand_grip[s->hand] : &st.hand_aim[s->hand];
+            pose_to_base(b, (st.tracking & 1) ? &head : NULL, hp->pos, hp->quat, &loc->pose);
+            loc->locationFlags = XR_SPACE_LOCATION_ORIENTATION_VALID_BIT | XR_SPACE_LOCATION_POSITION_VALID_BIT |
+                                 XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT | XR_SPACE_LOCATION_POSITION_TRACKED_BIT;
+            { static int lg; if (!lg) { lg = 1; xlog("xrLocateSpace(hand %d %s): pos=(%.3f,%.3f,%.3f) quat=(%.3f,%.3f,%.3f,%.3f) base_type=%d", s->hand, s->grip ? "grip" : "aim", loc->pose.position.x, loc->pose.position.y, loc->pose.position.z, loc->pose.orientation.x, loc->pose.orientation.y, loc->pose.orientation.z, loc->pose.orientation.w, (int)b->type); } }
+            return XR_SUCCESS;
+        }
+        loc->locationFlags = 0; return XR_SUCCESS; /* controllers: not tracked */
+    }
+    if (live && (st.tracking & 1)) {
+        XrPosef out; pose_to_base(b, NULL, st.head.pos, st.head.quat, &out);
+        loc->pose = out;
+    }
     loc->locationFlags = XR_SPACE_LOCATION_ORIENTATION_VALID_BIT | XR_SPACE_LOCATION_POSITION_VALID_BIT |
                          XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT | XR_SPACE_LOCATION_POSITION_TRACKED_BIT;
     return XR_SUCCESS;
@@ -394,6 +491,33 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_LocateViews(XrSession h, const XrViewLoc
                          XR_VIEW_STATE_ORIENTATION_TRACKED_BIT | XR_VIEW_STATE_POSITION_TRACKED_BIT;
     if (cap == 0) return XR_SUCCESS;
     if (cap < 2) return XR_ERROR_SIZE_INSUFFICIENT;
+    TmwXrBridgeState st;
+    int live = xb_read(&st);
+    if (live && (st.tracking & 1)) {
+        XrPosef head; bridge_head(&st, &head);
+        for (int k = 0; k < 2; k++) {
+            /* per-eye pose: bridge eye[k] when distinct from the head, else head +- ipd/2 along head local X */
+            double ep[3] = { st.eye[k].pos[0], st.eye[k].pos[1], st.eye[k].pos[2] };
+            float eq[4]; memcpy(eq, st.eye[k].quat, 16);
+            int eye_distinct = (fabs(ep[0] - st.head.pos[0]) + fabs(ep[1] - st.head.pos[1]) + fabs(ep[2] - st.head.pos[2])) > 1e-4;
+            if (!eye_distinct) {
+                double lx[3] = { (k ? 0.5 : -0.5) * cfg.ipd, 0, 0 }, ox[3];
+                qrot(st.head.quat, lx, ox);
+                ep[0] = st.head.pos[0] + ox[0]; ep[1] = st.head.pos[1] + ox[1]; ep[2] = st.head.pos[2] + ox[2];
+                memcpy(eq, st.head.quat, 16);
+            }
+            pose_to_base(b, &head, ep, eq, &v[k].pose);
+            if (k == 1) { static int lg; if (!lg) { lg = 1; xlog("xrLocateViews(bridge): head=(%.3f,%.3f,%.3f) quat=(%.3f,%.3f,%.3f,%.3f) base_type=%d -> v0=(%.3f,%.3f,%.3f) v1=(%.3f,%.3f,%.3f)", st.head.pos[0], st.head.pos[1], st.head.pos[2], st.head.quat[0], st.head.quat[1], st.head.quat[2], st.head.quat[3], (int)b->type, v[0].pose.position.x, v[0].pose.position.y, v[0].pose.position.z, v[1].pose.position.x, v[1].pose.position.y, v[1].pose.position.z); } }
+            if (st.fov_lrud[0] > 0.0f || st.fov_lrud[1] > 0.0f) {
+                float l = atanf(st.fov_lrud[0]), r = atanf(st.fov_lrud[1]), u = atanf(st.fov_lrud[2]), d = atanf(st.fov_lrud[3]);
+                if (k == 0) { v[k].fov.angleLeft = -l; v[k].fov.angleRight = r; }
+                else        { v[k].fov.angleLeft = -r; v[k].fov.angleRight = l; }
+                v[k].fov.angleUp = u; v[k].fov.angleDown = -d;
+            } else if (k == 0) { v[k].fov.angleLeft = cfg.fov[0]; v[k].fov.angleRight = cfg.fov[1]; v[k].fov.angleUp = cfg.fov[2]; v[k].fov.angleDown = cfg.fov[3]; }
+            else { v[k].fov.angleLeft = -cfg.fov[1]; v[k].fov.angleRight = -cfg.fov[0]; v[k].fov.angleUp = cfg.fov[2]; v[k].fov.angleDown = cfg.fov[3]; }
+        }
+        return XR_SUCCESS;
+    }
     float y = cfg.height - space_y(b);
     if (b->type == XR_REFERENCE_SPACE_TYPE_VIEW && !b->action) y = 0.0f;
     for (int k = 0; k < 2; k++) {
@@ -690,21 +814,137 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_PathToString(XrInstance i, XrPath p, uin
 static XRAPI_ATTR XrResult XRAPI_CALL x_CreateActionSet(XrInstance i, const XrActionSetCreateInfo *ci, XrActionSet *o) { (void)i; (void)ci; *o = (XrActionSet)calloc(1, sizeof(ActionSet)); return XR_SUCCESS; }
 static XRAPI_ATTR XrResult XRAPI_CALL x_DestroyActionSet(XrActionSet a) { free((void *)a); return XR_SUCCESS; }
 static XRAPI_ATTR XrResult XRAPI_CALL x_CreateAction(XrActionSet s, const XrActionCreateInfo *ci, XrAction *o) {
-    (void)s; Action *a = calloc(1, sizeof *a); a->type = ci->actionType; *o = (XrAction)a; return XR_SUCCESS;
+    (void)s; Action *a = calloc(1, sizeof *a); a->type = ci->actionType;
+    snprintf(a->name, sizeof a->name, "%s", ci->actionName);
+    xlog("xrCreateAction name='%s' type=%d localized='%s'", ci->actionName, (int)ci->actionType, ci->localizedActionName);
+    *o = (XrAction)a; return XR_SUCCESS;
 }
 static XRAPI_ATTR XrResult XRAPI_CALL x_DestroyAction(XrAction a) { free((void *)a); return XR_SUCCESS; }
-static XRAPI_ATTR XrResult XRAPI_CALL x_SuggestInteractionProfileBindings(XrInstance i, const XrInteractionProfileSuggestedBinding *b) { (void)i; (void)b; return XR_SUCCESS; }
+static XRAPI_ATTR XrResult XRAPI_CALL x_SuggestInteractionProfileBindings(XrInstance i, const XrInteractionProfileSuggestedBinding *b) {
+    (void)i;
+    for (uint32_t k = 0; k < b->countSuggestedBindings; k++) {
+        const Action *a = (const Action *)b->suggestedBindings[k].action;
+        xlog("xrBind action='%s' path='%s' profile='%s'", a ? a->name : "?", ts_path(b->suggestedBindings[k].binding), ts_path(b->interactionProfile));
+    }
+    return XR_SUCCESS;
+}
 static XRAPI_ATTR XrResult XRAPI_CALL x_AttachSessionActionSets(XrSession h, const XrSessionActionSetsAttachInfo *a) { (void)h; (void)a; return XR_SUCCESS; }
-static XRAPI_ATTR XrResult XRAPI_CALL x_GetCurrentInteractionProfile(XrSession h, XrPath top, XrInteractionProfileState *s) { (void)h; (void)top; s->interactionProfile = XR_NULL_PATH; return XR_SUCCESS; }
-static XRAPI_ATTR XrResult XRAPI_CALL x_SyncActions(XrSession h, const XrActionsSyncInfo *i) { (void)h; (void)i; return XR_SUCCESS; }
+/* ---- live input from the bridge: UE names its actions per interaction profile (<profile>_<left|right>_<input>) ---- */
+static XrPath ts_path_of(const char *str) {
+    EnterCriticalSection(&g_cs);
+    for (uint32_t k = 0; k < g_npaths; k++)
+        if (!strcmp(g_paths[k], str)) { LeaveCriticalSection(&g_cs); return k + 1; }
+    if (g_npaths >= MAX_PATHS) { LeaveCriticalSection(&g_cs); return XR_NULL_PATH; }
+    g_paths[g_npaths] = _strdup(str);
+    XrPath p = ++g_npaths;
+    LeaveCriticalSection(&g_cs);
+    return p;
+}
+static int ts_hand_of(const char *nm) {
+    if (strstr(nm, "left")) return 0;
+    if (strstr(nm, "right")) return 1;
+    return -1;
+}
+static const char *ts_input_of(const char *nm) {
+    const char *p = strstr(nm, "left"); if (!p) p = strstr(nm, "right");
+    if (!p) return nm;
+    p += (p[0] == 'l') ? 4 : 5;
+    if (*p == '_' || *p == '-') p++;
+    return p;
+}
+static float ts_axis_val(const TmwXrBridgeState *st, int hand, const char *inp) {
+    int i = -1;
+    if (strstr(inp, "thumbstick_x")) i = hand ? 2 : 0;
+    else if (strstr(inp, "thumbstick_y")) i = hand ? 3 : 1;
+    else if (strstr(inp, "trigger")) i = 4 + hand;
+    else if (strstr(inp, "grip") || strstr(inp, "squeeze")) i = 6 + hand;
+    else if (strstr(inp, "trackpad_x")) i = hand ? 2 : 0;
+    else if (strstr(inp, "trackpad_y")) i = hand ? 3 : 1;
+    else if (!strcmp(inp, "x") || !strcmp(inp, "y")) i = -1;
+    return (i >= 0) ? st->axes[i] : 0.0f;
+}
+static uint64_t ts_btn_mask(const char *inp, int hand) {
+    uint64_t none = 0;
+    if (strstr(inp, "thumbstick")) {
+        if (strstr(inp, "click")) return hand ? TMW_FB_BTN_R3 : TMW_FB_BTN_L3;
+        return none;
+    }
+    if (strstr(inp, "trigger") && strstr(inp, "click")) return hand ? TMW_FB_BTN_RT_CLICK : TMW_FB_BTN_LT_CLICK;
+    if ((strstr(inp, "grip") || strstr(inp, "squeeze")) && strstr(inp, "click")) return hand ? TMW_FB_BTN_RG_CLICK : TMW_FB_BTN_LG_CLICK;
+    if (strstr(inp, "menu")) return TMW_FB_BTN_MENU;
+    if (strstr(inp, "trackpad") && strstr(inp, "click")) return 0;
+    if (!strncmp(inp, "a_", 2) || !strcmp(inp, "a")) return hand == 1 ? TMW_FB_BTN_A : 0;
+    if (!strncmp(inp, "b_", 2) || !strcmp(inp, "b")) return hand == 1 ? TMW_FB_BTN_B : 0;
+    if (!strncmp(inp, "x_", 2) || !strcmp(inp, "x")) return hand == 0 ? TMW_FB_BTN_X : 0;
+    if (!strncmp(inp, "y_", 2) || !strcmp(inp, "y")) return hand == 0 ? TMW_FB_BTN_Y : 0;
+    return none;
+}
+static int ts_bool_eval(const TmwXrBridgeState *st, int hand, const char *inp) {
+    if (hand < 0 || hand > 1) return 0;
+    if (!(st->tracking & (2u << hand))) return 0;
+    if (strstr(inp, "touch")) {
+        if (strstr(inp, "trigger")) return ts_axis_val(st, hand, inp) > 0.1f;
+        if (strstr(inp, "thumbstick")) { float x = st->axes[hand ? 2 : 0], y = st->axes[hand ? 3 : 1]; return (x * x + y * y) > 0.04f; }
+        if (strstr(inp, "x") || strstr(inp, "y") || strstr(inp, "a") || strstr(inp, "b")) return (st->button_mask & ts_btn_mask(inp, hand)) != 0;
+        return 0;
+    }
+    if (strstr(inp, "click")) {
+        if (strstr(inp, "trigger")) return ts_axis_val(st, hand, inp) >= 0.5f;
+        if (strstr(inp, "grip") || strstr(inp, "squeeze")) return ts_axis_val(st, hand, inp) >= 0.5f;
+        return (st->button_mask & ts_btn_mask(inp, hand)) != 0;
+    }
+    return (st->button_mask & ts_btn_mask(inp, hand)) != 0;
+}
+static XRAPI_ATTR XrResult XRAPI_CALL x_GetCurrentInteractionProfile(XrSession h, XrPath top, XrInteractionProfileState *s) {
+    (void)h;
+    const char *tp = ts_path(top);
+    s->interactionProfile = XR_NULL_PATH;
+    if (strstr(tp, "/user/hand/")) {
+        TmwXrBridgeState st;
+        if (xb_read(&st) && (st.tracking & 1)) s->interactionProfile = ts_path_of("/interaction_profiles/oculus/touch_controller");
+    }
+    { static int lg; if (!lg) { lg = 1; xlog("xrGetCurrentInteractionProfile top='%s' -> '%s'", tp, s->interactionProfile ? ts_path(s->interactionProfile) : "(null)"); } }
+    return XR_SUCCESS;
+}
+static XRAPI_ATTR XrResult XRAPI_CALL x_SyncActions(XrSession h, const XrActionsSyncInfo *i) {
+    (void)h;
+    (void)i;
+    return XR_SUCCESS;
+}
 static XRAPI_ATTR XrResult XRAPI_CALL x_GetActionStateBoolean(XrSession h, const XrActionStateGetInfo *g, XrActionStateBoolean *s) {
-    (void)h; (void)g; s->currentState = XR_FALSE; s->changedSinceLastSync = XR_FALSE; s->lastChangeTime = 0; s->isActive = XR_FALSE; return XR_SUCCESS;
+    (void)h;
+    const Action *a = (const Action *)g->action;
+    TmwXrBridgeState st; int live = xb_read(&st);
+    int hand = a ? ts_hand_of(a->name) : -1;
+    XrBool32 v = (live && a) ? (ts_bool_eval(&st, hand, ts_input_of(a->name)) ? XR_TRUE : XR_FALSE) : XR_FALSE;
+    XrBool32 changed = (v != s->currentState) ? XR_TRUE : XR_FALSE;
+    s->currentState = v; s->changedSinceLastSync = changed; s->lastChangeTime = (changed ? now_ns() : 0);
+    s->isActive = (live && hand >= 0 && (st.tracking & (2u << hand))) ? XR_TRUE : XR_FALSE;
+    return XR_SUCCESS;
 }
 static XRAPI_ATTR XrResult XRAPI_CALL x_GetActionStateFloat(XrSession h, const XrActionStateGetInfo *g, XrActionStateFloat *s) {
-    (void)h; (void)g; s->currentState = 0; s->changedSinceLastSync = XR_FALSE; s->lastChangeTime = 0; s->isActive = XR_FALSE; return XR_SUCCESS;
+    (void)h;
+    const Action *a = (const Action *)g->action;
+    TmwXrBridgeState st; int live = xb_read(&st);
+    int hand = a ? ts_hand_of(a->name) : -1;
+    float v = (live && a && hand >= 0) ? ts_axis_val(&st, hand, ts_input_of(a->name)) : 0.0f;
+    XrBool32 changed = (v != s->currentState) ? XR_TRUE : XR_FALSE;
+    s->currentState = v; s->changedSinceLastSync = changed; s->lastChangeTime = (changed ? now_ns() : 0);
+    s->isActive = (live && hand >= 0 && (st.tracking & (2u << hand))) ? XR_TRUE : XR_FALSE;
+    return XR_SUCCESS;
 }
 static XRAPI_ATTR XrResult XRAPI_CALL x_GetActionStateVector2f(XrSession h, const XrActionStateGetInfo *g, XrActionStateVector2f *s) {
-    (void)h; (void)g; s->currentState.x = s->currentState.y = 0; s->changedSinceLastSync = XR_FALSE; s->lastChangeTime = 0; s->isActive = XR_FALSE; return XR_SUCCESS;
+    (void)h;
+    const Action *a = (const Action *)g->action;
+    TmwXrBridgeState st; int live = xb_read(&st);
+    int hand = a ? ts_hand_of(a->name) : -1;
+    float x = 0.0f, y = 0.0f;
+    if (live && a && hand >= 0 && strstr(a->name, "thumbstick")) { x = st.axes[hand ? 2 : 0]; y = st.axes[hand ? 3 : 1]; }
+    XrVector2f v = { x, y };
+    XrBool32 changed = (v.x != s->currentState.x || v.y != s->currentState.y) ? XR_TRUE : XR_FALSE;
+    s->currentState = v; s->changedSinceLastSync = changed; s->lastChangeTime = (changed ? now_ns() : 0);
+    s->isActive = (live && hand >= 0 && (st.tracking & (2u << hand))) ? XR_TRUE : XR_FALSE;
+    return XR_SUCCESS;
 }
 static XRAPI_ATTR XrResult XRAPI_CALL x_GetActionStatePose(XrSession h, const XrActionStateGetInfo *g, XrActionStatePose *s) { (void)h; (void)g; s->isActive = XR_FALSE; return XR_SUCCESS; }
 static XRAPI_ATTR XrResult XRAPI_CALL x_EnumerateBoundSourcesForAction(XrSession h, const XrBoundSourcesForActionEnumerateInfo *i, uint32_t cap, uint32_t *cnt, XrPath *p) {
@@ -713,8 +953,28 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_EnumerateBoundSourcesForAction(XrSession
 static XRAPI_ATTR XrResult XRAPI_CALL x_GetInputSourceLocalizedName(XrSession h, const XrInputSourceLocalizedNameGetInfo *i, uint32_t cap, uint32_t *cnt, char *buf) {
     (void)h; (void)i; *cnt = 1; if (cap) buf[0] = 0; return XR_SUCCESS;
 }
-static XRAPI_ATTR XrResult XRAPI_CALL x_ApplyHapticFeedback(XrSession h, const XrHapticActionInfo *i, const XrHapticBaseHeader *f) { (void)h; (void)i; (void)f; return XR_SUCCESS; }
-static XRAPI_ATTR XrResult XRAPI_CALL x_StopHapticFeedback(XrSession h, const XrHapticActionInfo *i) { (void)h; (void)i; return XR_SUCCESS; }
+static void ts_haptic(const XrHapticActionInfo *i, float amp, float freq_hz, float dur_s) {
+    const Action *a = (const Action *)i->action;
+    const char *nm = a ? a->name : "";
+    int hand = ts_hand_of(nm);
+    if (hand < 0) return;
+    TmwXrBridgeState *m = xrb();
+    if (!m) return;
+    if (freq_hz <= 0.0f) freq_hz = 160.0f;
+    if (dur_s <= 0.0f) dur_s = 0.05f;
+    m->haptic_hand = (uint32_t)hand; m->haptic_amp = amp; m->haptic_freq_hz = freq_hz; m->haptic_dur_s = dur_s;
+    InterlockedIncrement((volatile LONG *)&m->haptic_seq);
+    xlog("haptic: hand=%d amp=%.2f freq=%.1f dur=%.3f (action='%s')", hand, amp, freq_hz, dur_s, nm);
+}
+static XRAPI_ATTR XrResult XRAPI_CALL x_ApplyHapticFeedback(XrSession h, const XrHapticActionInfo *i, const XrHapticBaseHeader *f) {
+    (void)h;
+    if (f && f->type == XR_TYPE_HAPTIC_VIBRATION) {
+        const XrHapticVibration *v = (const XrHapticVibration *)f;
+        ts_haptic(i, v->amplitude, v->frequency, (float)v->duration / 1e9f);
+    }
+    return XR_SUCCESS;
+}
+static XRAPI_ATTR XrResult XRAPI_CALL x_StopHapticFeedback(XrSession h, const XrHapticActionInfo *i) { (void)h; ts_haptic(i, 0.0f, 160.0f, 0.01f); return XR_SUCCESS; }
 
 /* ------------------------------------------------------------------ dispatch */
 static XRAPI_ATTR XrResult XRAPI_CALL x_GetInstanceProcAddr(XrInstance inst, const char *name, PFN_xrVoidFunction *fn);

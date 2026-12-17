@@ -637,3 +637,25 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   (XRCamera3D.transform = HMD pose in tracking space relative to XROrigin3D; XRController3D = hand aim; trigger/grip/
   primary stick/buttons); boot hook sets sc.xr_rig (cached, rescans every 300 frames). NEXT: tmw_export hands the last
   feedback XR state to tmwxr.dll in-process; tmwxr xrLocateSpace/action state/haptics bridge.
+
+### B2/VR: XR bridge in-process (tmw_export -> shm -> tmwxr) works on PC with fake feedback
+- Contract: TmwXrBridgeState in shm "Local\TMWXRBridge" (magic TXRB): head/eye[2] poses, fov_lrud tangents, near,
+  viewport, hand_aim/grip[2], button_mask, axes[8]; haptics out (haptic_seq, hand, amp, freq, dur). TMW_FB_BTN_LG/RG.
+- tmw_export (tmw_snap.h): xrb_open/xrb_from_feedback(publish every feedback packet)/xrb_poll_haptics (logs). NOTE:
+  feedback_poll/apply now run in pretick in BOTH modes (the VR path runs unpatched --no-patch; before feedback was only
+  polled when patched).
+- tmwxr.c: xrb() attach (OpenFileMapping, retry 0.5 s), xb_read; xrLocateViews serves the live head (+-ipd eyes, fov
+  tangents); xrLocateSpace serves hand aim/grip poses (hand/grip from action name "left-controller-aim-pose" etc.);
+  other spaces return the head pose relative to the base; xrGetCurrentInteractionProfile -> /interaction_profiles/
+  oculus/touch_controller for /user/hand/*; action state by UE action name (<profile>_<left|right>_<input>[_axis|_click|_touch]):
+  oculustouch_left_trigger_axis, _thumbstick_x/y, _x/y_click, _grip_click, _menu_click ...; xrApplyHapticFeedback ->
+  shm haptic request (action left/right-controller-vibration). Logs all xrCreateAction/xrBind once (159 actions, 131
+  bindings, profiles: valve index 42, oculus touch 35, microsoft motion 30, htc vive 24).
+- PC test (xr_snap_test.py vr-nopatch + FB_XR=1 writes fb_xr.bin @10 Hz: head (0.30,1.70,-0.15) yaw 0.5, hands):
+  tmw_export "xr bridge: shm ready"; tmwxr "xr bridge: attached (seq=1 tracking=7)", "xrLocateViews(bridge): head=
+  (0.268,1.700,-0.150) quat=(0,0.247,0,0.969) ... -> v0=(-0.032,0,0) v1=(0.055,0,0.030)", "xrLocateSpace(hand 0 grip)
+  pos=(-0.220,1.200,-0.350)", interaction profile -> oculus touch. Snapshot still OK (tick 1100).
+- NEXT: emit haptics UE -> Godot (SEC_HAPTICS from the shm request; TMWStateScene -> XRController3D trigger_haptic_pulse);
+  Godot _collect_xr_state button names vs the port's action map (verify names "ax_button"/"by_button"/"trigger"/"grip"/
+  "primary"); test on Quest: game--no-patch VR path via tmwxr under Wine? (bench_vr does it) + Godot app is the XR
+  source -- only one app can own Quest OpenXR session: Godot owns it and is the source of poses, game reads tmwxr.

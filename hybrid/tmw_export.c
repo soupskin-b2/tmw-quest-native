@@ -440,7 +440,8 @@ static uint64_t g_snap_delay_ms; static int g_snap_at_ms_set;
 static int g_want_sample;
 
 static void pretick(uint64_t n) {
-    if (g_patched) { feedback_poll(); feedback_wait_ack(); feedback_apply(); patched_pretick(); }
+    feedback_poll(); feedback_wait_ack(); feedback_apply();   /* feedback + xr bridge in both modes (VR path runs unpatched) */
+    if (g_patched) { patched_pretick(); }
     else if (!g_world && (n % 120) == 0) { g_world = find_game_world(); if (g_world) { g_snap_world = g_world; logf_("world %llx found (tick %llu)", (unsigned long long)g_world, (unsigned long long)n); } }
     if (g_snap_frame && n == g_snap_frame) logf_("pretick frame %llu", (unsigned long long)n);
     (void)n;

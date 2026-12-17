@@ -340,6 +340,8 @@ typedef struct TmwHaptics {
 #define TMW_FB_BTN_R3        (1ull << 6)   /* right stick click */
 #define TMW_FB_BTN_LT_CLICK  (1ull << 7)   /* left trigger click */
 #define TMW_FB_BTN_RT_CLICK  (1ull << 8)   /* right trigger click */
+#define TMW_FB_BTN_LG_CLICK  (1ull << 9)   /* left grip/squeeze click */
+#define TMW_FB_BTN_RG_CLICK  (1ull << 10)  /* right grip/squeeze click */
 
 typedef struct TmwFeedbackPacket {
     uint32_t magic;             /* TMW_FB_MAGIC */
@@ -356,6 +358,37 @@ typedef struct TmwFeedbackPacket {
     uint32_t vis_count, shadow_vis_count, _pad, _pad2;
     /* uint32_t vis_ids[vis_count], then uint32_t shadow_vis_ids[shadow_vis_count], padded to 8 */
 } TmwFeedbackPacket;            /* 384 bytes + arrays */
+
+
+/* ------------------------------------------------------------------ XR bridge (tmw_export <-> tmwxr, same process)
+ * Named shared memory (TMW_XRB_NAME). tmw_export writes the live XR state received in the feedback packet
+ * (Godot app's real OpenXR session, tracking space = floor/stage space in metres, right-handed Y-up) and bumps seq.
+ * tmwxr reads it for xrLocateSpace/xrLocateViews/action state and writes haptic requests (haptic_seq++). */
+#define TMW_XRB_NAME  "Local\\TMWXRBridge"
+#define TMW_XRB_MAGIC 0x42525854u   /* "TXRB" */
+#define TMW_XRB_VERSION 1u
+typedef struct TmwXrPose {
+    double pos[3];      /* stage space, m, right-handed Y-up */
+    float  quat[4];     /* xyzw */
+} TmwXrPose;            /* 40 bytes */
+typedef struct TmwXrBridgeState {
+    uint32_t magic;             /* TMW_XRB_MAGIC */
+    uint32_t version;           /* TMW_XRB_VERSION */
+    uint32_t seq;               /* bumped by tmw_export after every feedback XR update */
+    uint32_t tracking;          /* bit0 head, bit1 left hand, bit2 right hand */
+    TmwXrPose head;             /* HMD pose (stage space) */
+    TmwXrPose eye[2];           /* per-eye poses (stage space) */
+    float    fov_lrud[4];       /* HMD tangents L,R,U,D (all 0 = runtime default) */
+    float    near_z;            /* m (0 = default) */
+    uint32_t viewport_w, viewport_h;
+    TmwXrPose hand_aim[2];
+    TmwXrPose hand_grip[2];
+    uint64_t button_mask;       /* TMW_FB_BTN_* */
+    float    axes[8];           /* 0/1 L stick, 2/3 R stick, 4 LT, 5 RT, 6 LG, 7 RG */
+    uint32_t haptic_seq;        /* bumped by tmwxr on every haptic request */
+    uint32_t haptic_hand;       /* 0 left, 1 right, 2 both */
+    float    haptic_amp, haptic_freq_hz, haptic_dur_s;
+} TmwXrBridgeState;
 
 #if defined(__cplusplus)
 static_assert(sizeof(TmwFrameHeader) == 64, "TmwFrameHeader");

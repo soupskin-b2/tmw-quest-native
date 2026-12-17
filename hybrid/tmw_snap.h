@@ -869,6 +869,51 @@ static uint32_t g_fbshm_seq;
 
 static void feedback_set_path(const wchar_t *p) { wcsncpy(g_fb_path, p, 519); g_fb_path[519] = 0; }
 
+/* ---- XR bridge shm: feedback XR state (Godot OpenXR session) -> tmwxr.dll in the same process ---- */
+static HANDLE g_xrb_map; static TmwXrBridgeState *g_xrb; static int g_xrb_tried; static uint32_t g_xrb_haptic_seen;
+static void xrb_open(void) {
+    if (g_xrb_tried) return; g_xrb_tried = 1;
+    g_xrb_map = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 4096, TMW_XRB_NAME);
+    if (!g_xrb_map) { logf_("xr bridge: CreateFileMapping failed (%lu)", (unsigned long)GetLastError()); return; }
+    g_xrb = (TmwXrBridgeState *)MapViewOfFile(g_xrb_map, FILE_MAP_ALL_ACCESS, 0, 0, 0);
+    if (!g_xrb) { logf_("xr bridge: MapViewOfFile failed"); return; }
+    memset(g_xrb, 0, sizeof(*g_xrb));
+    g_xrb->magic = TMW_XRB_MAGIC; g_xrb->version = TMW_XRB_VERSION;
+    logf_("xr bridge: shm %s ready", TMW_XRB_NAME);
+}
+static void xrb_from_feedback(const TmwFeedbackPacket *p) {
+    xrb_open();
+    if (!g_xrb) return;
+    uint32_t tr = 0;
+    int hl = (p->eyes[0].pos[0] != 0 || p->eyes[0].pos[1] != 0 || p->eyes[0].pos[2] != 0 || p->eyes[0].quat[3] != 0);
+    if (hl) tr |= 1;
+    g_xrb->head.pos[0] = p->eyes[0].pos[0]; g_xrb->head.pos[1] = p->eyes[0].pos[1]; g_xrb->head.pos[2] = p->eyes[0].pos[2];
+    memcpy(g_xrb->head.quat, p->eyes[0].quat, 16);
+    for (int k = 0; k < 2; k++) {
+        memcpy(g_xrb->eye[k].pos, p->eyes[k].pos, 24);
+        memcpy(g_xrb->eye[k].quat, p->eyes[k].quat, 16);
+    }
+    memcpy(g_xrb->fov_lrud, p->eyes[0].fov_lrud, 16); g_xrb->near_z = p->eyes[0].near_z;
+    g_xrb->viewport_w = p->viewport_w; g_xrb->viewport_h = p->viewport_h;
+    for (int i = 0; i < 2; i++) {
+        memcpy(g_xrb->hand_aim[i].pos, p->hand_aim_pos[i], 24); memcpy(g_xrb->hand_aim[i].quat, p->hand_aim_quat[i], 16);
+        memcpy(g_xrb->hand_grip[i].pos, p->hand_grip_pos[i], 24); memcpy(g_xrb->hand_grip[i].quat, p->hand_grip_quat[i], 16);
+        int ha = (p->hand_aim_pos[i][0] != 0 || p->hand_aim_pos[i][1] != 0 || p->hand_aim_pos[i][2] != 0 || p->hand_aim_quat[i][3] != 0);
+        if (ha) tr |= (uint32_t)(2u << i);
+    }
+    g_xrb->tracking = tr;
+    g_xrb->button_mask = p->button_mask;
+    memcpy(g_xrb->axes, p->axes, sizeof(g_xrb->axes));
+    InterlockedIncrement((volatile LONG *)&g_xrb->seq);
+}
+static void xrb_poll_haptics(void) {
+    if (!g_xrb || g_xrb->magic != TMW_XRB_MAGIC) return;
+    uint32_t hs = *(volatile uint32_t *)&g_xrb->haptic_seq;
+    if (hs != g_xrb_haptic_seen) {
+        g_xrb_haptic_seen = hs;
+        logf_("xr bridge: haptic hand=%u amp=%.2f freq=%.1f dur=%.2f", g_xrb->haptic_hand, g_xrb->haptic_amp, g_xrb->haptic_freq_hz, g_xrb->haptic_dur_s);
+    }
+}
 static void feedback_parse(const uint8_t *buf, size_t got) {
     if (got < sizeof(TmwFeedbackPacket)) return;
     const TmwFeedbackPacket *p = (const TmwFeedbackPacket *)buf;
@@ -884,10 +929,12 @@ static void feedback_parse(const uint8_t *buf, size_t got) {
     memcpy(g_fb.vis, ids, (size_t)nv * 4); memcpy(g_fb.sh, ids + nv, (size_t)ns * 4);
     memcpy(g_fb.axes, p->axes, sizeof(g_fb.axes)); g_fb.buttons = p->button_mask;
     if (p->flags & TMW_FB_REQ_KEYFRAME) g_fb_req_keyframe = 1;
+    xrb_from_feedback(p);
 }
 static void tcp_feedback_poll(void);
 static void feedback_poll(void) {
     tcp_feedback_poll();
+    xrb_poll_haptics();
     if (g_fb_path[0]) {
         WIN32_FILE_ATTRIBUTE_DATA fa;
         if (GetFileAttributesExW(g_fb_path, GetFileExInfoStandard, &fa)) {
