@@ -1,0 +1,106 @@
+tmw_export attached base=0000000140000000 size=8b55000
+cmdline: "D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe" TheMidnightWalk -dx11 -nullrhi -nohmd -windowed -ResX=1280 -ResY=720 -nosplash
+env XR_RUNTIME_JSON not set
+env TMWXR_LOG not set
+env TMW_EXPORT_LOG=D:\Download\amphora-test\tmw\export.log
+env TMW_TCP_PORT=47100
+env TMW_SNAP_PATH=D:\Download\amphora-test\tmw\snap.tmwsnap
+env XR_TESTPROBE not set
+tcp: listening on 127.0.0.1:47100
+shm slot: Local\TMWState open (16 MB)
+guobjectarray pattern not found
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=340
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=364
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=368
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=372
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=376
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=380
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=384
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=388
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=392
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=396
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=400
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=404
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=408
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=416
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=420
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=340
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=424
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=440
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=444
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=448
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=452
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=456
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=460
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=464
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=476
+reflection ok: names_blocks=1480633d0 objects=148109720 num=20024 base=0000000140000000
+waiting for GameEngine: objs=20584
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=480
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=484
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=488
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=492
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=496
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=500
+waiting for GameEngine: objs=29661
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=504
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=508
+engine 000000001F515560 vtable 0000000146986138 slot 95 -> rva 2fbdc90
+hook installed at tick 0 (waiting for ticks)
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=512
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=532
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=536
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=552
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=340
+tickflush cvar[0] global=82f1ad0: 10 -> 1 (var 147ed3ee8)
+tickflush cvar[1] global=82f1ac0: 3 -> 1 (var 147ed3ee4)
+tickflush cvar[2] global=82f1ae0: 1 -> 2 (var 147ed3eec)
+patched mode: world 35690080 (TMW_TheSpark_Persistent) found, calling UpdateLevelStreaming every tick
+cold tier: every=16 check=0
+calibrate_ctw: ok (offset 240)
+world_time: TimeSeconds signature not found (will retry)
+walk: ULevel::Actors offset = 0xa8
+walk: actor component array props: 2 (offsets 268 278)
+walk: list 4926 objects (world walk) actors=99 props_comps=145 cached_comps=4087 slow=595 ccache=4202
+tcp: client connected
+mobility static: Static=2287 Stationary=3 Movable=1091 other=0 (cold setup failed: 0)
+mobility ism: Static=24 Stationary=0 Movable=0 other=0 (cold setup failed: 0)
+mobility light: Static=11 Stationary=33 Movable=165 other=0 (cold setup failed: 0)
+mobility skel: Static=0 Stationary=0 Movable=52 other=0 (cold setup failed: 0)
+mobility fx: Static=0 Stationary=0 Movable=145 other=0 (cold setup failed: 0)
+mobility other: Static=0 Stationary=0 Movable=386 other=0 (cold setup failed: 0)
+cold tier: skipped=0 full=4197 newly_cold=3791 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 992856 bytes ok=1 KEYFRAME frame=1 | emitted comps=4197 alive=4197 xform=4197 skel=49 | live skinned=52 niagara=117 cascade=28 lights=209 decals=220 widgets=233 mids=350 levels=9 env=11 ism=24 caps=1 assets=4738 envprops=187 | walk 186.4 loop 137.9 total 350.7 ms logf_total=0.6
+snapshot written at tick 1 (seq 1)
+first tick ok tid=340
+viewloc: data=0 num=0 max=0
+cold tier: skipped=3500 full=697 newly_cold=291 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 5584 bytes ok=1 delta frame=2 | emitted comps=0 alive=4197 xform=76 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=2 ism=0 caps=0 assets=4738 envprops=221 | walk 2.8 loop 8.3 total 12.1 ms logf_total=0.1
+snapshot written at tick 2 (seq 2)
+world_time: TimeSeconds at UWorld+0x6a8
+cold tier: skipped=3518 full=679 newly_cold=273 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 5280 bytes ok=1 delta frame=3 | emitted comps=0 alive=4197 xform=47 skel=2 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=238 | walk 7.1 loop 9.9 total 17.8 ms logf_total=0.1
+snapshot written at tick 3 (seq 3)
+xr bridge: shm Local\TMWXRBridge ready
+feedback: vis=1336 hit=1336 miss=0 shadow=0 shit=0 boot=0 flags=0 ack=0 buttons=0
+cold tier: skipped=3523 full=674 newly_cold=268 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 13048 bytes ok=1 delta frame=4 | emitted comps=0 alive=4197 xform=47 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=255 | walk 3.0 loop 9.2 total 14.3 ms logf_total=0.1
+snapshot written at tick 4 (seq 4)
+cold tier: skipped=3519 full=678 newly_cold=272 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 3944 bytes ok=1 delta frame=5 | emitted comps=0 alive=4197 xform=47 skel=1 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=272 | walk 2.1 loop 6.0 total 8.7 ms logf_total=0.1
+snapshot written at tick 5 (seq 5)
+cold tier: skipped=3525 full=672 newly_cold=266 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 3728 bytes ok=1 delta frame=6 | emitted comps=0 alive=4197 xform=47 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=289 | walk 2.7 loop 7.8 total 11.4 ms logf_total=0.1
+snapshot written at tick 6 (seq 6)
+cold tier: skipped=3522 full=675 newly_cold=269 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 3944 bytes ok=1 delta frame=7 | emitted comps=0 alive=4197 xform=47 skel=1 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=306 | walk 2.1 loop 5.7 total 9.8 ms logf_total=0.1
+snapshot written at tick 7 (seq 7)
+cold tier: skipped=3518 full=679 newly_cold=273 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 3728 bytes ok=1 delta frame=8 | emitted comps=0 alive=4197 xform=47 skel=0 | live skinned=52 niagara=117 cascade=28 lights=0 decals=0 widgets=233 mids=350 levels=9 env=1 ism=0 caps=0 assets=4738 envprops=323 | walk 2.3 loop 10.7 total 13.7 ms logf_total=0.1
+snapshot written at tick 8 (seq 8)
+cold tier: skipped=3512 full=727 newly_cold=316 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 36200 bytes ok=1 delta frame=9 | emitted comps=42 alive=4239 xform=96 skel=1 | live skinned=52 niagara=122 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=2 ism=5 caps=5 assets=4755 envprops=357 | walk 64.0 loop 10.4 total 76.0 ms logf_total=0.1
+snapshot written at tick 9 (seq 9)
+cold tier: skipped=3547 full=692 newly_cold=281 | would-miss(cum) spawn=0 xform=0 light=0 decal=0 ism=0 cpd=0
+snapshot (stream): 4168 bytes ok=1 delta frame=10 | emitted comps=0 alive=4239 xform=52 skel=0 | live skinned=52 niagara=122 cascade=28 lights=0 decals=0 widgets=233 mids=404 levels=9 env=2 ism=0 caps=0 assets=4755 envprops=391 | walk 2.7 loop 6.1 total 9.3 ms logf_total=0.1
+snapshot written at tick 10 (seq 10)

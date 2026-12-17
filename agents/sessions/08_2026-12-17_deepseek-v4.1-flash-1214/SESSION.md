@@ -55,3 +55,56 @@ Numbers (Quest, UE alone, delta snapshot, TMW_SNAP_MS=100, timers off):
 - lossless (cold off): 42-62 ms (session 07) -> 18.4-21 (s8_q9) -> 11.9-13.5 ms (s8_q11: walk 2.1-2.8, loop 8.8-11.0).
 - PC: cold tier 7.0 -> 3.4 ms; check-mode delta 32.5 -> 14.9 ms.
 - Periodic walk hitch gone (was +20 ms every 120 snapshots on Quest, refresh now ~2 ms).
+- s8_co1 (app --hybrid sp25 + UE TMW_SNAP_MS=33 cold16): UE delta 8-12 ms with a TCP client connected (tcp_publish included),
+  app VrApi 70-71/72 App 8.2-8.3 ms, proc_ms 15.5-16.9, rcpu 6.5-7.8, 1337 nodes, state 268 frames / 22.7 s (~12 Hz: UE tick
+  60-80 ms while the app runs, ~40 ms alone) -> 3.1 closed with the app connected.
+
+## 3.2 Cold tier in motion (PC validated)
+- scripts/pc/exp_bench.py, TMW_COLD_EVERY=16 TMW_COLD_CHECK=1 (full-process everything, count what the cold path would
+  miss): potboy_valley 0 would-miss (re-run s8_b10chk/b13chk/b14chk); the_fireplace 444-787 deltas, 56 xform + 1 light +
+  9 skeletons changing every snapshot, 0 would-miss (s8_fp_chk2/r1-r3); midnightwalk 1341 deltas, 98 xform/snapshot,
+  0 would-miss (s8_mw_chk). Cold tier stays opt-in (advisor D: keep lossless default; check-clean != proof for every trigger).
+- The recurring CRASH lines with snap_i=4294967295 ("teardown noise") were a real bug: walk_build ccache loop (rva 0x93f0,
+  testb 0x8(%rbx)) after rd_ok() said ok from a stale readable-range table (memory freed by a transition). One case killed
+  UE itself in coexistence s8_co2 at tick 10 (level streaming). Fixed (commit f521eca): snap_write under setjmp + VEH
+  longjmp -> skip snapshot + force keyframe next; rd_rebuild() in comp_cache_refresh; rd_rebuild costs 4.9 ms PC (nrd=530).
+- Open: one PC crash of the_fireplace first snapshot (walk_build+0x350, pop r14 in the TMW_WALK_DIFF tail-call block),
+  not reproduced in 30+ runs since (grep before any TMW_WALK_DIFF line; unexplained). Watch for it.
+
+## 3.3 Godot app to 72 fps (in progress)
+- Advisor consulted (.oak/tmp/temp9/gemini_resp8.txt; prompt in prompt8.txt). Claims checked against the repo:
+  occluders = Godot OccluderInstance3D/ArrayOccluder3D (not Embree); "loop should be 0.2-0.5 ms" ignores FEX (PC 4.2 ms x ~2.4);
+  keep lossless default; bisect native heap (MEMORY_STATIC vs Native Heap vs smaps) - adopted.
+- App alone sp25 after strip (s8_app25): 72 fps, proc_ms 12.5-13.9, rcpu 5.9-6.2, dc 450, tris 363k, PSS 3.95 GB.
+  s_conn (find_child TMWWorldBridge every frame, no bridge in --hybrid) = 1.44-1.58 ms/frame, s_lf (_lf_update rebuild) 0.58.
+- Fixes (godot_hybrid 8294de6): skip world-bridge search in hybrid, _lf_update change detection, prof timers for slice
+  sub-parts + state driver (boot_controller drives update(), auto_update off), perf line prints setup_ms(raw ~0.1 ms)/mem_static_mb.
+  s8_app26: proc_ms 10.65-10.75, slice 0.21 (s_lf 0.16), state 0.02-0.05 ms/frame, mem_static 821 MB, Native Heap 1.37 GB.
+- Occluders A/B (s8_app25noc --no-occlusion-culling): proc_ms 11.3 -> 9.8, rcpu 5.9 -> 3.2-3.6, dc 440 -> 1360, tris 361k ->
+  748k, VrApi App 7.7 -> 10.7, PSS 3.97 -> 3.38 GB (the 540 MB [anon] mapping disappears, Native Heap -60 MB). So occluders:
+  +575 MB, +4 ms CPU, -900 dc / -3 ms GPU. Cap option exists: --occ-max-tris=N per sublevel (s8_co1 cap 0 = 4.57M Potboy +
+  3.84M Monster). s8_app26cap: cap 1M/sublevel A/B pending.
+- Coexistence after the UE-crash fix: s8_co2 (before UE died at tick 10, during load): proc_ms 16.4-21.4 while UE loads.
+- s8_co2b (fixed app + --occ-max-tris=1000000 + guarded exporter), state 312 frames in 17.6 s = 17.7 Hz:
+  UE survived the transition (guard: snapshot 9 aborted (rva 0x94e5) -> rd_rebuild -> KEYFRAME 10, 1 MB). App during stream:
+  fps 53-62, proc_ms 30-60; VrApi App 8.8-9.0 (GPU fine), TW 2.0, Stale 14-29 -> CPU starvation, not GPU. Free RAM 664 MB
+  at t=94 s and app swap PSS 720 MB (libc heap 1.37 GB: 675 MB resident + 700 MB swap). GD_PROF during stream: state
+  0.55-0.68 ms/frame (st_apply 0.09, st_fb 0.20-0.27, st_sync 0.40-0.49, st_lv 0.02). A 1 MB keyframe apply_blob costs
+  ~65-95 ms in one frame (state=26 ms/frame avg over 16 frames) -> transition hitch. UE log: frame 8 walk=129 ms (refresh
+  with rd_rebuild), deltas 11-23 ms.
+- Occluder cap A/B alone (s8_app26cap --occ-max-tris=1000000): 2.03M tris, 368 instances (was 8.6M / 1884), dc 572, VrApi
+  App 8.18, proc_ms 10.93, rcpu 5.95-6.06, smaps PSS 1.80 GB, [anon] 139 MB (was 540), Native Heap 1.37 GB, mem_static 773.5.
+  CPU is the same as cap 0 -> the ~4 ms CPU is per-frame fixed (raycasts/buffer), not triangle count.
+- s8_co2c (--no-occlusion-culling) with UE: state 332 frames in 14.1 s = 23.5 Hz (UE tick ~42 ms, near alone!), app fps
+  71-72 during UE boot and 71 during the stream (keyframe hitch min 47), proc med 14.5, VrApi App 11.1, TW 2.06, Stale 1.1.
+  => Decision D-013: in --hybrid occlusion culling is OFF by default (UEGlobals.occ_culling_off; --occ-exact or
+  --occ-max-tris=N re-enable). Also _apply_levels now follows SEC_LEVELS for every non-persistent sublevel root
+  (potboy_valley: 02_Monster_Encounter and 03_Potboy_Valley both 15 = loaded+visible+should_be_*; the_fireplace: only
+  01_The_Crater, which the app does not build from spot 0 -> future: build sublevels from SEC_LEVELS).
+- s8_app27 (default args = occluders off, alone sp25): dc 1360, tris 748k, proc_ms 10.79, rcpu 3.13-3.23, mem_static 727 MB,
+  VrApi App 10.76, TW 0.96. s8_co2d = coexistence with default args: see below.
+- Memory picture (smaps_app.sh, pushed to /data/local/tmp): Native Heap 1.37-1.44 GB (mem_static 727-821 MB -> ~550-650 MB
+  is non-Godot libc: Vulkan driver etc.), GL mtrack 1.68 GB ("Graphics" 1.85 GB in meminfo), [anon] 540 MB only with
+  occluders, /dev/kgsl-3d0 135-139 MB, EGL mtrack 35 MB. App's own PSS 1.67-2.25 GB depending on occluders.
+- Device: 6 CPUs: 2x 1.38 GHz + 4x 1.92 GHz (the 4 fast cores carry app main+render+OpenXR and UE/Wine/FEX). simpleperf
+  and taskset exist on /system/bin (not tried yet).

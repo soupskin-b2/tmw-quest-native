@@ -96,7 +96,11 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
   `TMW_STAGES=1` (per-stage timers; default off: the ~25k QPC calls per snapshot cost ~5 ms on Quest),
   `TMW_SNAP_LOG=1` (log every snapshot; default first 10, every 100th and keyframes),
   `TMW_SNAP_FILES=1` (in continuous mode keep writing a `.tmwsnap` file per snapshot when a transport exists; default off,
-  the /sdcard file write cost 9-19 ms per snapshot on Quest).
+  the /sdcard file write cost 9-19 ms per snapshot on Quest), `TMW_RDBENCH=1` (log the cost of one readable-range table
+  rebuild at init: 4.9 ms PC, 530 ranges). A snapshot that trips an access violation in `snap_write` is now caught by the
+  vectored handler, skipped, and the next snapshot is forced to be a keyframe (log line `guard: snapshot N aborted ...`).
+- `python scripts/pc/tmwsnap_dump.py <file.tmwsnap>`: dumps header/sections/levels of a snapshot. Continuous runs with a
+  shm/TCP transport write no snapshot files unless `TMW_SNAP_FILES=1`.
 - `scripts/h1_coexist.sh <tag> <secs> ...` (app and UE together; `PKG`, `APP_ARGS` env), `scripts/ue_mem.sh <tag> <secs>` (UE
   alone + memory samples), `scripts/probe_amph.sh` (per-process memory of Amphora/Wine), `scripts/smaps_app.sh` (smaps of
   the app by mapping; pushed to `/data/local/tmp`), `scripts/make_hybrid_copy.sh` (robocopy of the remake into `godot_hybrid/`).

@@ -49,6 +49,22 @@ Reserved for per-component parity checks and dynamic-state driver features; mech
 **D-011 - Parity is checked per component with maths, plus human review of lossy changes** (user, 12-17)
 Full-screenshot parity alone is rejected ("stupid in design at its core"). Framework and review cards are NOT built. Status: open requirement.
 
+**D-012 - Exporter snapshots are guarded; the readable-range table is rebuilt on cache refresh** (12-17) The exporter
+reads game memory that can be freed underneath it (level streaming, async loading). `rd_ok()`'s cached readable-range
+table can be stale, so a direct read can still fault (that was the recurring `CRASH ... snap_i=4294967295 mod_rva=0x93f0`
+line = walk_build ccache loop, and it killed UE once in coexistence at a level transition). `snap_write` now runs under
+`setjmp`; an access violation on the snapshot thread longjmps out, the snapshot is skipped, `rd_rebuild()` runs and the
+next snapshot is forced to be a keyframe. `comp_cache_refresh()` also rebuilds the table before scanning. Evidence:
+commit `f521eca`; s8_co2b log `guard: snapshot 9 aborted ... next snapshot will be a keyframe` then a 1 MB keyframe. Status: active.
+
+**D-013 - Hybrid app: occlusion culling off by default (`--occ-exact` / `--occ-max-tris=N` re-enable)** (12-17) Measured on
+Quest sp25 with UE running (s8_co2b vs s8_co2c): occluders (Embree raycasts + exact occluders, 8.6M tris, +575 MB PSS:
+a 540 MB anon occlusion buffer) cost ~4 ms CPU/frame; with them the app fell to 53-62 fps during a 17.7 Hz state stream and
+UE ticked slower; without them the app holds 71-72 fps, the UE stream runs 23.5 Hz and GPU App is 11.1 ms (< 13.9). Alone:
+proc_ms 10.9 -> 9.8, rcpu 5.9 -> 3.2, dc 450 -> 1360, mem_static -94 MB. Lossy in cost only (more drawn, never wrong culling).
+Also `_apply_levels` now hides every non-persistent sublevel root not listed visible in SEC_LEVELS. Evidence: godot_hybrid
+commits `8294de6`, `ec4a702`; s8_app26/26cap/27, s8_co2b/c/d. Status: active.
+
 ## Retractions (kept so nobody repeats them)
 - R-1 "Memory wall: app + UE do not fit in RAM": wrong. UE is ~0.93 GB PSS; the earlier 2.9 GB was a system delta.
 - R-2 "State stream stalls after 13-20 s": wrong. The last frame coincides with UE being stopped; UE boots in ~80 s.
