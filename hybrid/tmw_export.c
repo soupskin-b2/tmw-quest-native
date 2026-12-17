@@ -439,10 +439,16 @@ static int g_snap_always_kf;
 static uint64_t g_snap_delay_ms; static int g_snap_at_ms_set;
 static int g_want_sample;
 
+static uint32_t world_every(void) { static uint32_t v; if (!v) { wchar_t b[32]; v = 5; if (GetEnvironmentVariableW(L"TMW_WORLD_EVERY", b, 32) > 0) { int k = _wtoi(b); if (k > 0) v = (uint32_t)k; } } return v; }
 static void pretick(uint64_t n) {
     feedback_poll(); feedback_wait_ack(); feedback_apply();   /* feedback + xr bridge in both modes (VR path runs unpatched) */
     if (g_patched) { patched_pretick(); }
-    else if (!g_world && (n % 120) == 0) { g_world = find_game_world(); if (g_world) { g_snap_world = g_world; logf_("world %llx found (tick %llu)", (unsigned long long)g_world, (unsigned long long)n); } }
+    else {
+        if (!g_world && (n % world_every()) == 0) {
+            uint64_t nw = find_game_world();
+            if (nw && world_usable(nw)) { g_world = nw; g_snap_world = nw; logf_("world %llx (%s) found (tick %llu)", (unsigned long long)nw, obj_name(nw), (unsigned long long)n); }
+        } else if (g_world && !world_usable(g_world)) { g_world = 0; g_snap_world = 0; }
+    }
     if (g_snap_frame && n == g_snap_frame) logf_("pretick frame %llu", (unsigned long long)n);
     (void)n;
 }
