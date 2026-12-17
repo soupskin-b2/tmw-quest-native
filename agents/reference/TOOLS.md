@@ -90,9 +90,13 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
 - `python scripts/pc/exp_bench.py <tag> <secs> <scene=potboy_valley> [KEY=VAL...]`: PC benchmark of `tmw_export.dll` in a
   checkpoint (hidden desktop; patches and always restores Engine.ini / GameUserSettings.ini / Slot01.sav; no pyc).
   `EXP_DLL=<abs path>` tests another build. Prints keyframe/delta ms, stage histogram, would-miss counters; log in
-  `.oak/tmp/temp8/expb/<tag>.log`. Run it as a background TASK.
+  `.oak/tmp/temp9/expb/<tag>.log` (`EXP_OUT=<dir>` overrides; session 07 used temp8). Run it as a background TASK.
 - Exporter env / `tmw_export.cfg` additions: `TMW_CHECK_CACHE=1` (recompute caches the slow way, log mismatches),
-  `TMW_COLD_EVERY=N` (cold tier, default 1 = off), `TMW_COLD_CHECK=1` (count what the cold tier would miss).
+  `TMW_COLD_EVERY=N` (cold tier, default 1 = off), `TMW_COLD_CHECK=1` (count what the cold tier would miss),
+  `TMW_STAGES=1` (per-stage timers; default off: the ~25k QPC calls per snapshot cost ~5 ms on Quest),
+  `TMW_SNAP_LOG=1` (log every snapshot; default first 10, every 100th and keyframes),
+  `TMW_SNAP_FILES=1` (in continuous mode keep writing a `.tmwsnap` file per snapshot when a transport exists; default off,
+  the /sdcard file write cost 9-19 ms per snapshot on Quest).
 - `scripts/h1_coexist.sh <tag> <secs> ...` (app and UE together; `PKG`, `APP_ARGS` env), `scripts/ue_mem.sh <tag> <secs>` (UE
   alone + memory samples), `scripts/probe_amph.sh` (per-process memory of Amphora/Wine), `scripts/smaps_app.sh` (smaps of
   the app by mapping; pushed to `/data/local/tmp`), `scripts/make_hybrid_copy.sh` (robocopy of the remake into `godot_hybrid/`).
