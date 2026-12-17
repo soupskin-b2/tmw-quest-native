@@ -300,6 +300,8 @@ static uint64_t find_game_world(void) {
     }
     return 0;
 }
+static void dump_cvar_objs(void);
+static void set_tickflush_cvars(void);
 static void patched_pretick(void) {
     *(volatile uint8_t *)(g_base + RVA_FVIEWPORT_IS_GAME_RENDERING) = 0;   /* keep FViewport::Draw on its headless branch */
     { wchar_t de[8]; if (GetEnvironmentVariableW(L"TMW_DEBUG_CVARS", de, 8) > 0 && de[0] == L'1') dump_cvar_objs(); else set_tickflush_cvars(); }
@@ -361,9 +363,11 @@ static void set_tickflush_cvars(void) {
     }
     for (int i = 0; i < 3; i++) {
         uint64_t ptr = 0; memcpy(&ptr, (void *)(g_base + RVA_CVAR_PTRS[i]), 8);
-        int oldv = 0; memcpy(&oldv, (void *)(uintptr_t)(ptr + 0x50), 4);
+        uint64_t p48 = 0; memcpy(&p48, (void *)(uintptr_t)(ptr + 0x48), 8);
+        int oldv = -1;
+        if (valid_addr(p48)) { memcpy(&oldv, (void *)(uintptr_t)p48, 4); memcpy((void *)(uintptr_t)p48, &want[i], 4); }   /* bound variable (FAutoConsoleVariableRef) */
         memcpy((void *)(uintptr_t)(ptr + 0x50), &want[i], 4);
-        logf_("tickflush cvar[%d] global=%x: %d -> %d", i, RVA_CVAR_PTRS[i], oldv, want[i]);
+        logf_("tickflush cvar[%d] global=%x: %d -> %d (var %llx)", i, RVA_CVAR_PTRS[i], oldv, want[i], (unsigned long long)p48);
     }
     g_tf_done = 1;
 }
@@ -374,7 +378,8 @@ static void dump_cvar_objs(void) {
         if (!valid_addr(ptr)) { logf_("cvar[%d] global=%llx ptr=%llx (not valid)", i, (unsigned long long)RVA_CVAR_PTRS[i], (unsigned long long)ptr); continue; }
         uint8_t b[0x60]; if (!rd_mem(ptr, b, sizeof(b))) continue;
         char hx[0x60 * 2 + 1]; for (int k = 0; k < 0x60; k++) sprintf(hx + 2 * k, "%02x", b[k]);
-        logf_("cvar[%d] global=%llx ptr=%llx vt=%llx data=%s", i, (unsigned long long)RVA_CVAR_PTRS[i], (unsigned long long)ptr, (unsigned long long)*(uint64_t *)b, hx);
+        uint64_t p48 = 0; memcpy(&p48, b + 0x48, 8); int v48 = -1; if (valid_addr(p48)) memcpy(&v48, (void *)(uintptr_t)p48, 4);
+        logf_("cvar[%d] global=%llx ptr=%llx vt=%llx p48=%llx v48=%d v50=%d", i, (unsigned long long)RVA_CVAR_PTRS[i], (unsigned long long)ptr, (unsigned long long)*(uint64_t *)b, (unsigned long long)p48, v48, *(int *)(b + 0x50)); (void)hx;
     }
 }
 
@@ -385,6 +390,8 @@ static void *g_engine_obj;
 static void **g_vtable_copy;
 static volatile uint64_t g_tick_no;
 static uint64_t g_snap_frame;
+static uint64_t g_snap_frames[32]; static int g_n_snap_frames;
+static int g_snap_always_kf;
 static uint64_t g_snap_delay_ms; static int g_snap_at_ms_set;
 static int g_want_sample;
 
@@ -466,6 +473,7 @@ static void sampler_start(DWORD tid) {
     if (th) CloseHandle(th);
 }
 
+static uint32_t g_snap_seq_act;
 static void snap_now(uint64_t n, uint32_t seq) {
     if (g_want_sample) { ss_dump(0); g_sampling_stop = 1; }
     wchar_t env[MAX_PATH * 2], path[MAX_PATH * 4];
@@ -479,13 +487,14 @@ static void snap_now(uint64_t n, uint32_t seq) {
     if (seq > 1 && GetEnvironmentVariableW(L"TMW_SNAP_PATH", env, MAX_PATH * 2) > 0) {
         char *dot = strrchr(an, '.'); if (dot) snprintf(dot, 24, "_%u.tmwsnap", seq);
     }
-    snap_write(an);
+    snap_write(an, g_snap_seq_act <= 1 || g_snap_always_kf);
     logf_("snapshot written at tick %llu (seq %u)", (unsigned long long)n, seq);
 }
-static uint64_t g_snap_at_ms; static int g_snap_done; static uint32_t g_snap_seq_act;
+static uint64_t g_snap_at_ms; static int g_snap_done;
 static void posttick(uint64_t n) {
+    for (int k = 0; k < g_n_snap_frames; k++) if (n == g_snap_frames[k]) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }
     if (g_snap_frame && n == g_snap_frame) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; }
-    else if (!g_snap_done && g_snap_at_ms && GetTickCount64() >= g_snap_at_ms) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; }
+    else if (!g_snap_done && g_snap_at_ms && GetTickCount64() >= g_snap_at_ms) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; if (g_n_snap_frames) g_snap_at_ms = 0; }
     if ((n % 600) == 0) logf_("tick %llu", (unsigned long long)n);
 }
 
@@ -580,6 +589,9 @@ static DWORD WINAPI init_thread(LPVOID param) {
     (void)param;
     wchar_t env[64];
     if (GetEnvironmentVariableW(L"TMW_SNAP_FRAME", env, 64) > 0) g_snap_frame = _wtoi64(env);
+    { wchar_t fl[512]; if (GetEnvironmentVariableW(L"TMW_SNAP_FRAMES", fl, 512) > 0) {
+          wchar_t *c = fl; while (*c && g_n_snap_frames < 32) { wchar_t *e2 = c; while (*e2 && *e2 != L',') e2++; wchar_t sv = *e2; *e2 = 0; if (*c) g_snap_frames[g_n_snap_frames++] = _wtoi64(c); if (!sv) break; c = e2 + 1; } } }
+    { wchar_t ke[8]; if (GetEnvironmentVariableW(L"TMW_SNAP_ALWAYS_KEYFRAME", ke, 8) > 0 && ke[0] == L'1') g_snap_always_kf = 1; }
     { wchar_t de[32]; if (GetEnvironmentVariableW(L"TMW_SNAP_DELAY_S", de, 32) > 0) { g_snap_at_ms_set = 1; g_snap_delay_ms = (uint64_t)_wtoi64(de) * 1000ull; } }
     int hook_ok = 1;
     if (GetEnvironmentVariableW(L"TMW_EXPORT_HOOK_TICK", env, 64) > 0 && env[0] == L'0') hook_ok = 0;

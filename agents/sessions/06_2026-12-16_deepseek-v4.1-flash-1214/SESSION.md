@@ -429,3 +429,27 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
 - Also: world clock now available in both modes (UWorld::TimeSeconds at UWorld+0x6a8, layout signature: Time==Unpaused,
   RealTime==AudioTime may run ahead); FX age_s/reset_epoch tracked from it via observed activation transitions
   (first snapshot after activation reads 0; ages advance on later snapshots).
+
+### Stage 2 begin: persistent entity ids, delta snapshots (tmw_snap.h), multi-frame test hook
+- Fixed the in-process cvar write: for these cvars (FAutoConsoleVariableRef) the value the engine reads is the bound
+  variable at `*(uint64_t*)(cvar_obj + 0x48)` (the +0x50 field alone did nothing -> 6/8 runs still crashed at
+  0x21fc481). set_tickflush_cvars() now writes both. Single potboy run OK (no crash, RSS 942->950, 110 s).
+- tmw_snap.h Stage 2 changes:
+  * persistent asset table (key + path + emitted_frame; SEC_ASSET_DECL built per frame: keyframe = all, delta = not
+    yet declared), persistent MID table (emitted_frame; new MIDs emitted after the walk; the walk's MID branch now
+    only interns), persistent entity registry: hash map obj -> EntEnt {id=(gen<<20)|slot, seen_frame, spawned_frame,
+    per-section content hashes h_spawn/h_xform/h_skel/h_light/h_env/h_decal/h_fx/h_ism/h_cpd/h_cap}; slot reuse bumps
+    generation; ent_sweep() emits SEC_ENTITY_DESPAWN for entities not seen this frame and frees the slot; world
+    pointer change -> ent_world_reset() + TMW_FLAG_WORLD_RESET + keyframe.
+  * every emission site is delta-gated by an FNV-1a hash of the record (transforms: dyn_flags bit3 newly_spawned,
+    bit4 moved_since_last_frame; FX: age quantised to 1/20 s for the gate; whole-section hash gate for SEC_WIDGETS
+    and SEC_LEVELS). Header: flags (KEYFRAME/WORLD_RESET), frame_id = exporter frame counter, world_time_s/delta_time_s.
+  * tmw_export.c: TMW_SNAP_FRAMES=<t1,t2,...> (multiple snapshots in one run; seq>1 writes <name>_<seq>.tmwsnap),
+    TMW_SNAP_ALWAYS_KEYFRAME=1. test_cp_snap.py: SNAP_EXPECT=<n>.
+- Verified potboy patch-gpu with TMW_SNAP_FRAMES=900,901,1200: frame 1 KEYFRAME 1,011,016 B (comps=4163 xform=4163
+  skel=49 mids=401 assets=4678 == Stage 1b keyframe); frame 2 delta 6,832 B (keys 1, 5, 6, 8, 12: 52 transforms,
+  1 skeleton, 3 MPCs, 107 FX ages); frame 3 delta 6,640 B (49 transforms). All delta transform ids exist in the
+  keyframe spawn set. No crash.
+- Still open in Stage 2: World->Levels->Actors->OwnedComponents hot path (still GUObjectArray per frame),
+  SEC_MAT_SLOTS, parent/leader entity ids pass, shared-memory slot + frame signalling, feedback packet +
+  LastRenderTime writeback + ViewLocationsRenderedLastFrame fill + input.

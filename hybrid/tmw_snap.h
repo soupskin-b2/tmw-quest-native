@@ -260,10 +260,16 @@ static int calibrate_ctw(uint64_t base_o) {
     return 0;
 }
 
-/* ------------------------------------------------------------------ asset / section tables */
-typedef struct AssetEnt { char *key; uint32_t id; } AssetEnt;
+/* ------------------------------------------------------------------ asset / section / entity tables (Stage 2: persistent) */
+typedef struct AssetEnt { char *key, *path; uint16_t kind; uint32_t id, emitted_frame; } AssetEnt;
 static AssetEnt *g_assets; static int g_nassets, g_assets_cap; static uint32_t g_next_asset_id = 1;
-static Buf g_sec_asset; /* SEC_ASSET_DECL */
+static Buf g_sec_asset;          /* SEC_ASSET_DECL rebuilt per frame: keyframe = all, delta = not yet declared */
+static uint32_t g_cur_frame;     /* snapshot frame number being written (monotonic) */
+static int g_keyframe;           /* 1 = full keyframe, 0 = delta */
+static uint32_t g_frame_ctr;
+static uint32_t g_asset_decl_cnt;
+
+static uint64_t fnv1a(const void *p, size_t n, uint64_t h) { const uint8_t *b = (const uint8_t *)p; for (size_t i = 0; i < n; i++) { h ^= b[i]; h *= 1099511628211ull; } return h; }
 
 static uint32_t asset_id(uint16_t kind, const char *path) {
     if (!path || !path[0]) return 0;
@@ -271,10 +277,20 @@ static uint32_t asset_id(uint16_t kind, const char *path) {
     for (int i = 0; i < g_nassets; i++) if (strcmp(g_assets[i].key, key) == 0) return g_assets[i].id;
     if (g_nassets == g_assets_cap) { g_assets_cap = g_assets_cap ? g_assets_cap * 2 : 1024; g_assets = (AssetEnt *)realloc(g_assets, g_assets_cap * sizeof(AssetEnt)); }
     uint32_t id = g_next_asset_id++;
-    g_assets[g_nassets].key = _strdup(key); g_assets[g_nassets].id = id; g_nassets++;
-    size_t len = strlen(path);
-    TmwAssetDecl d = { id, kind, (uint16_t)len }; b_put(&g_sec_asset, &d, sizeof(d)); b_put(&g_sec_asset, path, len); b_pad8(&g_sec_asset);
+    g_assets[g_nassets].key = _strdup(key); g_assets[g_nassets].path = _strdup(path); g_assets[g_nassets].kind = kind;
+    g_assets[g_nassets].id = id; g_assets[g_nassets].emitted_frame = 0; g_nassets++;
     return id;
+}
+/* SEC_ASSET_DECL: keyframe = every interned asset; delta = assets first seen since they were last declared */
+static void assets_build_decl(void) {
+    g_sec_asset.n = 0; g_asset_decl_cnt = 0;
+    for (int i = 0; i < g_nassets; i++) {
+        AssetEnt *a = &g_assets[i];
+        if (!g_keyframe && a->emitted_frame != 0) continue;   /* already declared earlier (world reset clears it) */
+        size_t len = strlen(a->path); if (len > 60000) len = 60000;
+        TmwAssetDecl d = { a->id, a->kind, (uint16_t)len }; b_put(&g_sec_asset, &d, sizeof(d)); b_put(&g_sec_asset, a->path, len); b_pad8(&g_sec_asset);
+        a->emitted_frame = g_cur_frame; g_asset_decl_cnt++;
+    }
 }
 
 /* sections indexed by type (1..20); entry 0 unused */
@@ -282,19 +298,97 @@ static Buf g_sec[24];
 static uint32_t g_sec_cnt[24];
 static void sec_reset(void) {
     for (int i = 0; i < 24; i++) { g_sec[i].n = 0; g_sec_cnt[i] = 0; }
-    g_sec_asset.p = NULL; g_sec_asset.n = 0; g_sec_asset.cap = 0;
-    g_nassets = 0; g_next_asset_id = 1;
+    g_sec_asset.n = 0;
 }
 
-/* MID table: runtime id -> object */
-typedef struct MidEnt { uint64_t obj; uint32_t id; } MidEnt;
+/* ---- entity registry: persistent ids (generation << 20) | slot, per-entity content hashes for delta gating ---- */
+typedef struct EntEnt {
+    uint64_t obj;                 /* component object address (0 = dead slot) */
+    uint32_t id, seen_frame, spawned_frame;
+    uint64_t h_spawn, h_xform, h_skel, h_light, h_env, h_decal, h_fx, h_ism, h_cpd, h_cap;
+} EntEnt;
+typedef struct EntMapSlot { uint64_t key; uint32_t idx, used; } EntMapSlot;
+static EntEnt *g_ents; static int g_nents, g_ents_cap;
+static EntMapSlot *g_emap; static uint32_t g_emap_cap, g_emap_used;
+static uint32_t *g_slot_gen; static uint32_t g_slot_gen_cap, g_next_slot = 1;
+static uint32_t *g_free_slots; static int g_nfree_slots, g_free_slots_cap;
+
+static uint32_t emap_pos(uint64_t o) { uint64_t h = (o ^ (o >> 23) ^ (o >> 47)) * 0x9E3779B97F4A7C15ull; return (uint32_t)(h >> 40); }
+static void emap_put(uint64_t o, uint32_t idx) {
+    uint32_t m = g_emap_cap - 1, p = emap_pos(o) & m;
+    while (g_emap[p].used && g_emap[p].key != o) p = (p + 1) & m;
+    if (!g_emap[p].used) { g_emap[p].used = 1; g_emap[p].key = o; g_emap_used++; }
+    g_emap[p].idx = idx;
+}
+static void emap_rehash(uint32_t ncap) {
+    EntMapSlot *old = g_emap; uint32_t oc = g_emap_cap;
+    g_emap = (EntMapSlot *)calloc(ncap, sizeof(EntMapSlot)); g_emap_cap = ncap; g_emap_used = 0;
+    for (uint32_t i = 0; i < oc; i++) if (old[i].used) emap_put(old[i].key, old[i].idx);
+    free(old);
+}
+static EntEnt *ent_of(uint64_t o) {
+    if (!o) return NULL;
+    if (!g_emap) { g_emap = (EntMapSlot *)calloc(16384, sizeof(EntMapSlot)); g_emap_cap = 16384; }
+    uint32_t m = g_emap_cap - 1, p = emap_pos(o) & m, idx = 0xFFFFFFFFu;
+    while (g_emap[p].used) { if (g_emap[p].key == o) { idx = g_emap[p].idx; break; } p = (p + 1) & m; }
+    if (idx != 0xFFFFFFFFu) {
+        EntEnt *e = &g_ents[idx];
+        if (e->obj == o) { e->seen_frame = g_cur_frame; return e; }
+        memset(e, 0, sizeof(*e));                        /* same address reused after despawn: same idx, new generation */
+    } else {
+        for (int i = 0; i < g_nents; i++) if (!g_ents[i].obj) { idx = (uint32_t)i; break; }
+        if (idx == 0xFFFFFFFFu) {
+            if (g_nents == g_ents_cap) { g_ents_cap = g_ents_cap ? g_ents_cap * 2 : 4096; g_ents = (EntEnt *)realloc(g_ents, g_ents_cap * sizeof(EntEnt)); }
+            idx = (uint32_t)g_nents++;
+        }
+        memset(&g_ents[idx], 0, sizeof(EntEnt));
+    }
+    EntEnt *e = &g_ents[idx];
+    uint32_t slot;
+    if (g_nfree_slots > 0) slot = g_free_slots[--g_nfree_slots];
+    else {
+        slot = g_next_slot++;
+        if (slot >= 0xFFFFEu) return NULL;
+        if (slot >= g_slot_gen_cap) {
+            uint32_t nc = g_slot_gen_cap ? g_slot_gen_cap * 2 : 1024; while (nc <= slot) nc *= 2;
+            g_slot_gen = (uint32_t *)realloc(g_slot_gen, (size_t)nc * 4);
+            memset(g_slot_gen + g_slot_gen_cap, 0, (size_t)(nc - g_slot_gen_cap) * 4); g_slot_gen_cap = nc;
+        }
+    }
+    uint32_t gen = ++g_slot_gen[slot]; if (gen > 0xFFFu) gen = g_slot_gen[slot] = 1;
+    e->id = (gen << 20) | (slot & 0xFFFFFu); e->obj = o; e->seen_frame = g_cur_frame; e->spawned_frame = g_cur_frame;
+    emap_put(o, idx);
+    if (g_emap_used * 10 > g_emap_cap * 6) emap_rehash(g_emap_cap * 2);
+    return e;
+}
+static uint32_t ent_id_of(uint64_t o) { EntEnt *e = ent_of(o); return e ? e->id : 0; }
+/* despawn sweep: entities not touched this frame emit SEC_ENTITY_DESPAWN and release their slot */
+static void ent_sweep(void) {
+    for (int i = 0; i < g_nents; i++) {
+        EntEnt *e = &g_ents[i];
+        if (!e->obj || e->seen_frame == g_cur_frame) continue;
+        uint32_t id = e->id; b_put(&g_sec[SEC_ENTITY_DESPAWN], &id, 4); g_sec_cnt[SEC_ENTITY_DESPAWN]++;
+        if (g_nfree_slots == g_free_slots_cap) { g_free_slots_cap = g_free_slots_cap ? g_free_slots_cap * 2 : 256; g_free_slots = (uint32_t *)realloc(g_free_slots, (size_t)g_free_slots_cap * 4); }
+        g_free_slots[g_nfree_slots++] = e->id & 0xFFFFFu;
+        e->obj = 0; e->id = 0;
+    }
+}
+/* world change: forget entity ids, re-declare every asset / MID on the next keyframe */
+static void ent_world_reset(void) {
+    for (int i = 0; i < g_nents; i++) { g_ents[i].obj = 0; g_ents[i].id = 0; }
+    g_nfree_slots = 0; g_next_slot = 1;
+    for (int i = 0; i < g_nassets; i++) g_assets[i].emitted_frame = 0;
+}
+
+/* MID table: runtime id -> object (persistent; emitted_frame gates delta emission) */
+typedef struct MidEnt { uint64_t obj; uint32_t id, emitted_frame; } MidEnt;
 static MidEnt *g_mids; static int g_nmids, g_mids_cap;
 static uint32_t mid_id_of(uint64_t o) {
     for (int i = 0; i < g_nmids; i++) if (g_mids[i].obj == o) return g_mids[i].id;
     if (!o) return 0;
     if (g_nmids == g_mids_cap) { g_mids_cap = g_mids_cap ? g_mids_cap * 2 : 256; g_mids = (MidEnt *)realloc(g_mids, g_mids_cap * sizeof(MidEnt)); }
     uint32_t id = (uint32_t)(g_nmids + 1);
-    g_mids[g_nmids].obj = o; g_mids[g_nmids].id = id; g_nmids++;
+    g_mids[g_nmids].obj = o; g_mids[g_nmids].id = id; g_mids[g_nmids].emitted_frame = 0; g_nmids++;
     return id;
 }
 static uint32_t mat_ref(uint64_t mat_obj) {   /* material slot reference: asset or 0x80000000|mid_id */
@@ -303,18 +397,6 @@ static uint32_t mat_ref(uint64_t mat_obj) {   /* material slot reference: asset 
     char p[1024]; obj_path_str(mat_obj, p, sizeof(p));
     return asset_id(ASSET_MATERIAL, p);
 }
-
-/* entity table (fresh per snapshot in Stage 1) */
-typedef struct EntEnt { uint64_t obj; uint32_t id; } EntEnt;
-static EntEnt *g_ents; static int g_nents, g_ents_cap; static uint32_t g_next_ent;
-static uint32_t ent_id_of(uint64_t o) {
-    for (int i = 0; i < g_nents; i++) if (g_ents[i].obj == o) return g_ents[i].id;
-    if (g_nents == g_ents_cap) { g_ents_cap = g_ents_cap ? g_ents_cap * 2 : 4096; g_ents = (EntEnt *)realloc(g_ents, g_ents_cap * sizeof(EntEnt)); }
-    uint32_t id = (1u << 20) | (g_next_ent++ & 0xFFFFFu);
-    g_ents[g_nents].obj = o; g_ents[g_nents].id = id; g_nents++;
-    return id;
-}
-static void ent_reset(void) { g_nents = 0; g_next_ent = 1; g_nmids = 0; }
 
 /* normalise per-run numeric suffixes: "_123456" -> "_#" (6+ digits), for stable object_path_id */
 static void norm_name(const char *in, char *out, size_t cap) {
@@ -380,7 +462,7 @@ static void emit_named_array(const TProp *ap, uint64_t o, uint16_t *count_out, B
 }
 
 /* ------------------------------------------------------------------ snapshot */
-struct SnapStats { int comps, skinned, niagara, cascade, lights, decals, widgets, mids, levels, env, ism, caps; };
+struct SnapStats { int comps, skinned, niagara, cascade, lights, decals, widgets, mids, levels, env, ism, caps, alive, xforms, skels, emitted_env; };
 
 static void emit_mid_params(uint64_t mid_obj, uint32_t sec_type, Buf *out) {
     /* header + scalars + vectors + textures */
@@ -457,8 +539,12 @@ static void emit_env_record(Buf *out, uint64_t o, const char **fields, int asset
     }
     h.prop_count = (uint32_t)((rec.n - start) / sizeof(TmwEnvProp));
     memcpy(rec.p, &h, sizeof(h));
-    b_put(out, rec.p, rec.n); b_pad8(out);
-    g_sec_cnt[SEC_ENV_STATE]++;
+    { uint64_t he = fnv1a(rec.p, rec.n, 1469598103934665603ull); EntEnt *ee = ent_of(o);
+      if (g_keyframe || !ee || he != ee->h_env) {
+          if (ee) ee->h_env = he;
+          b_put(out, rec.p, rec.n); b_pad8(out);
+          g_sec_cnt[SEC_ENV_STATE]++;
+      } }
     free(rec.p);
 }
 
@@ -513,13 +599,23 @@ static float fx_age_s(uint32_t eid, int active, double now, uint32_t *epoch_out)
     e->active = 0; *epoch_out = e->epoch; return 0.0f;
 }
 
-static int snap_write(const char *path) {
+static uint64_t g_h_widgets, g_h_levels, g_last_world;
+static int snap_write(const char *path, int want_keyframe) {
     logf_("snap_write: start objs=%u", obj_num_now());
-    sec_reset(); ent_reset();
+    uint32_t flags = 0;
+    g_cur_frame = ++g_frame_ctr;
+    sec_reset();
     if (!g_ctw_off) {
         int ok = calibrate_ctw(0);
         logf_("calibrate_ctw: %s (offset %x)", ok ? "ok" : "FAILED", (unsigned)g_ctw_off);
     }
+    if (g_frame_ctr == 1) want_keyframe = 1;
+    if (g_snap_world && g_last_world && g_snap_world != g_last_world) {
+        ent_world_reset(); for (int i = 0; i < g_nmids; i++) g_mids[i].emitted_frame = 0;
+        g_h_widgets = g_h_levels = 0; want_keyframe = 1; flags |= TMW_FLAG_WORLD_RESET;
+    }
+    if (g_snap_world) g_last_world = g_snap_world;
+    g_keyframe = want_keyframe; if (g_keyframe) flags |= TMW_FLAG_KEYFRAME;
     struct SnapStats st; memset(&st, 0, sizeof(st));
     double fx_now = world_time_s();
     Buf *S = g_sec;
@@ -533,8 +629,7 @@ static int snap_write(const char *path) {
         uint64_t cls = obj_class(o); if (!cls) continue;
         STG(1); char cn_buf[256]; strcpy(cn_buf, obj_name(cls)); const char *cn = cn_buf; STG(2);
         if (!strcmp(cn, "MaterialInstanceDynamic")) {
-            emit_mid_params(o, SEC_MIDS, &S[SEC_MIDS]);
-            st.mids++;
+            mid_id_of(o); st.mids++;     /* emitted after the walk (new MIDs only, or all on a keyframe) */
             continue;
         }
         if (!strcmp(cn, "MaterialParameterCollection")) { /* MPCs: params read the same way */ continue; }
@@ -552,8 +647,13 @@ static int snap_write(const char *path) {
                 }
             }
             h.prop_count = (uint32_t)((rec.n - sizeof(h)) / sizeof(TmwEnvProp));
-            memcpy(rec.p, &h, sizeof(h)); b_put(&S[SEC_ENV_STATE], rec.p, rec.n); b_pad8(&S[SEC_ENV_STATE]); free(rec.p);
-            g_sec_cnt[SEC_ENV_STATE]++; st.env++;
+            memcpy(rec.p, &h, sizeof(h));
+            { uint64_t he = fnv1a(rec.p, rec.n, 1469598103934665603ull); EntEnt *ee = ent_of(o);
+              if (g_keyframe || !ee || he != ee->h_env) {
+                  if (ee) ee->h_env = he;
+                  b_put(&S[SEC_ENV_STATE], rec.p, rec.n); b_pad8(&S[SEC_ENV_STATE]); g_sec_cnt[SEC_ENV_STATE]++; st.env++;
+              } }
+            free(rec.p);
             continue;
         }
         if (is_a(o, "PlayerCameraManager")) {
@@ -631,6 +731,8 @@ static int snap_write(const char *path) {
         }
 
         STG(5); /* classify */
+        EntEnt *ee = ent_of(o); if (!ee) continue;
+        uint32_t eid = ee->id; int ent_new = (ee->spawned_frame == g_cur_frame);
         int is_prim = is_a(o, "PrimitiveComponent");
         uint16_t kind = ENT_STATIC_MESH; uint32_t primary = 0;
         uint32_t skeleton_asset = 0;
@@ -662,7 +764,7 @@ static int snap_write(const char *path) {
                             b_put(&ib, &ins, sizeof(ins));
                         }
                         b_pad8(&ib);
-                        b_put(&S[SEC_ISM_INSTANCES], ib.p, ib.n); free(ib.p); st.ism++; g_sec_cnt[SEC_ISM_INSTANCES]++;
+                        { uint64_t hi = fnv1a(ib.p, ib.n, 1469598103934665603ull); if (g_keyframe || hi != ee->h_ism) { ee->h_ism = hi; b_put(&S[SEC_ISM_INSTANCES], ib.p, ib.n); st.ism++; g_sec_cnt[SEC_ISM_INSTANCES]++; } } free(ib.p);
                     }
                 }
             }
@@ -708,7 +810,6 @@ static int snap_write(const char *path) {
         if (kind == ENT_NIAGARA) { if (p_bool(o, "bAutoActivate", 0)) sfl |= TMW_ENT_AUTO_ACTIVATE; }
 
         STG(7); /* entity id + spawn record */
-        uint32_t eid = ent_id_of(o);
         TmwEntitySpawn sp; memset(&sp, 0, sizeof(sp));
         sp.entity_id = eid; sp.parent_entity_id = 0;
         uint64_t par = p_obj(o, "AttachParent"); if (par) sp.parent_entity_id = 0; /* parent may be later in the walk; filled in pass 2 (not critical) */
@@ -727,10 +828,15 @@ static int snap_write(const char *path) {
             if (data && n > 0 && n <= 32 && rd_ok(data, (uint64_t)n * 8)) { for (int k = 0; k < n; k++) { uint64_t mp = 0; memcpy(&mp, (void *)(uintptr_t)(data + 8 * k), 8); mats[nmat++] = mat_ref(mp); } }
         }
         sp.mat_count = (uint16_t)nmat;
-        b_put(&S[SEC_ENTITY_SPAWN], &sp, sizeof(sp));
-        if (nmat) { b_put(&S[SEC_ENTITY_SPAWN], mats, (size_t)nmat * 4); }
-        b_pad8(&S[SEC_ENTITY_SPAWN]);
-        g_sec_cnt[SEC_ENTITY_SPAWN]++; st.comps++;
+        st.alive++;
+        { uint64_t hs = fnv1a(&sp, sizeof(sp), 1469598103934665603ull); if (nmat) hs = fnv1a(mats, (size_t)nmat * 4, hs);
+          if (g_keyframe || ent_new || hs != ee->h_spawn) {
+              ee->h_spawn = hs;
+              b_put(&S[SEC_ENTITY_SPAWN], &sp, sizeof(sp));
+              if (nmat) { b_put(&S[SEC_ENTITY_SPAWN], mats, (size_t)nmat * 4); }
+              b_pad8(&S[SEC_ENTITY_SPAWN]);
+              g_sec_cnt[SEC_ENTITY_SPAWN]++; st.comps++;
+          } }
 
         STG(8); /* transform */
         TmwTransform tr; memset(&tr, 0, sizeof(tr));
@@ -738,7 +844,9 @@ static int snap_write(const char *path) {
         tr.dyn_flags = (p_bool(o, "bVisible", 1) ? 1u : 0u) | (p_bool(o, "bHiddenInGame", 0) ? 2u : 0u) | (p_bool(actor, "bHidden", 0) ? 4u : 0u);
         tr.pos[0] = pos[0]; tr.pos[1] = pos[1]; tr.pos[2] = pos[2]; memcpy(tr.quat, quat, 16); tr.scale[0] = (float)scale[0]; tr.scale[1] = (float)scale[1]; tr.scale[2] = (float)scale[2];
         tr.bounds_r = 0; /* filled from Bounds.BoxExtent if the port needs it; 0 = unknown */
-        b_put(&S[SEC_TRANSFORMS], &tr, sizeof(tr)); g_sec_cnt[SEC_TRANSFORMS]++;
+        { uint64_t hx = fnv1a(&tr.dyn_flags, sizeof(tr) - 4, 1469598103934665603ull);
+          if (ent_new) tr.dyn_flags |= 8u; else if (hx != ee->h_xform) tr.dyn_flags |= 16u;   /* bit3 newly_spawned, bit4 moved_since_last_frame */
+          if (g_keyframe || ent_new || hx != ee->h_xform) { ee->h_xform = hx; b_put(&S[SEC_TRANSFORMS], &tr, sizeof(tr)); g_sec_cnt[SEC_TRANSFORMS]++; st.xforms++; } }
 
         STG(9); /* skeleton: ComponentSpaceTransformsArray[2] at 0x608 / 0x618, 96-byte FTransform3d elements */
         if (kind == ENT_SKEL_MESH) {
@@ -767,7 +875,7 @@ static int snap_write(const char *path) {
                     b.scale[0] = (float)d[8]; b.scale[1] = (float)d[9]; b.scale[2] = (float)d[10];
                     b_put(&kb, &b, sizeof(b));
                 }
-                b_pad8(&kb); b_put(&S[SEC_SKELETONS], kb.p, kb.n); free(kb.p); g_sec_cnt[SEC_SKELETONS]++;
+                b_pad8(&kb); { uint64_t hk = fnv1a(kb.p, kb.n, 1469598103934665603ull); if (g_keyframe || hk != ee->h_skel) { ee->h_skel = hk; b_put(&S[SEC_SKELETONS], kb.p, kb.n); g_sec_cnt[SEC_SKELETONS]++; st.skels++; } } free(kb.p);
                 break;   /* one array (the current read buffer that validates) */
             }
         }
@@ -789,7 +897,7 @@ static int snap_write(const char *path) {
             L.inner_cone_rad = p_f32(o, "InnerConeAngle", 0) * 0.0174532925f; L.outer_cone_rad = p_f32(o, "OuterConeAngle", 0) * 0.0174532925f;
             L.source_radius = p_f32(o, "SourceRadius", 0); L.source_length = p_f32(o, "SourceLength", 0); L.rect_height = p_f32(o, "RectHeight", 0) * 0 + p_f32(o, "SourceHeight", 0);
             L.temperature_k = p_f32(o, "Temperature", 0); L.indirect_intensity = p_f32(o, "IndirectLightingIntensity", 1);
-            b_put(&S[SEC_LIGHTS], &L, sizeof(L)); st.lights++; g_sec_cnt[SEC_LIGHTS]++;
+            { uint64_t hl = fnv1a(&L, sizeof(L), 1469598103934665603ull); if (g_keyframe || hl != ee->h_light) { ee->h_light = hl; b_put(&S[SEC_LIGHTS], &L, sizeof(L)); st.lights++; g_sec_cnt[SEC_LIGHTS]++; } }
         }
         /* fog / skylight */
         if (is_a(o, "ExponentialHeightFogComponent")) { emit_env_record(&S[SEC_ENV_STATE], o, FOG_FIELDS, 0); st.env++; }
@@ -799,7 +907,7 @@ static int snap_write(const char *path) {
             TmwDecal dc; memset(&dc, 0, sizeof(dc)); dc.entity_id = eid; dc.material_id = mat_ref(p_obj(o, "DecalMaterial"));
             double sz[3] = {0, 0, 0}; p_vec3d(o, "DecalSize", sz); dc.size[0] = (float)sz[0]; dc.size[1] = (float)sz[1]; dc.size[2] = (float)sz[2];
             dc.fade_alpha = 1.0f - p_f32(o, "FadeScreenSize", 0); dc.sort_order = p_i32(o, "SortOrder", 0);
-            b_put(&S[SEC_DECALS], &dc, sizeof(dc)); st.decals++; g_sec_cnt[SEC_DECALS]++;
+            { uint64_t hd = fnv1a(&dc, sizeof(dc), 1469598103934665603ull); if (g_keyframe || hd != ee->h_decal) { ee->h_decal = hd; b_put(&S[SEC_DECALS], &dc, sizeof(dc)); st.decals++; g_sec_cnt[SEC_DECALS]++; } }
         }
         STG(12); /* FX component state */
         if (kind == ENT_NIAGARA || kind == ENT_CASCADE) {
@@ -810,16 +918,21 @@ static int snap_write(const char *path) {
             if (fxact) ff |= TMW_FX_ACTIVE;
             if (p_bool(o, "bAutoActivate", 0)) ff |= TMW_FX_AUTO_ACTIVATE;
             fh.flags = ff; fh.scalar_count = 0; fh.vector_count = 0;
-            b_put(&fb, &fh, sizeof(fh)); b_pad8(&fb);
-            b_put(&S[SEC_NIAGARA_CPU], fb.p, fb.n); free(fb.p);
+            { TmwFxHeader hq = fh; hq.age_s = floorf(fh.age_s * 20.0f + 0.5f) / 20.0f;   /* age quantised to 1/20 s for the gate */
+              uint64_t hf = fnv1a(&hq, sizeof(hq), 1469598103934665603ull);
+              if (g_keyframe || hf != ee->h_fx) {
+                  ee->h_fx = hf;
+                  b_put(&fb, &fh, sizeof(fh)); b_pad8(&fb);
+                  b_put(&S[SEC_NIAGARA_CPU], fb.p, fb.n); g_sec_cnt[SEC_NIAGARA_CPU]++;
+              }
+              free(fb.p); }
             if (kind == ENT_NIAGARA) st.niagara++; else st.cascade++;
-            g_sec_cnt[SEC_NIAGARA_CPU]++;
         }
         if (kind == ENT_SCENE_CAPTURE) {
             TmwSceneCapture sc; memset(&sc, 0, sizeof(sc)); sc.entity_id = eid;
             uint64_t rt = p_obj(o, "TextureTarget"); char rp[1024] = ""; if (rt) obj_path_str(rt, rp, sizeof(rp)); sc.rt_asset_id = asset_id(ASSET_RT, rp);
             sc.fov_deg = p_f32(o, "FOVAngle", 90); sc.width = (uint16_t)p_i32(o, "TextureTarget", 0) * 0 + 0; sc.height = 0;
-            b_put(&S[SEC_SCENE_CAPTURES], &sc, sizeof(sc)); st.caps++; g_sec_cnt[SEC_SCENE_CAPTURES]++;
+            { uint64_t hc = fnv1a(&sc, sizeof(sc), 1469598103934665603ull); if (g_keyframe || hc != ee->h_cap) { ee->h_cap = hc; b_put(&S[SEC_SCENE_CAPTURES], &sc, sizeof(sc)); st.caps++; g_sec_cnt[SEC_SCENE_CAPTURES]++; } }
         }
         STG(13); /* custom primitive data */
         {
@@ -832,7 +945,7 @@ static int snap_write(const char *path) {
                 if (data && numv > 0 && numv <= 1024 && !strcmp(tb, "FloatProperty")) {
                     n = (uint32_t)numv; b_put(&cb, &eid, 4); b_put(&cb, &n, 4); b_put(&cb, data, (size_t)n * 4); b_pad8(&cb);
                     TmwCustomPrimHeader ch; ch.entity_id = eid; ch.float_count = n; memcpy(cb.p, &ch, sizeof(ch));
-                    b_put(&S[SEC_CUSTOM_PRIM_DATA], cb.p, cb.n); g_sec_cnt[SEC_CUSTOM_PRIM_DATA]++;
+                    { uint64_t hc = fnv1a(cb.p, cb.n, 1469598103934665603ull); if (g_keyframe || hc != ee->h_cpd) { ee->h_cpd = hc; b_put(&S[SEC_CUSTOM_PRIM_DATA], cb.p, cb.n); g_sec_cnt[SEC_CUSTOM_PRIM_DATA]++; } }
                 }
                 free(cb.p);
             }
@@ -840,17 +953,26 @@ static int snap_write(const char *path) {
     }
 
     logf_("snap_write: walk done at obj %u comps=%d", g_snap_i, st.comps); g_snap_i = 0xFFFFFFFFu;
+    ent_sweep();
+    /* sections that are cheaper to hash whole than per entity: emit only when changed (or on a keyframe) */
+    { uint64_t hw = S[SEC_WIDGETS].n ? fnv1a(S[SEC_WIDGETS].p, S[SEC_WIDGETS].n, 1469598103934665603ull) : 0;
+      if (!g_keyframe && hw == g_h_widgets) { S[SEC_WIDGETS].n = 0; g_sec_cnt[SEC_WIDGETS] = 0; } else g_h_widgets = hw; }
+    { uint64_t hl2 = S[SEC_LEVELS].n ? fnv1a(S[SEC_LEVELS].p, S[SEC_LEVELS].n, 1469598103934665603ull) : 0;
+      if (!g_keyframe && hl2 == g_h_levels) { S[SEC_LEVELS].n = 0; g_sec_cnt[SEC_LEVELS] = 0; } else g_h_levels = hl2; }
     /* MPCs (usually none or few) */
     for (uint32_t i = 0; i < num; i++) {
         uint64_t o = obj_at(i); if (!o || (obj_flags(o) & 0x30)) continue;
         if (strcmp(obj_name(obj_class(o)), "MaterialParameterCollection") == 0) { emit_mid_params(o, SEC_MPCS, &S[SEC_MPCS]); g_sec_cnt[SEC_MPCS]++; }
-        if (is_a(o, "DemoNetDriver")) continue;
     }
-    /* MID params (after the walk so all MIDs referenced by material slots got ids) */
-    for (int i = 0; i < g_nmids; i++) { emit_mid_params(g_mids[i].obj, SEC_MIDS, &S[SEC_MIDS]); g_sec_cnt[SEC_MIDS]++; }
+    /* MID params: new MIDs only (all on a keyframe) */
+    for (int i = 0; i < g_nmids; i++) {
+        if (!g_keyframe && g_mids[i].emitted_frame != 0) continue;   /* already declared earlier */
+        emit_mid_params(g_mids[i].obj, SEC_MIDS, &S[SEC_MIDS]); g_sec_cnt[SEC_MIDS]++; g_mids[i].emitted_frame = g_cur_frame;
+    }
 
     /* views + levels already built; assemble */
     if (have_cam) { b_put(&S[SEC_VIEWS], &views, sizeof(views)); g_sec_cnt[SEC_VIEWS] = 1; }
+    assets_build_decl();
     g_sec[SEC_ASSET_DECL] = g_sec_asset;
 
     TmwSectionEntry ents[24]; int nent = 0;
@@ -864,14 +986,16 @@ static int snap_write(const char *path) {
     }
     if (g_sec[SEC_ASSET_DECL].n) {
         while (g_sec[SEC_ASSET_DECL].n & 7) b_put(&g_sec[SEC_ASSET_DECL], "\0", 1);
-        ents[nent].type = SEC_ASSET_DECL; ents[nent].count = (uint32_t)g_nassets; ents[nent].offset = (uint32_t)total; ents[nent].byte_size = (uint32_t)g_sec[SEC_ASSET_DECL].n;
+        ents[nent].type = SEC_ASSET_DECL; ents[nent].count = g_asset_decl_cnt; ents[nent].offset = (uint32_t)total; ents[nent].byte_size = (uint32_t)g_sec[SEC_ASSET_DECL].n;
         nent++; total += g_sec[SEC_ASSET_DECL].n;
     }
     uint8_t *blob = (uint8_t *)calloc(1, total);
     TmwFrameHeader h; memset(&h, 0, sizeof(h));
-    h.magic = TMW_MAGIC; h.version = TMW_VERSION; h.flags = TMW_FLAG_KEYFRAME; h.section_count = (uint32_t)nent;
-    h.frame_id = (uint64_t)++g_snap_seq; h.ue_frame_counter = 0;
-    h.world_time_s = 0; h.real_time_s = 0; h.delta_time_s = 0; h.total_bytes = (uint32_t)total;
+    h.magic = TMW_MAGIC; h.version = TMW_VERSION; h.flags = flags; h.section_count = (uint32_t)nent;
+    h.frame_id = (uint64_t)g_cur_frame; h.ue_frame_counter = 0;
+    { static double last_wt; double dt = (fx_now >= last_wt) ? fx_now - last_wt : 0.0; if (dt > 1.0) dt = 1.0;
+      h.world_time_s = fx_now; h.real_time_s = fx_now; h.delta_time_s = (float)(g_frame_ctr > 1 ? dt : 0.0); last_wt = fx_now; }
+    h.total_bytes = (uint32_t)total;
     memcpy(blob, &h, sizeof(h));
     memcpy(blob + sizeof(h), ents, (size_t)nent * sizeof(TmwSectionEntry));
     for (int k = 0; k < nent; k++) memcpy(blob + ents[k].offset, g_sec[ents[k].type].p, ents[k].byte_size);
@@ -881,8 +1005,8 @@ static int snap_write(const char *path) {
     FILE *f = fopen(path, "wb"); int ok = 0;
     if (f) { ok = fwrite(blob, 1, total, f) == total; fclose(f); }
     free(blob);
-    logf_("snapshot %s: %zu bytes ok=%d | comps=%d skinned=%d niagara=%d cascade=%d lights=%d decals=%d widgets=%d mids=%d levels=%d env=%d ism=%d caps=%d assets=%d envprops=%u",
-          path, total, ok, st.comps, st.skinned, st.niagara, st.cascade, st.lights, st.decals, st.widgets, st.mids, st.levels, st.env, st.ism, st.caps, g_nassets, st_env_props);
+    logf_("snapshot %s: %zu bytes ok=%d %s frame=%u | emitted comps=%d alive=%d xform=%d skel=%d | live skinned=%d niagara=%d cascade=%d lights=%d decals=%d widgets=%d mids=%d levels=%d env=%d ism=%d caps=%d assets=%d envprops=%u",
+          path, total, ok, g_keyframe ? "KEYFRAME" : "delta", g_cur_frame, st.comps, st.alive, st.xforms, st.skels, st.skinned, st.niagara, st.cascade, st.lights, st.decals, st.widgets, st.mids, st.levels, st.env, st.ism, st.caps, g_nassets, st_env_props);
     return ok;
 }
 
