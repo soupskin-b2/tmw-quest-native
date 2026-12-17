@@ -319,10 +319,12 @@ static void patched_pretick(void) {
  * with a plain `ret` (0xC3): the GPU compute never runs, the GameThread tick (age/loop/complete) keeps running. */
 static void stub_niagara_gpu(void) {
     static const uint32_t rvas[2] = { 0x4528d50u, 0x453a040u };
-    /* Off unless TMW_NIAGARA_STUB is set: a|b|ab (0x4528d50 dispatch setup / 0x453a040 UpdateDrawIndirectBuffers).
-       ab = no crash but GPU tick release stalls (leak); a = flat RSS but 0x453a040 crashes in potboy. See SESSION.md. */
-    wchar_t sel[16]; int do0 = 0, do1 = 0;
-    if (GetEnvironmentVariableW(L"TMW_NIAGARA_STUB", sel, 16) > 0) {
+    /* Patched mode default = a (stub only 0x4528d50, the per-tick GPU dispatch setup): GPU-sim Niagara systems stay
+       active/aging on the GameThread, GPU compute never runs, tick lifecycle intact -> flat RSS. Env TMW_NIAGARA_STUB
+       overrides: a|b|ab (b = 0x453a040 UpdateDrawIndirectBuffers; stubbing it stalls tick release -> leak). */
+    wchar_t sel[16]; int do0 = g_patched, do1 = 0;
+    if (GetEnvironmentVariableW(L"TMW_NIAGARA_STUB", sel, 16) == 0) sel[0] = 0;
+    if (sel[0]) {
         do0 = sel[0] == L'a' || sel[0] == L'1';
         do1 = sel[0] == L'b' || sel[0] == L'1' || (sel[0] == L'a' && sel[1] == L'b');
     }
@@ -360,7 +362,7 @@ static void pretick(uint64_t n) {
  * from strings (e.g. Niagara GPU tick submission). */
 static volatile DWORD g_game_tid;
 static volatile LONG g_sampling_stop;
-#define SS_RET 8
+#define SS_RET 16
 struct StackSample { uint32_t rip, ret[SS_RET]; int count; };
 static struct StackSample g_ss[16384]; static int g_nss;
 /* raw writer: the sampler thread must never call malloc/stdio while the game thread may be suspended inside the
@@ -373,7 +375,7 @@ static void ss_dump(int reset) {
         int best = -1;
         for (int i = 0; i < g_nss; i++) if (g_ss[i].count > 0 && (best < 0 || g_ss[i].count > g_ss[best].count)) best = i;
         if (best < 0) break;
-        { char lb[256]; char *p = lb; p = raw_str(p, "SS2 rip="); p = raw_hex32(p, g_ss[best].rip); p = raw_str(p, " n="); p = raw_hex32(p, (uint32_t)g_ss[best].count); p = raw_str(p, " chain=");
+        { char lb[400]; char *p = lb; p = raw_str(p, "SS2 rip="); p = raw_hex32(p, g_ss[best].rip); p = raw_str(p, " n="); p = raw_hex32(p, (uint32_t)g_ss[best].count); p = raw_str(p, " chain=");
           for (int q = 0; q < SS_RET; q++) { p = raw_hex32(p, g_ss[best].ret[q]); if (q < SS_RET - 1) *p++ = ','; }
           *p++ = '\n'; *p = 0; raw_write(lb, (size_t)(p - lb)); }
         g_ss[best].count = reset ? 0 : -1;
@@ -396,14 +398,13 @@ static DWORD WINAPI sampler_thread(LPVOID p) {
                 if (rip >= base && rip < end) {
                     uint32_t rs[SS_RET]; memset(rs, 0, sizeof(rs)); int k = 0;
                     uint64_t rsp = (uint64_t)ctx.Rsp;
-                    for (int i = 0; i < 128 && k < SS_RET; i++) {
+                    for (int i = 0; i < 256 && k < SS_RET; i++) {
                         uint64_t v = 0; if (!rd_ok(rsp + 8 * i, 8)) break;
                         memcpy(&v, (void *)(uintptr_t)(rsp + 8 * i), 8);
                         if (v >= base && v < end) rs[k++] = (uint32_t)(v - base);
                     }
                     uint32_t kr = (uint32_t)(rip - base);
                     int interesting = (kr >= 0x4510000u && kr < 0x4550000u);
-                    for (int i = 0; i < SS_RET && !interesting; i++) if (rs[i] >= 0x4510000u && rs[i] < 0x4550000u) interesting = 1;
                     if (interesting) {
                         kept++;
                         int found = 0;
@@ -415,7 +416,7 @@ static DWORD WINAPI sampler_thread(LPVOID p) {
             ResumeThread(ht);
         }
         iter++;
-        if (GetTickCount64() - t_last > 6000) { ss_dump(1); kept = 0; t_last = GetTickCount64(); }
+        (void)t_last; (void)kept;
         Sleep(0);
     }
     CloseHandle(ht);
@@ -428,6 +429,7 @@ static void sampler_start(DWORD tid) {
 }
 
 static void snap_now(uint64_t n, uint32_t seq) {
+    if (g_want_sample) { ss_dump(0); g_sampling_stop = 1; }
     wchar_t env[MAX_PATH * 2], path[MAX_PATH * 4];
     if (GetEnvironmentVariableW(L"TMW_SNAP_PATH", env, MAX_PATH * 2) > 0) wcscpy(path, env);
     else {
@@ -552,7 +554,7 @@ static DWORD WINAPI init_thread(LPVOID param) {
     }
     if (!install_hook(engine)) { logf_("hook install failed"); return 0; }
     if (g_snap_at_ms_set) g_snap_at_ms = GetTickCount64() + g_snap_delay_ms;
-    { wchar_t ne[16]; if (g_patched && !(GetEnvironmentVariableW(L"TMW_NIAGARA_STUB", ne, 16) > 0 && ne[0] == L'0')) stub_niagara_gpu(); }
+    { wchar_t ne[16]; if (g_patched && !(GetEnvironmentVariableW(L"TMW_NIAGARA_STUB", ne, 16) > 0 && ne[0] == L'0')) stub_niagara_gpu(); }   /* default a */
     logf_("hook installed at tick %llu (waiting for ticks)", (unsigned long long)g_tick_no);
     KillTimer(NULL, 0);
     return 0;

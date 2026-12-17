@@ -384,3 +384,26 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
     0x45323b0 (3827 B, FNiagaraSystemInstance tick-ish), 0x453a8b0, 0x453ca20, 0x453c8c0, 0x45182a0 (10703 B,
     Engine.* params), 0x452f600, 0x4576a50, 0x4510680 — candidate submission sites to probe with the stub test.
   * Unresolved also: FX age_s = 0 (no reflected "Age" property found on NiagaraComponent by name).
+
+### Stage 2: GPU Niagara, leak-free stub found (a = 0x4528d50 only), intermittent render crash remains
+- Default in patched mode is now stub **a**: `0xC3` at 0x4528d50 (per-tick GPU dispatch setup) only; 0x453a040 stays
+  real. Env TMW_NIAGARA_STUB overrides (a|b|ab|0).
+- Measurements with stub a:
+  * potboy_valley: FX active 108/146 (normal snapshot 107/146); RSS flat 942->954->917 MB over 90 s; no crash in a
+    115 s run. One earlier run crashed at 0x21fc481 at ~22 s (intermittent).
+  * the_fireplace: FX active 55/90 (bool-fixed cvars=0 run 11/90, Python normal count 47/82 on a different scale);
+    RSS flat 1065->1072 MB over 40 s; snapshot at tick 4200 ok (4765 comps) once, crashed at 0x21fc481 before
+    tick 4200 in another run.
+  * Leak ~8 MB/s happens whenever 0x453a040 (UpdateDrawIndirectBuffers) is stubbed (b or ab) -> its bookkeeping is
+    what releases the queued GPU tick data; keep it real.
+- **Intermittent crash 0x21fc481** (rva in function 0x21fc420; seen without stubs (fireplace), with stub a
+  (potboy 22 s, fireplace <tick 4200), not yet seen with stub ab): crash stack walk gives 0x245dc34 (fn 0x245dc10)
+  <- 0x1f1a58e (fn 0x1f1a580) <- 0x205a135 (fn 0x2058fd0, SSS strings "r.SSS.SubSurfaceColorAsTansmittanceAtDistance")
+  <- ... 0x1a78fe0 ("CustomDepth"/"Nanite CustomDepth") <- 0x1ad7120 (23 KB renderer fn "Scene"/"View%u"/"DBufferA")
+  = the deferred scene renderer is running on a non-game thread in nullrhi_render (likely scene-capture components:
+  6-10 SEC_SCENE_CAPTURES in these checkpoints). Next: find what triggers FDeferredShadingSceneRenderer::Render
+  there and whether stubbing/neutralising that path is safe (gameplay does not read capture results per D1).
+- Parity-testing note: fireplace snapshots at equal tick/wall time differ hugely between modes because normal mode
+  had not finished streaming at 85 s delay (3884 comps; 01_The_Crater 3266, no Navmesh_Collision/PBO) while
+  patch-gpu had everything (4765). Compare only when both modes are fully loaded (or at equal world state), not by
+  tick number.
