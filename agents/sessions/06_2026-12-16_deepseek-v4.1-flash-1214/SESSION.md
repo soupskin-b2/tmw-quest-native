@@ -694,3 +694,19 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   loads tmwxr. Suspects: the injected exporter under Wine breaking UE's OpenXR loader init (VEH installed at load?
   init_thread reflection scan / hooking during startup?) - next: try skipping the VEH (env), deferring init_thread
   work until after engine init, or injecting after XR init.
+
+### B2/VR on Quest: env mystery + workaround tries (tmwxr auto-load of the exporter, cfg file)
+- Probes: TMW_EXPORT_NO_VEH=1 (no VEH) still no tmwxr load via launcher -> VEH not the cause. tmwxr log path moved next
+  to export.log (known writable) -> still absent, so tmwxr really is not loaded in the launcher child. The UE game logs
+  nothing to Saved/Logs in Shipping (empty dir), so no engine-side XR log.
+- Env observations: launcher child had TMW_* but not XR_* (fixed with tmw_launch --xr-json/--xr-log); direct exe start:
+  the OpenXR loader sees XR_RUNTIME_JSON (tmwxr loads) but tmwxr's GetEnvironmentVariableA("TMW_EXPORT_DLL") and the
+  exporter did nothing -> TM_* vars do not reach the direct-start game process either (Amphora logs all [wine.env]).
+  => on the Quest rely on files, not env, next to the binaries.
+- Workaround attempts: (1) tmwxr DllMain loads the exporter: env TMW_EXPORT_DLL or default ..\tmw_export.dll next to
+  tmwxr.dll (xlog "exporter: ..."). (2) tmw_export reads tmw_export.cfg (NAME=VALUE lines) next to its DLL for env not
+  already set (TMW_EXPORT_LOG, TMW_TCP_PORT, TMW_SNAP_MS, TMW_SNAP_PATH...). (3) tmw_export TMW_EXPORT_NO_VEH=1 gate.
+  Probe (direct start, tmwxr.dll 253537 with the loader, tmw_export.cfg pushed): tmwxr loaded + xrCreateSession ok, but
+  the tmwxr log has NO "exporter:" line and no export.log -> the exporter still was not pulled in (LoadLibrary in
+  DllMain under Wine loader lock? block not reached?) - UNRESOLVED, next suspect: LoadLibrary inside DllMain deadlock
+  avoidance in Wine (try loading from a thread created in DllMain, or via a timer, or MakeSureDirectoryPathExists...).

@@ -1037,6 +1037,12 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID r) {
         xlog("tmwxr loaded: %ux%u/eye %.1f Hz fov(L) %.1f %.1f %.1f %.1f deg ipd %.3f height %.2f unthrottled %d",
              cfg.w, cfg.h, cfg.hz, cfg.fov[0] * 57.29578f, cfg.fov[1] * 57.29578f, cfg.fov[2] * 57.29578f, cfg.fov[3] * 57.29578f,
              cfg.ipd, cfg.height, cfg.unthrottled);
+        /* optional: load the snapshot exporter into this process (Quest VR hybrid: the game is started directly, so the
+         * companion tmw_export.dll is pulled in here instead of by tmw_launch's injector) */
+        { char ed[520]; int from_env = envs("TMW_EXPORT_DLL", ed, sizeof ed) != NULL;
+          if (!from_env) { DWORD n = GetModuleFileNameA(h, ed, sizeof ed); while (n && ed[n - 1] != '\\' && ed[n - 1] != '/') n--;
+                          strncat(ed, "..\\tmw_export.dll", sizeof ed - strlen(ed) - 1); }
+          HMODULE eh = LoadLibraryA(ed); xlog("exporter: %s '%s' -> %p", from_env ? "TMW_EXPORT_DLL" : "default", ed, (void *)eh); }
     }
     return TRUE;
 }
