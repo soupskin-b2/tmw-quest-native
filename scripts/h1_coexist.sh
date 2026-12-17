@@ -30,7 +30,8 @@ for i in $(seq 1 75); do sleep 2; if grep -aq -e "TMW_QUEST_PERF" -e "TMW_STATE:
 echo "app up after $(( $(date +%s) - t0 )) s" >> "$O/samples.txt"
 if [ "$ue" = "1" ]; then
   for i in $(seq 1 30); do if grep -aq "TMW_STATE: hooked" "$O/logcat.txt"; then break; fi; sleep 2; done
-  ( bash "$ROOT/scripts/quest_hybrid.sh" "${tag}_ue" tick:0 $((secs+20)) TMW_TCP_PORT=47100 TMW_SNAP_MS=33 > "$O/ue_run.txt" 2>&1 ) &
+  UEEXTRA=(); [ -n "$COLD_EVERY" ] && UEEXTRA+=("TMW_COLD_EVERY=$COLD_EVERY")
+  ( bash "$ROOT/scripts/quest_hybrid.sh" "${tag}_ue" tick:0 $((secs+20)) TMW_TCP_PORT=47100 TMW_SNAP_MS=${SNAP_MS:-33} "${UEEXTRA[@]}" > "$O/ue_run.txt" 2>&1 ) &
   UEPID=$!
   sleep 45
 fi
