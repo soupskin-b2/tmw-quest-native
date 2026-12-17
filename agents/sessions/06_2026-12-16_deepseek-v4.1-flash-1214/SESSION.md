@@ -456,3 +456,32 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
 - Verification of the TickFlush fix after the bound-variable write: 4/4 runs clean (potboy_valley + the_fireplace
   x2, SNAP_DELAY=25, HOLD_S=45: crash=0, snapshot ok, RSS 949-985 MB potboy / 1069-1117 MB fireplace). Together
   with the earlier single run and the Engine.ini-cvar runs (2 scenes), the 0x21fc481 crash is gone.
+
+### Stage 2 finished: feedback + LastRenderTime, shared-memory slot, World->Levels hot path, perf
+- Feedback channel: TMW_FEEDBACK_FILE (file) or TMW_FEEDBACK_SHM (shm: u32 seq, u32 size, TmwFeedbackPacket+ids).
+  PreTick (patched): feedback_poll -> feedback_wait_ack (lockstep, bounded 40 ms when ack_frame_id != 0) ->
+  feedback_apply. vis ids write LastSubmitTime/LastRenderTime/LastRenderTimeOnScreen = World->TimeSeconds into the
+  component at BoundsScale offset +4/+8/+12 (prop found, offset 0x35c on StaticMeshComponent); shadow ids +4/+8 only;
+  entities spawned in the last 2 frames get all three (bootstrap); REQ_KEYFRAME -> next snapshot keyframe.
+  Verified with .oak/tmp/temp6/fake_godot.py (waits for the keyframe, writes fb with the transform ids as vis ids):
+  "feedback: vis=4163 hit=2972 miss=0 shadow=20 shit=13", delta skel counts 1 -> 4 with feedback.
+- Shared-memory slot: TMW_SHM_NAME (default Local\TMWState), 64-byte header [magic "TMWS", ver, state (1 writing,
+  2 ready), frame_id, seq, blob_bytes, total_bytes] + blob = .tmwsnap bytes; published from snap_write(). Verified
+  with .oak/tmp/temp6/read_shm.py during a run: frame=4 seq=4 blob=6720 total=6784, blob header valid.
+- Continuous mode: TMW_SNAP_EVERY=<ticks> (shm-only when no TMW_SNAP_PATH), TMW_KEYFRAME_EVERY=<n>.
+  Verified TMW_SNAP_EVERY=45: keyframe at tick 45, deltas at 90/135/180 (7 KB, 18 KB, 6.7 KB), shm frame ids follow.
+- viewloc: UWorld+0x110 ViewLocationsRenderedLastFrame is empty (data=0 num=0 max=0) under nullrhi_render -> cannot
+  fill (no engine allocator); left alone, logged once.
+- Hot path: walk_build(): UWorld::Levels (reflected TArray) -> ULevel::Actors (offset 0x98 by signature; entries
+  outer==level) -> actor components from reflected InstanceComponents/BlueprintCreatedComponents (0x10C/0x116) + a
+  SceneComponent cache (GUObjectArray scan: first frame, every 120 frames, on actor-set change, on keyframes), +
+  slow list (UserWidget/LevelStreaming/MPC/MID). Components validated (SceneComponent, flags, valid outer); fallback
+  to GUObjectArray walk if Levels/Actors unavailable. TMW_WALK_DIFF=1 -> 0 omitted SceneComponents on potboy.
+- Perf work: obj_name/class_chain_has -> class-name cache (cls_name_c); is_a hot checks -> cls_info bitmask cache;
+  find_prop -> (cls,name) hash cache; asset_id -> string hash map; mat_ref -> obj pointer cache; skeleton gate hashes
+  the raw 96-byte FTransform3d array (conversion only when emitting) + spot-check quats. Delta frame time on potboy:
+  880 ms -> 115 ms (walk 3 ms, loop 98-104 ms); keyframe 2.2 s -> 0.29 s. Stage timings logged each snapshot.
+- Counts match the Stage 1b baselines exactly: potboy patch keyframe comps=4163 skel=49 niagara=118 cascade=28
+  lights=208 decals=219 widgets=227 mids=401 levels=9 env=41 ism=29 caps=6 assets=4678; the_fireplace patch-gpu
+  comps=4765 (== Python statediff), RSS flat 1068->1072, no crash; potboy normal comps=4164 mids=405 (UI MIDs).
+- Not done on PC (device side): input/poses -> tmwxr action states and haptics (feedback parse stores axes/buttons).

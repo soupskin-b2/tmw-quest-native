@@ -261,10 +261,26 @@ static const char *obj_name(uint64_t o) {
     char *out = t[ti = (ti + 1) & 3]; strcpy(out, b); return out;
 }
 static const char *class_name_of_obj(uint64_t o) { return obj_name(obj_class(o)); }
+/* class pointer -> name cache: is_a / class checks run tens of thousands of times per walk, obj_name (FName lookup) is slow */
+static struct { uint64_t cls; char *name; } *g_cn; static uint32_t g_cn_cap, g_cn_n;
+static const char *cls_name_c(uint64_t cls) {
+    if (!g_cn_cap) { g_cn_cap = 2048; g_cn = (void *)calloc(g_cn_cap, sizeof(*g_cn)); }
+    uint32_t m = g_cn_cap - 1, p = (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
+    while (g_cn[p].cls) { if (g_cn[p].cls == cls) return g_cn[p].name; p = (p + 1) & m; }
+    if ((g_cn_n + 1) * 10 > g_cn_cap * 6) {
+        uint32_t nc = g_cn_cap * 2; void *n2 = calloc(nc, sizeof(*g_cn));
+        for (uint32_t i = 0; i < g_cn_cap; i++) if (g_cn[i].cls) { uint32_t q = (uint32_t)(((g_cn[i].cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & (nc - 1); while (((typeof(*g_cn) *)n2)[q].cls) q = (q + 1) & (nc - 1); ((typeof(*g_cn) *)n2)[q] = g_cn[i]; }
+        free(g_cn); g_cn = (typeof(*g_cn) *)n2; g_cn_cap = nc;
+        m = nc - 1; p = (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m; while (g_cn[p].cls) p = (p + 1) & m;
+    }
+    char *nm = _strdup(obj_name(cls)); if (!nm) return "?";
+    g_cn[p].cls = cls; g_cn[p].name = nm; g_cn_n++;
+    return nm;
+}
 static int class_chain_has(uint64_t cls, const char *want, int maxd) {
     for (int d = 0; cls && d < maxd; d++) {
         if (!valid_addr(cls)) return 0;
-        if (strcmp(obj_name(cls), want) == 0) return 1;
+        if (strcmp(cls_name_c(cls), want) == 0) return 1;
         uint64_t sup; memcpy(&sup, (void *)(uintptr_t)(cls + 0x40), 8); cls = sup;
     }
     return 0;
@@ -288,6 +304,7 @@ static int reflection_init(void) {
 #define RVA_WORLD_UPDATE_LEVEL_STREAMING 0x36a3170u
 static int g_patched;
 static uint64_t g_world;           /* persistent UWorld (found via any PlayerCameraManager: actor -> ULevel -> UWorld) */
+static uint64_t g_cam;   /* PlayerCameraManager object of the game world */
 static uint64_t find_game_world(void) {
     uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
     for (uint32_t i = 0; i < num; i++) {
@@ -296,7 +313,7 @@ static uint64_t find_game_world(void) {
         uint64_t cls = obj_class(o); if (!cls) continue;
         if (!class_chain_has(cls, "PlayerCameraManager", 64)) continue;
         uint64_t lvl = obj_outer(o); uint64_t w = lvl ? obj_outer(lvl) : 0;
-        if (w && class_chain_has(obj_class(w), "World", 16)) { char wb[128]; strcpy(wb, obj_name(w)); logf_("find_game_world: cam=%s world=%s", obj_name(o), wb); return w; }
+        if (w && class_chain_has(obj_class(w), "World", 16)) { char wb[128]; strcpy(wb, obj_name(w)); logf_("find_game_world: cam=%s world=%s", obj_name(o), wb); g_cam = o; return w; }
     }
     return 0;
 }
@@ -312,6 +329,13 @@ static void patched_pretick(void) {
     if (g_world) {
         typedef void (*upd_fn)(void *world);
         ((upd_fn)(void *)(g_base + RVA_WORLD_UPDATE_LEVEL_STREAMING))((void *)(uintptr_t)g_world);
+    }
+    if (g_cam) {   /* ViewLocationsRenderedLastFrame[0] = camera POV location (the skipped draw path used to fill it) */
+        const TProp *cc = obj_prop(g_cam, "CameraCachePrivate");
+        if (cc && cc->type == PT_STRUCT) {
+            double loc[4] = {0, 0, 0, 0};
+            if (p_nested(cc, g_cam, "POV", "Location", loc, 3) && (loc[0] != 0 || loc[1] != 0 || loc[2] != 0)) viewloc_fill(loc);
+        }
     }
 }
 
@@ -391,12 +415,13 @@ static void **g_vtable_copy;
 static volatile uint64_t g_tick_no;
 static uint64_t g_snap_frame;
 static uint64_t g_snap_frames[32]; static int g_n_snap_frames;
+static uint64_t g_snap_every; static int g_keyframe_every;   /* continuous mode: snapshot every N ticks; keyframe every M snapshots */
 static int g_snap_always_kf;
 static uint64_t g_snap_delay_ms; static int g_snap_at_ms_set;
 static int g_want_sample;
 
 static void pretick(uint64_t n) {
-    if (g_patched) patched_pretick();
+    if (g_patched) { feedback_poll(); feedback_wait_ack(); feedback_apply(); patched_pretick(); }
     else if (!g_world && (n % 120) == 0) { g_world = find_game_world(); if (g_world) { g_snap_world = g_world; logf_("world %llx found (tick %llu)", (unsigned long long)g_world, (unsigned long long)n); } }
     if (g_snap_frame && n == g_snap_frame) logf_("pretick frame %llu", (unsigned long long)n);
     (void)n;
@@ -477,22 +502,27 @@ static uint32_t g_snap_seq_act;
 static void snap_now(uint64_t n, uint32_t seq) {
     if (g_want_sample) { ss_dump(0); g_sampling_stop = 1; }
     wchar_t env[MAX_PATH * 2], path[MAX_PATH * 4];
-    if (GetEnvironmentVariableW(L"TMW_SNAP_PATH", env, MAX_PATH * 2) > 0) wcscpy(path, env);
+    int have_path = GetEnvironmentVariableW(L"TMW_SNAP_PATH", env, MAX_PATH * 2) > 0;
+    if (have_path) wcscpy(path, env);
+    else if (g_snap_every && g_shm) path[0] = 0;   /* continuous mode + shared-memory slot: no files */
     else {
         GetModuleFileNameW(g_self, path, MAX_PATH * 2);
         wchar_t *s = wcsrchr(path, L'\\'); if (s) *(s + 1) = 0;
         wchar_t wn[64]; swprintf(wn, 64, L"frame_%llu.tmwsnap", (unsigned long long)n); wcscat(path, wn);
     }
     char an[MAX_PATH * 4]; wcstombs(an, path, sizeof(an));
-    if (seq > 1 && GetEnvironmentVariableW(L"TMW_SNAP_PATH", env, MAX_PATH * 2) > 0) {
+    if (seq > 1 && have_path) {
         char *dot = strrchr(an, '.'); if (dot) snprintf(dot, 24, "_%u.tmwsnap", seq);
     }
-    snap_write(an, g_snap_seq_act <= 1 || g_snap_always_kf);
+    snap_write(an, g_snap_seq_act <= 1 || g_snap_always_kf || g_fb_req_keyframe || (g_keyframe_every && (g_snap_seq_act % (uint32_t)g_keyframe_every) == 0));
+    g_fb_req_keyframe = 0;
+    g_fb_last_sent = (uint64_t)g_cur_frame;
     logf_("snapshot written at tick %llu (seq %u)", (unsigned long long)n, seq);
 }
 static uint64_t g_snap_at_ms; static int g_snap_done;
 static void posttick(uint64_t n) {
     for (int k = 0; k < g_n_snap_frames; k++) if (n == g_snap_frames[k]) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }
+    if (g_snap_every && (n % g_snap_every) == 0) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }
     if (g_snap_frame && n == g_snap_frame) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; }
     else if (!g_snap_done && g_snap_at_ms && GetTickCount64() >= g_snap_at_ms) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; if (g_n_snap_frames) g_snap_at_ms = 0; }
     if ((n % 600) == 0) logf_("tick %llu", (unsigned long long)n);
@@ -589,6 +619,8 @@ static DWORD WINAPI init_thread(LPVOID param) {
     (void)param;
     wchar_t env[64];
     if (GetEnvironmentVariableW(L"TMW_SNAP_FRAME", env, 64) > 0) g_snap_frame = _wtoi64(env);
+    { wchar_t ev[64]; if (GetEnvironmentVariableW(L"TMW_SNAP_EVERY", ev, 64) > 0) g_snap_every = _wtoi64(ev);
+      if (GetEnvironmentVariableW(L"TMW_KEYFRAME_EVERY", ev, 64) > 0) g_keyframe_every = _wtoi(ev); }
     { wchar_t fl[512]; if (GetEnvironmentVariableW(L"TMW_SNAP_FRAMES", fl, 512) > 0) {
           wchar_t *c = fl; while (*c && g_n_snap_frames < 32) { wchar_t *e2 = c; while (*e2 && *e2 != L',') e2++; wchar_t sv = *e2; *e2 = 0; if (*c) g_snap_frames[g_n_snap_frames++] = _wtoi64(c); if (!sv) break; c = e2 + 1; } } }
     { wchar_t ke[8]; if (GetEnvironmentVariableW(L"TMW_SNAP_ALWAYS_KEYFRAME", ke, 8) > 0 && ke[0] == L'1') g_snap_always_kf = 1; }
@@ -596,6 +628,9 @@ static DWORD WINAPI init_thread(LPVOID param) {
     int hook_ok = 1;
     if (GetEnvironmentVariableW(L"TMW_EXPORT_HOOK_TICK", env, 64) > 0 && env[0] == L'0') hook_ok = 0;
     if (GetEnvironmentVariableW(L"TMW_EXPORT_PATCHED", env, 64) > 0 && env[0] == L'1') g_patched = 1;
+    { wchar_t fp[MAX_PATH * 2]; if (GetEnvironmentVariableW(L"TMW_FEEDBACK_FILE", fp, MAX_PATH * 2) > 0) feedback_set_path(fp); }
+    feedback_open_shm();
+    if (g_patched) { wchar_t se[8]; if (!(GetEnvironmentVariableW(L"TMW_SHM", se, 8) > 0 && se[0] == L'0')) shm_open(); }
     if (GetEnvironmentVariableW(L"TMW_STACK_SAMPLE", env, 64) > 0 && env[0] == L'1') g_want_sample = 1;
 
     uint64_t t0 = GetTickCount64();

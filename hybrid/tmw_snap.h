@@ -82,11 +82,30 @@ static TClassCache *cls_cache(uint64_t cls) {
     c->next = g_tcc; g_tcc = c;
     return c;
 }
+/* (cls, name) -> prop index cache: find_prop is called tens of thousands of times per frame, the linear scan was 30+ ms */
+static uint64_t phash(const char *s) { uint64_t h = 1469598103934665603ull; while (*s) { h ^= (uint8_t)*s++; h *= 1099511628211ull; } return h; }
+static struct PcEnt { uint64_t cls; uint32_t h; int32_t idx; } *g_pc; static uint32_t g_pc_cap, g_pc_n;
+static void pc_rehash(uint32_t nc) {
+    struct PcEnt *n2 = (struct PcEnt *)calloc(nc, sizeof(*n2));
+    for (uint32_t i = 0; i < g_pc_cap; i++) if (g_pc[i].cls) { uint64_t hh = ((uint64_t)g_pc[i].h << 32) ^ (g_pc[i].cls * 0x9E3779B97F4A7C15ull); uint32_t q = (uint32_t)(hh >> 20) & (nc - 1); while (n2[q].cls) q = (q + 1) & (nc - 1); n2[q] = g_pc[i]; }
+    free(g_pc); g_pc = n2; g_pc_cap = nc;
+}
 static const TProp *find_prop(uint64_t cls, const char *name) {
     if (!cls) return NULL;
     TClassCache *c = cls_cache(cls);
-    for (int i = 0; i < c->n; i++) if (strcmp(c->names[i], name) == 0) return &c->props[i];
-    return NULL;
+    if (!c->n) return NULL;
+    if (!g_pc) { g_pc_cap = 8192; g_pc = (struct PcEnt *)calloc(g_pc_cap, sizeof(*g_pc)); }
+    uint32_t h32 = (uint32_t)((phash(name) ^ (cls * 0x9E3779B97F4A7C15ull)) >> 20);
+    uint32_t m = g_pc_cap - 1, p = h32 & m;
+    while (g_pc[p].cls) {
+        if (g_pc[p].cls == cls && g_pc[p].h == h32) { int i = g_pc[p].idx; if (i < 0) return NULL; if (strcmp(c->names[i], name) == 0) return &c->props[i]; }
+        p = (p + 1) & m;
+    }
+    int idx = -1;
+    for (int i = 0; i < c->n; i++) if (strcmp(c->names[i], name) == 0) { idx = i; break; }
+    g_pc[p].cls = cls; g_pc[p].h = h32; g_pc[p].idx = idx; g_pc_n++;
+    if (g_pc_n * 10 > g_pc_cap * 6) pc_rehash(g_pc_cap * 2);
+    return idx < 0 ? NULL : &c->props[idx];
 }
 static const TProp *obj_prop(uint64_t o, const char *name) { return find_prop(obj_class(o), name); }
 
@@ -270,15 +289,27 @@ static uint32_t g_frame_ctr;
 static uint32_t g_asset_decl_cnt;
 
 static uint64_t fnv1a(const void *p, size_t n, uint64_t h) { const uint8_t *b = (const uint8_t *)p; for (size_t i = 0; i < n; i++) { h ^= b[i]; h *= 1099511628211ull; } return h; }
+static uint64_t str_fnv(const char *s) { uint64_t h = 1469598103934665603ull; while (*s) { h ^= (uint8_t)*s++; h *= 1099511628211ull; } return h; }
 
+/* asset string-key -> index hash map (open addressing, value = index + 1) */
+static int32_t *g_amap; static uint32_t g_amap_cap, g_amap_used;
+static void amap_rehash(uint32_t nc) {
+    free(g_amap); g_amap = (int32_t *)malloc((size_t)nc * 4); memset(g_amap, 0, (size_t)nc * 4); g_amap_cap = nc; g_amap_used = 0;
+    for (int i = 0; i < g_nassets; i++) { uint32_t m = nc - 1, p = (uint32_t)str_fnv(g_assets[i].key) & m; while (g_amap[p]) p = (p + 1) & m; g_amap[p] = i + 1; }
+}
 static uint32_t asset_id(uint16_t kind, const char *path) {
     if (!path || !path[0]) return 0;
     char key[1200]; snprintf(key, sizeof(key), "%u|%s", kind, path);
-    for (int i = 0; i < g_nassets; i++) if (strcmp(g_assets[i].key, key) == 0) return g_assets[i].id;
+    if (!g_amap) amap_rehash(4096);
+    { uint32_t m = g_amap_cap - 1, p = (uint32_t)str_fnv(key) & m;
+      while (g_amap[p]) { int i = g_amap[p] - 1; if (strcmp(g_assets[i].key, key) == 0) return g_assets[i].id; p = (p + 1) & m; } }
     if (g_nassets == g_assets_cap) { g_assets_cap = g_assets_cap ? g_assets_cap * 2 : 1024; g_assets = (AssetEnt *)realloc(g_assets, g_assets_cap * sizeof(AssetEnt)); }
     uint32_t id = g_next_asset_id++;
     g_assets[g_nassets].key = _strdup(key); g_assets[g_nassets].path = _strdup(path); g_assets[g_nassets].kind = kind;
-    g_assets[g_nassets].id = id; g_assets[g_nassets].emitted_frame = 0; g_nassets++;
+    g_assets[g_nassets].id = id; g_assets[g_nassets].emitted_frame = 0;
+    { uint32_t m = g_amap_cap - 1, p = (uint32_t)str_fnv(key) & m; while (g_amap[p]) p = (p + 1) & m; g_amap[p] = g_nassets + 1; g_amap_used++; }
+    g_nassets++;
+    if (g_amap_used * 10 > g_amap_cap * 6) amap_rehash(g_amap_cap * 2);
     return id;
 }
 /* SEC_ASSET_DECL: keyframe = every interned asset; delta = assets first seen since they were last declared */
@@ -312,6 +343,22 @@ static EntEnt *g_ents; static int g_nents, g_ents_cap;
 static EntMapSlot *g_emap; static uint32_t g_emap_cap, g_emap_used;
 static uint32_t *g_slot_gen; static uint32_t g_slot_gen_cap, g_next_slot = 1;
 static uint32_t *g_free_slots; static int g_nfree_slots, g_free_slots_cap;
+static int32_t *g_slot_ent; static uint32_t g_slot_ent_cap;   /* slot -> g_ents index for ent_by_id() */
+static void slot_ent_init(uint32_t slot) {
+    if (slot < g_slot_ent_cap) return;
+    uint32_t nc = g_slot_ent_cap ? g_slot_ent_cap * 2 : 1024; while (nc <= slot) nc *= 2;
+    g_slot_ent = (int32_t *)realloc(g_slot_ent, (size_t)nc * sizeof(int32_t));
+    for (uint32_t i = g_slot_ent_cap; i < nc; i++) g_slot_ent[i] = -1;
+    g_slot_ent_cap = nc;
+}
+static EntEnt *ent_by_id(uint32_t id) {
+    if (!id) return NULL;
+    uint32_t slot = id & 0xFFFFFu;
+    if (slot >= g_slot_ent_cap) return NULL;
+    int32_t idx = g_slot_ent[slot]; if (idx < 0 || (uint32_t)idx >= (uint32_t)g_nents) return NULL;
+    EntEnt *e = &g_ents[idx];
+    return (e->obj && e->id == id) ? e : NULL;
+}
 
 static uint32_t emap_pos(uint64_t o) { uint64_t h = (o ^ (o >> 23) ^ (o >> 47)) * 0x9E3779B97F4A7C15ull; return (uint32_t)(h >> 40); }
 static void emap_put(uint64_t o, uint32_t idx) {
@@ -358,6 +405,7 @@ static EntEnt *ent_of(uint64_t o) {
     uint32_t gen = ++g_slot_gen[slot]; if (gen > 0xFFFu) gen = g_slot_gen[slot] = 1;
     e->id = (gen << 20) | (slot & 0xFFFFFu); e->obj = o; e->seen_frame = g_cur_frame; e->spawned_frame = g_cur_frame;
     emap_put(o, idx);
+    slot_ent_init(slot); g_slot_ent[slot] = idx;
     if (g_emap_used * 10 > g_emap_cap * 6) emap_rehash(g_emap_cap * 2);
     return e;
 }
@@ -370,6 +418,7 @@ static void ent_sweep(void) {
         uint32_t id = e->id; b_put(&g_sec[SEC_ENTITY_DESPAWN], &id, 4); g_sec_cnt[SEC_ENTITY_DESPAWN]++;
         if (g_nfree_slots == g_free_slots_cap) { g_free_slots_cap = g_free_slots_cap ? g_free_slots_cap * 2 : 256; g_free_slots = (uint32_t *)realloc(g_free_slots, (size_t)g_free_slots_cap * 4); }
         g_free_slots[g_nfree_slots++] = e->id & 0xFFFFFu;
+        { uint32_t sl = e->id & 0xFFFFFu; if (sl < g_slot_ent_cap) g_slot_ent[sl] = -1; }
         e->obj = 0; e->id = 0;
     }
 }
@@ -377,6 +426,7 @@ static void ent_sweep(void) {
 static void ent_world_reset(void) {
     for (int i = 0; i < g_nents; i++) { g_ents[i].obj = 0; g_ents[i].id = 0; }
     g_nfree_slots = 0; g_next_slot = 1;
+    for (uint32_t i = 0; i < g_slot_ent_cap; i++) g_slot_ent[i] = -1;
     for (int i = 0; i < g_nassets; i++) g_assets[i].emitted_frame = 0;
 }
 
@@ -391,11 +441,25 @@ static uint32_t mid_id_of(uint64_t o) {
     g_mids[g_nmids].obj = o; g_mids[g_nmids].id = id; g_mids[g_nmids].emitted_frame = 0; g_nmids++;
     return id;
 }
-static uint32_t mat_ref(uint64_t mat_obj) {   /* material slot reference: asset or 0x80000000|mid_id */
-    if (!mat_obj || !valid_addr(mat_obj) || !obj_class(mat_obj)) return 0;
-    if (strcmp(obj_name(obj_class(mat_obj)), "MaterialInstanceDynamic") == 0) return 0x80000000u | mid_id_of(mat_obj);
-    char p[1024]; obj_path_str(mat_obj, p, sizeof(p));
-    return asset_id(ASSET_MATERIAL, p);
+static uint32_t mat_ref(uint64_t mat_obj) {   /* material slot reference: asset or 0x80000000|mid_id (pointer-cached) */
+    typedef struct { uint64_t obj; uint32_t val; } MRef;
+    static MRef *mc; static uint32_t mc_cap, mc_n;
+    if (!mat_obj) return 0;
+    if (mc_cap) { uint32_t m = mc_cap - 1, p = (uint32_t)(((mat_obj >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
+        while (mc[p].obj) { if (mc[p].obj == mat_obj) return mc[p].val; p = (p + 1) & m; } }
+    uint32_t val = 0;
+    if (valid_addr(mat_obj) && obj_class(mat_obj)) {
+        if (strcmp(obj_name(obj_class(mat_obj)), "MaterialInstanceDynamic") == 0) val = 0x80000000u | mid_id_of(mat_obj);
+        else { char p[1024]; obj_path_str(mat_obj, p, sizeof(p)); val = asset_id(ASSET_MATERIAL, p); }
+    }
+    if (val) {
+        if (!mc_cap) { mc_cap = 2048; mc = (MRef *)calloc(mc_cap, sizeof(MRef)); }
+        if ((mc_n + 1) * 10 > mc_cap * 6) { uint32_t nc = mc_cap * 2; MRef *n2 = (MRef *)calloc(nc, sizeof(MRef)); for (uint32_t i = 0; i < mc_cap; i++) if (mc[i].obj) { uint32_t m = nc - 1, q = (uint32_t)(((mc[i].obj >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m; while (n2[q].obj) q = (q + 1) & m; n2[q] = mc[i]; } free(mc); mc = n2; mc_cap = nc; }
+        uint32_t m = mc_cap - 1, p = (uint32_t)(((mat_obj >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
+        while (mc[p].obj) p = (p + 1) & m;
+        mc[p].obj = mat_obj; mc[p].val = val; mc_n++;
+    }
+    return val;
 }
 
 /* normalise per-run numeric suffixes: "_123456" -> "_#" (6+ digits), for stable object_path_id */
@@ -551,7 +615,8 @@ static void emit_env_record(Buf *out, uint64_t o, const char **fields, int asset
 static int64_t g_snap_seq;
 volatile uint32_t g_snap_i;   /* debug: current object index during the snapshot walk */
 volatile uint32_t g_snap_stage;
-#define STG(x) (g_snap_stage = (x))
+static double g_stg_ms[16]; static LARGE_INTEGER g_stg_t; static int g_stg_on; static double g_qpf = 0.0;
+#define STG(x) do { if (g_stg_on) { LARGE_INTEGER _n; QueryPerformanceCounter(&_n); if (!g_qpf) { LARGE_INTEGER _f; QueryPerformanceFrequency(&_f); g_qpf = (double)_f.QuadPart; } g_stg_ms[g_snap_stage & 15] += 1000.0 * (double)(_n.QuadPart - g_stg_t.QuadPart) / g_qpf; g_stg_t = _n; } g_snap_stage = (x); } while (0)
 
 /* ---- world clock + FX age tracking ---- */
 static uint64_t g_snap_world;      /* persistent UWorld, set by the exporter when found (patched mode) */
@@ -566,8 +631,9 @@ static double world_time_s(void) {
             memcpy(&a, raw + o, 8); memcpy(&b, raw + o + 8, 8); memcpy(&c, raw + o + 16, 8); memcpy(&d, raw + o + 24, 8);
             memcpy(&f0, raw + o + 32, 4); memcpy(&f1, raw + o + 36, 4);
             if (!(a > 0.25 && a < 1e8)) continue;
-            /* TimeSeconds == UnpausedTimeSeconds; RealTimeSeconds == AudioTimeSeconds (may run ~7% ahead under dilation) */
-            if (fabs(a - b) > 0.5 || fabs(c - d) > 0.5 || fabs(a - c) > 0.25 * a + 1.0) continue;
+            /* TimeSeconds == UnpausedTimeSeconds; RealTimeSeconds == AudioTimeSeconds (runs ahead: ~7% normal, much more in patched mode); f0 == f1 == delta */
+            if (fabs(a - b) > 0.5 || fabs(c - d) > 0.5) continue;
+            if (fabs(f0 - f1) > 0.001f + 0.05f * f0) continue;
             if (!(f0 > 1e-5f && f0 < 2.0f && f1 >= 0.0f && f1 < 2.0f)) continue;
             if (o >= 8) { double pv; memcpy(&pv, raw + o - 8, 8); if (pv > 0.25 && pv < 1e8 && fabs(pv - a) < 0.5) continue; }
             g_wtoff = (int)o; break;
@@ -599,6 +665,330 @@ static float fx_age_s(uint32_t eid, int active, double now, uint32_t *epoch_out)
     e->active = 0; *epoch_out = e->epoch; return 0.0f;
 }
 
+/* ---- class -> hot is_a bitmask cache (the per-object class checks were the bulk of the delta frame time) ---- */
+enum { CI_SCENE = 1, CI_PRIM = 2, CI_SKINNED = 4, CI_STATICMESH = 8, CI_ISM = 16, CI_LIGHTBASE = 32, CI_NIAGARA = 64, CI_CASCADE = 128, CI_DECAL = 256, CI_CAPTURE = 512, CI_WIDGETCOMP = 1024 };
+static struct { uint64_t cls, mask; } *g_ci; static uint32_t g_ci_cap, g_ci_n;
+static uint64_t cls_info(uint64_t cls) {
+    if (!g_ci_cap) { g_ci_cap = 2048; g_ci = (void *)calloc(g_ci_cap, sizeof(*g_ci)); }
+    uint32_t m = g_ci_cap - 1, p = (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m;
+    while (g_ci[p].cls) { if (g_ci[p].cls == cls) return g_ci[p].mask; p = (p + 1) & m; }
+    if ((g_ci_n + 1) * 10 > g_ci_cap * 6) {
+        uint32_t nc = g_ci_cap * 2; void *n2 = calloc(nc, sizeof(*g_ci));
+        for (uint32_t i = 0; i < g_ci_cap; i++) if (g_ci[i].cls) { uint32_t q = (uint32_t)(((g_ci[i].cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & (nc - 1); while (((typeof(*g_ci) *)n2)[q].cls) q = (q + 1) & (nc - 1); ((typeof(*g_ci) *)n2)[q] = g_ci[i]; }
+        free(g_ci); g_ci = (typeof(*g_ci) *)n2; g_ci_cap = nc;
+        m = nc - 1; p = (uint32_t)(((cls >> 4) * 0x9E3779B97F4A7C15ull) >> 40) & m; while (g_ci[p].cls) p = (p + 1) & m;
+    }
+    uint64_t mm = 0;
+    if (class_chain_has(cls, "SceneComponent", 64)) {
+        mm |= CI_SCENE;
+        if (class_chain_has(cls, "PrimitiveComponent", 64)) mm |= CI_PRIM;
+        if (class_chain_has(cls, "SkinnedMeshComponent", 64)) mm |= CI_SKINNED;
+        if (class_chain_has(cls, "StaticMeshComponent", 64)) mm |= CI_STATICMESH;
+        if (class_chain_has(cls, "InstancedStaticMeshComponent", 64)) mm |= CI_ISM;
+        if (class_chain_has(cls, "LightComponentBase", 64)) mm |= CI_LIGHTBASE;
+        if (class_chain_has(cls, "NiagaraComponent", 64)) mm |= CI_NIAGARA;
+        if (class_chain_has(cls, "ParticleSystemComponent", 64)) mm |= CI_CASCADE;
+        if (class_chain_has(cls, "DecalComponent", 64)) mm |= CI_DECAL;
+        if (class_chain_has(cls, "SceneCaptureComponent", 64)) mm |= CI_CAPTURE;
+        if (class_chain_has(cls, "WidgetComponent", 64)) mm |= CI_WIDGETCOMP;
+    }
+    g_ci[p].cls = cls; g_ci[p].mask = mm; g_ci_n++;
+    return mm;
+}
+
+/* ---- hot path (Stage 2): world -> Levels -> ULevel::Actors + cached component set, instead of all UObjects ----
+ * UWorld::Levels is a reflected TArray<ULevel*>; ULevel::Actors is a plain TArray<AActor*> whose offset is found
+ * once by signature (entries are objects with outer == level). Actor components: reflected TArray props
+ * (InstanceComponents / BlueprintCreatedComponents) give the per-actor quick set, and a component cache (all
+ * SceneComponents from a GUObjectArray scan, refreshed every 120 frames / when the actor set changes / on a
+ * keyframe) supplies the rest (native components live only in the non-reflected TSet OwnedComponents). Cached
+ * components are kept only while they validate and their outer actor is in this frame's level actor lists.
+ * Widgets / LevelStreaming / MPCs are not in level actor lists: cached pointer list from the same periodic scan.
+ * Any failure falls back to the old GUObjectArray walk. */
+static uint64_t *g_walk; static size_t g_walk_n, g_walk_cap;
+static uint64_t *g_whash; static size_t g_whash_cap;
+static int g_lvl_actors_off = -1;
+static int g_act_prop_n; static int g_act_prop_off[4];
+static int g_act_props_probed;
+static uint64_t *g_ccache; static size_t g_ccache_n, g_ccache_cap; static uint32_t g_ccache_frame; static int g_ccache_init;
+static uint64_t g_slow[4096]; static size_t g_slow_n; static uint32_t g_slow_frame;
+static uint64_t g_actor_sig; static int g_walk_fallback; static int g_walk_logged;
+static uint32_t g_walk_actors, g_walk_comps, g_walk_cached;
+
+static void walk_push(uint64_t o) {
+    if (g_walk_n == g_walk_cap) { g_walk_cap = g_walk_cap ? g_walk_cap * 2 : 8192; g_walk = (uint64_t *)realloc(g_walk, g_walk_cap * 8); }
+    g_walk[g_walk_n++] = o;
+}
+static size_t whash_pos(uint64_t o) { return (size_t)(((o >> 4) * 0x9E3779B97F4A7C15ull) >> 33); }
+static int whash_has(uint64_t o) {
+    if (!g_whash) return 0;
+    size_t m = g_whash_cap - 1, p = whash_pos(o) & m;
+    while (g_whash[p]) { if (g_whash[p] == o) return 1; p = (p + 1) & m; }
+    return 0;
+}
+static int whash_add(uint64_t o) {   /* 1 = already there */
+    if (!g_whash) { g_whash_cap = 65536; g_whash = (uint64_t *)calloc(g_whash_cap, 8); }
+    size_t m = g_whash_cap - 1, p = whash_pos(o) & m;
+    while (g_whash[p]) { if (g_whash[p] == o) return 1; p = (p + 1) & m; }
+    g_whash[p] = o; return 0;
+}
+static void walk_push_dedup(uint64_t o) { if (!whash_add(o)) walk_push(o); }
+static int vobj(uint64_t p, const char *must_has) {
+    if (!p || (p & 7) || !valid_addr(p)) return 0;
+    if (obj_flags(p) & 0x30) return 0;
+    uint64_t c = obj_class(p); if (!c || !valid_addr(c)) return 0;
+    if (must_has && !class_chain_has(c, must_has, 64)) return 0;
+    return 1;
+}
+static int discover_level_actors(uint64_t level) {
+    for (uint32_t off = 0; off + 16 <= 0x800; off += 8) {
+        uint64_t p = 0; int32_t n = 0, mx = 0;
+        if (!rd_mem(level + off, &p, 8)) break;
+        if (!rd_mem(level + off + 8, &n, 4)) break;
+        if (!rd_mem(level + off + 12, &mx, 4)) break;
+        if (n <= 0 || n > 20000 || mx < n || mx > 40000) continue;
+        if (!valid_addr(p) || !rd_ok(p, (size_t)n * 8)) continue;
+        int ok = 1;
+        for (int k = 0; k < n; k++) {
+            uint64_t a = 0; memcpy(&a, (void *)(uintptr_t)(p + (uint64_t)k * 8), 8);
+            if (!vobj(a, "Actor") || obj_outer(a) != level) { ok = 0; break; }
+        }
+        if (ok) return (int)off;
+    }
+    return -1;
+}
+static void push_array(uint64_t base, uint32_t off) {
+    uint64_t p = 0; int32_t n = 0;
+    if (!rd_mem(base + off, &p, 8)) return;
+    if (!rd_mem(base + off + 8, &n, 4)) return;
+    if (!p || n <= 0 || n > 4096 || !rd_ok(p, (size_t)n * 8)) return;
+    for (int k = 0; k < n; k++) {
+        uint64_t x = 0; memcpy(&x, (void *)(uintptr_t)(p + (uint64_t)k * 8), 8);
+        if (vobj(x, NULL)) { walk_push_dedup(x); g_walk_comps++; }
+    }
+}
+static void actor_components(uint64_t a) {
+    if (!g_act_props_probed) {
+        g_act_props_probed = 1; g_act_prop_n = 0;
+        const char *names[2] = { "InstanceComponents", "BlueprintCreatedComponents" };
+        for (int k = 0; k < 2; k++) { const TProp *tp = obj_prop(a, names[k]); if (tp && tp->type == PT_ARRAY) g_act_prop_off[g_act_prop_n++] = (int)(uint32_t)tp->offset; }
+        logf_("walk: actor component array props: %d (offsets %x %x)", g_act_prop_n, g_act_prop_n > 0 ? (unsigned)g_act_prop_off[0] : 0, g_act_prop_n > 1 ? (unsigned)g_act_prop_off[1] : 0);
+    }
+    for (int k = 0; k < g_act_prop_n; k++) push_array(a, (uint32_t)g_act_prop_off[k]);
+}
+/* periodic GUObjectArray scan: all SceneComponents (cache) + widgets / level streaming / MPCs (slow list) */
+static void comp_cache_refresh(void) {
+    g_ccache_n = 0; g_slow_n = 0; g_ccache_frame = g_frame_ctr; g_ccache_init = 1;
+    uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
+    for (uint32_t i = 0; i < num; i++) {
+        uint64_t o = obj_at(i); if (!o || (obj_flags(o) & 0x30)) continue;
+        uint64_t c = obj_class(o); if (!c) continue;
+        char nm[128]; strcpy(nm, obj_name(c));
+        if (!strcmp(nm, "MaterialParameterCollection") || !strcmp(nm, "MaterialInstanceDynamic") || class_chain_has(c, "UserWidget", 64) || class_chain_has(c, "LevelStreaming", 64)) { if (g_slow_n < 4096) g_slow[g_slow_n++] = o; continue; }
+        if (class_chain_has(c, "SceneComponent", 64)) {
+            if (g_ccache_n == g_ccache_cap) { g_ccache_cap = g_ccache_cap ? g_ccache_cap * 2 : 8192; g_ccache = (uint64_t *)realloc(g_ccache, g_ccache_cap * 8); }
+            g_ccache[g_ccache_n++] = o;
+        }
+    }
+}
+static void walk_build(void) {
+    g_walk_n = 0; g_walk_actors = g_walk_comps = g_walk_cached = 0;
+    if (g_whash) memset(g_whash, 0, g_whash_cap * 8);
+    uint64_t w = g_snap_world;
+    int from_obj = 1;
+    uint64_t sig = 1469598103934665603ull;
+    if (w && !g_walk_fallback) {
+        const TProp *lv = obj_prop(w, "Levels");
+        if (lv && lv->type == PT_ARRAY) {
+            uint64_t lp = 0; int32_t ln = 0;
+            memcpy(&lp, (void *)(uintptr_t)(w + (uint32_t)lv->offset), 8); memcpy(&ln, (void *)(uintptr_t)(w + (uint32_t)lv->offset + 8), 4);
+            if (lp && ln > 0 && ln <= 4096 && rd_ok(lp, (size_t)ln * 8)) {
+                from_obj = 0;
+                for (int li = 0; li < ln; li++) {
+                    uint64_t level = 0; memcpy(&level, (void *)(uintptr_t)(lp + (uint64_t)li * 8), 8);
+                    if (!vobj(level, "Level")) continue;
+                    if (g_lvl_actors_off < 0) { g_lvl_actors_off = discover_level_actors(level); if (!g_walk_logged) logf_("walk: ULevel::Actors offset = 0x%x", g_lvl_actors_off); }
+                    if (g_lvl_actors_off < 0) { from_obj = 1; break; }
+                    uint64_t ap = 0; int32_t an = 0;
+                    if (!rd_mem(level + (uint32_t)g_lvl_actors_off, &ap, 8)) continue;
+                    if (!rd_mem(level + (uint32_t)g_lvl_actors_off + 8, &an, 4)) continue;
+                    if (!ap || an < 0 || an > 20000 || (an && !rd_ok(ap, (size_t)an * 8))) continue;
+                    for (int ai = 0; ai < an; ai++) {
+                        uint64_t a = 0; memcpy(&a, (void *)(uintptr_t)(ap + (uint64_t)ai * 8), 8);
+                        if (!vobj(a, "Actor")) continue;
+                        walk_push_dedup(a); g_walk_actors++;
+                        sig = (sig ^ a) * 1099511628211ull;
+                        actor_components(a);
+                    }
+                }
+            }
+        }
+    }
+    if (from_obj) {   /* fallback: every UObject (the Stage 1b behaviour) */
+        if (!g_walk_logged) logf_("walk: GUObjectArray fallback (world=%llx)", (unsigned long long)w);
+        uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
+        for (uint32_t i = 0; i < num; i++) { uint64_t o = obj_at(i); if (o) walk_push(o); }
+    } else {
+        if (!g_ccache_init || g_frame_ctr - g_ccache_frame >= 120 || sig != g_actor_sig || g_keyframe) comp_cache_refresh();
+        g_actor_sig = sig;
+        for (size_t i = 0; i < g_ccache_n; i++) {
+            uint64_t c = g_ccache[i];
+            if (!vobj(c, "SceneComponent")) continue;
+            uint64_t ob = obj_outer(c);
+            if (!ob || !valid_addr(ob)) continue;  /* same outer-validity rule as the Stage 1b walk */
+            if (!whash_has(c)) { walk_push_dedup(c); g_walk_cached++; }
+        }
+        for (size_t i = 0; i < g_slow_n; i++) { uint64_t o = g_slow[i]; if (vobj(o, NULL)) walk_push_dedup(o); }
+    }
+    if (!g_walk_logged) { g_walk_logged = 1; logf_("walk: list %u objects (%s) actors=%u props_comps=%u cached_comps=%u slow=%u ccache=%u", (unsigned)g_walk_n, from_obj ? "objects" : "world walk", g_walk_actors, g_walk_comps, g_walk_cached, (unsigned)g_slow_n, (unsigned)g_ccache_n); }
+    { static int diffdone; if (!diffdone && !from_obj && getenv("TMW_WALK_DIFF")) { diffdone = 1;
+        uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
+        int omitted = 0, shown = 0;
+        for (uint32_t i = 0; i < num; i++) { uint64_t o = obj_at(i); if (!o || (obj_flags(o) & 0x30)) continue; uint64_t c = obj_class(o); if (!c || !class_chain_has(c, "SceneComponent", 64)) continue;
+            if (whash_has(o)) continue; omitted++;
+            if (shown < 14) { shown++; uint64_t ob = obj_outer(o);
+                logf_("walk diff: %s obj=%llx outer=%llx outercls=%s outerflags=%x", obj_name(c), (unsigned long long)o, (unsigned long long)ob, (ob && valid_addr(ob) && obj_class(ob)) ? obj_name(obj_class(ob)) : "?", (ob && valid_addr(ob)) ? obj_flags(ob) : 0); } }
+        logf_("walk diff: omitted SceneComponents = %d", omitted); } }
+}
+
+/* ---- feedback channel (Godot -> UE): file on PC (TMW_FEEDBACK_FILE), shared memory on device ---- */
+static wchar_t g_fb_path[520];
+static uint8_t *g_fb_raw; static size_t g_fb_raw_cap;
+static struct {
+    int have; uint32_t flags; uint64_t ack; uint32_t nvis, nsh;
+    uint32_t vis[8192], sh[4096];
+    float axes[8]; uint64_t buttons;
+    uint64_t last_size, last_time;
+} g_fb;
+static int g_fb_req_keyframe;        /* REQ_KEYFRAME: next snapshot is a keyframe */
+static uint64_t g_fb_last_sent;      /* frame id of the last snapshot sent (lockstep token) */
+static int g_fb_lockstep;            /* feedback uses ack_frame_id != 0 */
+static int g_fb_logged;
+static HANDLE g_fbshm_h; static volatile uint32_t *g_fbshm;   /* optional shared-memory feedback (device) */
+static uint32_t g_fbshm_seq;
+
+static void feedback_set_path(const wchar_t *p) { wcsncpy(g_fb_path, p, 519); g_fb_path[519] = 0; }
+
+static void feedback_parse(const uint8_t *buf, size_t got) {
+    if (got < sizeof(TmwFeedbackPacket)) return;
+    const TmwFeedbackPacket *p = (const TmwFeedbackPacket *)buf;
+    if (p->magic != TMW_FB_MAGIC) return;
+    uint32_t nv = p->vis_count, ns = p->shadow_vis_count;
+    if (nv > 8192) nv = 8192; if (ns > 4096) ns = 4096;
+    size_t need = sizeof(TmwFeedbackPacket) + ((size_t)nv + (size_t)ns) * 4;
+    if (got < need) return;
+    g_fb.have = 1; g_fb.flags = p->flags; g_fb.ack = p->ack_frame_id;
+    if (g_fb.ack) g_fb_lockstep = 1;
+    g_fb.nvis = nv; g_fb.nsh = ns;
+    const uint32_t *ids = (const uint32_t *)(buf + sizeof(TmwFeedbackPacket));
+    memcpy(g_fb.vis, ids, (size_t)nv * 4); memcpy(g_fb.sh, ids + nv, (size_t)ns * 4);
+    memcpy(g_fb.axes, p->axes, sizeof(g_fb.axes)); g_fb.buttons = p->button_mask;
+    if (p->flags & TMW_FB_REQ_KEYFRAME) g_fb_req_keyframe = 1;
+}
+static void feedback_poll(void) {
+    if (g_fb_path[0]) {
+        WIN32_FILE_ATTRIBUTE_DATA fa;
+        if (GetFileAttributesExW(g_fb_path, GetFileExInfoStandard, &fa)) {
+            uint64_t sz = ((uint64_t)fa.nFileSizeHigh << 32) | fa.nFileSizeLow;
+            uint64_t tm = ((uint64_t)fa.ftLastWriteTime.dwHighDateTime << 32) | fa.ftLastWriteTime.dwLowDateTime;
+            if (!(sz == g_fb.last_size && tm == g_fb.last_time)) {
+                g_fb.last_size = sz; g_fb.last_time = tm;
+                if (sz >= sizeof(TmwFeedbackPacket) && sz <= (1u << 20)) {
+                    if ((size_t)sz > g_fb_raw_cap) { g_fb_raw_cap = (size_t)sz + 4096; g_fb_raw = (uint8_t *)realloc(g_fb_raw, g_fb_raw_cap); }
+                    HANDLE h = CreateFileW(g_fb_path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+                    if (h != INVALID_HANDLE_VALUE) {
+                        DWORD g2 = 0; BOOL ok = ReadFile(h, g_fb_raw, (DWORD)sz, &g2, NULL); CloseHandle(h);
+                        if (ok && g2 >= sizeof(TmwFeedbackPacket)) { const TmwFeedbackPacket *pp = (const TmwFeedbackPacket *)g_fb_raw; logf_("fb read: got=%lu flags=%x vis=%u sh=%u", (unsigned long)g2, pp->flags, pp->vis_count, pp->shadow_vis_count); feedback_parse(g_fb_raw, g2); }
+                    }
+                }
+            }
+        }
+    }
+    if (g_fbshm) {   /* shared memory feedback: [u32 seq, u32 size, packet ...] */
+        uint32_t seq = g_fbshm[0], sz = g_fbshm[1];
+        if (seq != g_fbshm_seq && sz >= sizeof(TmwFeedbackPacket) && sz <= (2u << 20) && g_fbshm[2] == 0x46574D54u) {
+            MemoryBarrier();
+            feedback_parse((const uint8_t *)&g_fbshm[2], sz);
+            MemoryBarrier();
+            g_fbshm_seq = seq;
+        }
+        if (seq != g_fbshm_seq) { uint32_t seq2 = g_fbshm[0]; if (seq2 != g_fbshm_seq) feedback_parse((const uint8_t *)&g_fbshm[2], g_fbshm[1] < (2u << 20) ? g_fbshm[1] : 0); g_fbshm_seq = seq2; }
+    }
+}
+static void feedback_open_shm(void) {   /* optional: Local\TMWFeedback (created by Godot), layout: u32 seq, u32 size, packet */
+    wchar_t nm[128]; if (GetEnvironmentVariableW(L"TMW_FEEDBACK_SHM", nm, 128) <= 0 || !nm[0]) return;
+    g_fbshm_h = OpenFileMappingW(FILE_MAP_READ | FILE_MAP_WRITE, FALSE, nm);
+    if (g_fbshm_h) g_fbshm = (volatile uint32_t *)MapViewOfFile(g_fbshm_h, FILE_MAP_READ | FILE_MAP_WRITE, 0, 0, 0);
+}
+static void feedback_wait_ack(void) {   /* lockstep: wait (bounded) until Godot finished the last frame sent */
+    if (!g_fb_lockstep || !g_fb_last_sent) return;
+    if (g_fb.ack >= g_fb_last_sent) return;
+    uint64_t t0 = GetTickCount64();
+    while (g_fb.ack < g_fb_last_sent) {
+        feedback_poll();
+        if (g_fb.ack >= g_fb_last_sent) break;
+        if (GetTickCount64() - t0 > 40) break;
+        Sleep(0);
+    }
+}
+static int lrt_write(uint64_t o, float t, int with_onscreen) {
+    const TProp *bp = obj_prop(o, "BoundsScale"); if (!bp) return 0;
+    uint64_t a = o + (uint32_t)bp->offset + 4;   /* +4 LastSubmitTime, +8 LastRenderTime, +12 LastRenderTimeOnScreen */
+    float tri[3] = { t, t, t };
+    if (!rd_ok(a, with_onscreen ? 12 : 8)) return 0;
+    memcpy((void *)(uintptr_t)a, tri, with_onscreen ? 12 : 8);
+    return 1;
+}
+/* PreTick (patched mode): drawn lists -> LastRenderTime/OnScreen (the renderer writeback nullrhi_render lacks) */
+static void feedback_apply(void) {
+    if (!g_fb.have || !g_snap_world) return;
+    double wts = world_time_s(); if (wts <= 0) return;
+    float tt = (float)wts;
+    int hit = 0, miss = 0, shit = 0, boot = 0;
+    for (uint32_t i = 0; i < g_fb.nvis; i++) { EntEnt *e = ent_by_id(g_fb.vis[i]); if (!e) { miss++; continue; } if (lrt_write(e->obj, tt, 1)) hit++; }
+    for (uint32_t i = 0; i < g_fb.nsh; i++) { EntEnt *e = ent_by_id(g_fb.sh[i]); if (!e) continue; if (lrt_write(e->obj, tt, 0)) shit++; }
+    /* bootstrap: a newly spawned/streamed entity counts as visible for its first 2 frames */
+    for (int i = 0; i < g_nents; i++) { EntEnt *e = &g_ents[i]; if (!e->obj) continue; if (g_frame_ctr - e->spawned_frame > 1) continue; if (lrt_write(e->obj, tt, 1)) boot++; }
+    if (!g_fb_logged && (g_fb.nvis || g_fb.nsh || g_fb.flags)) {
+        g_fb_logged = 1;
+        logf_("feedback: vis=%u hit=%d miss=%d shadow=%u shit=%d boot=%d flags=%x ack=%llu buttons=%llx", g_fb.nvis, hit, miss, g_fb.nsh, shit, boot, g_fb.flags, (unsigned long long)g_fb.ack, (unsigned long long)g_fb.buttons);
+    }
+}
+/* ViewLocationsRenderedLastFrame (UWorld+0x110, TArray<FVector>): the skipped viewport draw leaves it empty */
+static int g_viewloc_logged;
+static void viewloc_fill(const double loc[3]) {
+    if (!g_snap_world) return;
+    uint64_t data = 0; int32_t num = 0, mx = 0;
+    if (!rd_mem(g_snap_world + 0x110, &data, 8)) return;
+    if (!rd_mem(g_snap_world + 0x118, &num, 4)) return;
+    if (!rd_mem(g_snap_world + 0x11c, &mx, 4)) return;
+    if (!g_viewloc_logged) { g_viewloc_logged = 1; logf_("viewloc: data=%llx num=%d max=%d", (unsigned long long)data, num, mx); }
+    if (!data || mx < 1 || !rd_ok(data, 24)) return;
+    double v[3] = { loc[0], loc[1], loc[2] };
+    memcpy((void *)(uintptr_t)data, v, 24);
+    if (num < 1) { int32_t one = 1; memcpy((void *)(uintptr_t)(g_snap_world + 0x118), &one, 4); }
+}
+
+/* ---- shared-memory slot: [64-byte header][blob = same bytes as a .tmwsnap file] ----
+ * header: +0 magic "TMWS", +4 version, +8 volatile state (1 writing, 2 ready), +16 frame_id, +24 seq, +32 blob_bytes, +40 total_bytes */
+static HANDLE g_shm_h; static uint8_t *g_shm; static size_t g_shm_size;
+static void shm_open(void) {
+    wchar_t nm[128]; if (GetEnvironmentVariableW(L"TMW_SHM_NAME", nm, 128) <= 0) wcscpy(nm, L"Local\\TMWState");
+    size_t want = 16u << 20;
+    g_shm_h = CreateFileMappingW(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, (DWORD)want, nm);
+    if (g_shm_h) { g_shm = (uint8_t *)MapViewOfFile(g_shm_h, FILE_MAP_ALL_ACCESS, 0, 0, want); g_shm_size = g_shm ? want : 0; }
+    if (g_shm) { *(uint32_t *)(g_shm + 0) = TMW_MAGIC; *(uint32_t *)(g_shm + 4) = TMW_VERSION; *(volatile uint32_t *)(g_shm + 8) = 0; logf_("shm slot: %ls open (%u MB)", nm, (unsigned)(want >> 20)); }
+    else logf_("shm slot: CreateFileMapping failed (%lu)", GetLastError());
+}
+static void shm_publish(const uint8_t *blob, size_t n, uint64_t frame_id) {
+    if (!g_shm || n + 64 > g_shm_size) return;
+    volatile uint32_t *st = (volatile uint32_t *)(g_shm + 8);
+    *st = 1; MemoryBarrier();
+    memcpy(g_shm + 64, blob, n);
+    *(uint64_t *)(g_shm + 16) = frame_id; *(uint32_t *)(g_shm + 32) = (uint32_t)n; *(uint32_t *)(g_shm + 40) = (uint32_t)(64 + n);
+    *(uint64_t *)(g_shm + 24) += 1;
+    MemoryBarrier(); *st = 2;
+}
 static uint64_t g_h_widgets, g_h_levels, g_last_world;
 static int snap_write(const char *path, int want_keyframe) {
     logf_("snap_write: start objs=%u", obj_num_now());
@@ -620,14 +1010,17 @@ static int snap_write(const char *path, int want_keyframe) {
     double fx_now = world_time_s();
     Buf *S = g_sec;
     TmwViews views; memset(&views, 0, sizeof(views)); int have_cam = 0;
-    uint32_t num = obj_num_now(); if (num > (uint32_t)g_max_elements) num = (uint32_t)g_max_elements;
-
+    LARGE_INTEGER tq0, tq1, tq2, tq15; QueryPerformanceCounter(&tq0); memset(g_stg_ms, 0, sizeof(g_stg_ms)); g_stg_t = tq0; g_stg_on = 1;
+    walk_build();
+    QueryPerformanceCounter(&tq1);
+    uint32_t num = (uint32_t)g_walk_n;
+    if (getenv("TMW_WALK_CHECK") && !g_walk_logged) { /* debug hook */ }
     for (uint32_t i = 0; i < num; i++) {
         g_snap_i = i;
-        uint64_t o = obj_at(i); if (!o) continue;
+        uint64_t o = g_walk[i]; if (!o) continue;
         if (obj_flags(o) & 0x30) continue;
         uint64_t cls = obj_class(o); if (!cls) continue;
-        STG(1); char cn_buf[256]; strcpy(cn_buf, obj_name(cls)); const char *cn = cn_buf; STG(2);
+        STG(1); char cn_buf[256]; strcpy(cn_buf, cls_name_c(cls)); const char *cn = cn_buf; STG(2);
         if (!strcmp(cn, "MaterialInstanceDynamic")) {
             mid_id_of(o); st.mids++;     /* emitted after the walk (new MIDs only, or all on a keyframe) */
             continue;
@@ -707,7 +1100,7 @@ static int snap_write(const char *path, int want_keyframe) {
             b_put(&S[SEC_WIDGETS], &wv, sizeof(wv)); st.widgets++; g_sec_cnt[SEC_WIDGETS]++;
             continue;
         }
-        STG(4); if (!is_a(o, "SceneComponent")) continue;
+        STG(4); uint64_t ci = cls_info(cls); if (!(ci & CI_SCENE)) continue;
         uint64_t actor = obj_outer(o); if (!actor) continue;
         if (!is_a(actor, "Actor")) continue;
         if (!(p_bool(o, "bVisible", 1) || 1)) continue;
@@ -733,20 +1126,20 @@ static int snap_write(const char *path, int want_keyframe) {
         STG(5); /* classify */
         EntEnt *ee = ent_of(o); if (!ee) continue;
         uint32_t eid = ee->id; int ent_new = (ee->spawned_frame == g_cur_frame);
-        int is_prim = is_a(o, "PrimitiveComponent");
+        int is_prim = (ci & CI_PRIM) != 0;
         uint16_t kind = ENT_STATIC_MESH; uint32_t primary = 0;
         uint32_t skeleton_asset = 0;
-        if (is_a(o, "SkinnedMeshComponent")) {
+        if (ci & CI_SKINNED) {
             kind = ENT_SKEL_MESH;
             uint64_t sk = p_obj(o, "SkeletalMeshAsset"); if (!sk) sk = p_obj(o, "SkinnedAsset");
             char p[1024] = ""; if (sk) obj_path_str(sk, p, sizeof(p));
             primary = asset_id(ASSET_SKEL_MESH, p);
             skeleton_asset = primary;
-        } else if (is_a(o, "StaticMeshComponent")) {
+        } else if (ci & CI_STATICMESH) {
             uint64_t sm = p_obj(o, "StaticMesh");
             char p[1024] = ""; if (sm) obj_path_str(sm, p, sizeof(p));
             primary = asset_id(ASSET_STATIC_MESH, p);
-            if (is_a(o, "InstancedStaticMeshComponent")) {
+            if (ci & CI_ISM) {
                 kind = ENT_ISM;
                 const TProp *ip = obj_prop(o, "PerInstanceSMData");
                 if (ip && ip->type == PT_ARRAY) {
@@ -768,25 +1161,25 @@ static int snap_write(const char *path, int want_keyframe) {
                     }
                 }
             }
-        } else if (is_a(o, "LightComponentBase")) {
+        } else if (ci & CI_LIGHTBASE) {
             kind = ENT_LIGHT;
-        } else if (is_a(o, "NiagaraComponent")) {
+        } else if (ci & CI_NIAGARA) {
             kind = ENT_NIAGARA;
             uint64_t a = p_obj(o, "Asset");
             char p[1024] = ""; if (a) obj_path_str(a, p, sizeof(p));
             primary = asset_id(ASSET_NIAGARA, p);
-        } else if (is_a(o, "ParticleSystemComponent")) {
+        } else if (ci & CI_CASCADE) {
             kind = ENT_CASCADE;
             uint64_t a = p_obj(o, "Template"); if (!a) a = p_obj(o, "Asset");
             char p[1024] = ""; if (a) obj_path_str(a, p, sizeof(p));
             primary = asset_id(ASSET_CASCADE, p);
-        } else if (is_a(o, "DecalComponent")) {
+        } else if (ci & CI_DECAL) {
             kind = ENT_DECAL;
-        } else if (is_a(o, "SceneCaptureComponent")) {
+        } else if (ci & CI_CAPTURE) {
             kind = ENT_SCENE_CAPTURE;
-        } else if (is_a(o, "WidgetComponent")) {
+        } else if (ci & CI_WIDGETCOMP) {
             kind = ENT_WIDGET3D;
-        } else if (!is_a(o, "StaticMeshComponent")) {
+        } else if (!(ci & CI_STATICMESH)) {
             kind = ENT_STATIC_MESH;
         }
 
@@ -859,23 +1252,28 @@ static int snap_write(const char *path, int want_keyframe) {
                 memcpy(&mx, (void *)(uintptr_t)(o + 0x608 + 16 * arr + 12), 4);
                 if (!data || n <= 0 || n > 1024 || mx < n || mx > 4096) continue;
                 int good = 1;
-                for (int k = 0; k < n && good; k++) {
+                for (int k = 0; k < n && good; k += (n > 8 ? n / 8 : 1)) {   /* spot-check quats (hot path: whole-array norm test every frame was 80 ms) */
                     double q[4]; memcpy(q, (void *)(uintptr_t)(data + (uint64_t)k * 96), 32);
                     double qn = q[0]*q[0] + q[1]*q[1] + q[2]*q[2] + q[3]*q[3];
                     if (!(fabs(qn - 1.0) < 1e-2)) good = 0;
                 }
                 if (!good) continue;
-                Buf kb = {0}; TmwSkeletonHeader kh; memset(&kh, 0, sizeof(kh)); kh.entity_id = eid; kh.bone_count = (uint16_t)n; kh.morph_count = 0;
-                b_put(&kb, &kh, sizeof(kh));
-                for (int k = 0; k < n; k++) {
-                    double d[12]; memcpy(d, (void *)(uintptr_t)(data + (uint64_t)k * 96), 96);
-                    TmwBoneTRS b; memset(&b, 0, sizeof(b));
-                    b.quat[0] = (float)d[0]; b.quat[1] = (float)d[1]; b.quat[2] = (float)d[2]; b.quat[3] = (float)d[3];
-                    b.pos[0] = (float)d[4]; b.pos[1] = (float)d[5]; b.pos[2] = (float)d[6];
-                    b.scale[0] = (float)d[8]; b.scale[1] = (float)d[9]; b.scale[2] = (float)d[10];
-                    b_put(&kb, &b, sizeof(b));
-                }
-                b_pad8(&kb); { uint64_t hk = fnv1a(kb.p, kb.n, 1469598103934665603ull); if (g_keyframe || hk != ee->h_skel) { ee->h_skel = hk; b_put(&S[SEC_SKELETONS], kb.p, kb.n); g_sec_cnt[SEC_SKELETONS]++; st.skels++; } } free(kb.p);
+                /* gate on the raw 96-byte FTransform3d array (the FTransform3d -> TmwBoneTRS conversion is deterministic) */
+                { uint64_t hk = fnv1a((const void *)(uintptr_t)data, (size_t)n * 96, 1469598103934665603ull) ^ ((uint64_t)n * 0x9E3779B97F4A7C15ull);
+                  if (g_keyframe || hk != ee->h_skel) {
+                      ee->h_skel = hk;
+                      Buf kb = {0}; TmwSkeletonHeader kh; memset(&kh, 0, sizeof(kh)); kh.entity_id = eid; kh.bone_count = (uint16_t)n; kh.morph_count = 0;
+                      b_put(&kb, &kh, sizeof(kh));
+                      for (int k = 0; k < n; k++) {
+                          double d[12]; memcpy(d, (void *)(uintptr_t)(data + (uint64_t)k * 96), 96);
+                          TmwBoneTRS b; memset(&b, 0, sizeof(b));
+                          b.quat[0] = (float)d[0]; b.quat[1] = (float)d[1]; b.quat[2] = (float)d[2]; b.quat[3] = (float)d[3];
+                          b.pos[0] = (float)d[4]; b.pos[1] = (float)d[5]; b.pos[2] = (float)d[6];
+                          b.scale[0] = (float)d[8]; b.scale[1] = (float)d[9]; b.scale[2] = (float)d[10];
+                          b_put(&kb, &b, sizeof(b));
+                      }
+                      b_pad8(&kb); b_put(&S[SEC_SKELETONS], kb.p, kb.n); g_sec_cnt[SEC_SKELETONS]++; st.skels++; free(kb.p);
+                  } }
                 break;   /* one array (the current read buffer that validates) */
             }
         }
@@ -953,16 +1351,18 @@ static int snap_write(const char *path, int want_keyframe) {
     }
 
     logf_("snap_write: walk done at obj %u comps=%d", g_snap_i, st.comps); g_snap_i = 0xFFFFFFFFu;
+    QueryPerformanceCounter(&tq15);
     ent_sweep();
     /* sections that are cheaper to hash whole than per entity: emit only when changed (or on a keyframe) */
     { uint64_t hw = S[SEC_WIDGETS].n ? fnv1a(S[SEC_WIDGETS].p, S[SEC_WIDGETS].n, 1469598103934665603ull) : 0;
       if (!g_keyframe && hw == g_h_widgets) { S[SEC_WIDGETS].n = 0; g_sec_cnt[SEC_WIDGETS] = 0; } else g_h_widgets = hw; }
     { uint64_t hl2 = S[SEC_LEVELS].n ? fnv1a(S[SEC_LEVELS].p, S[SEC_LEVELS].n, 1469598103934665603ull) : 0;
       if (!g_keyframe && hl2 == g_h_levels) { S[SEC_LEVELS].n = 0; g_sec_cnt[SEC_LEVELS] = 0; } else g_h_levels = hl2; }
-    /* MPCs (usually none or few) */
+    /* MPCs (usually none or few; from the slow list part of the walk list) */
     for (uint32_t i = 0; i < num; i++) {
-        uint64_t o = obj_at(i); if (!o || (obj_flags(o) & 0x30)) continue;
-        if (strcmp(obj_name(obj_class(o)), "MaterialParameterCollection") == 0) { emit_mid_params(o, SEC_MPCS, &S[SEC_MPCS]); g_sec_cnt[SEC_MPCS]++; }
+        uint64_t o = g_walk[i]; if (!o || (obj_flags(o) & 0x30)) continue;
+        uint64_t c2 = obj_class(o); if (!c2) continue;
+        if (strcmp(obj_name(c2), "MaterialParameterCollection") == 0) { emit_mid_params(o, SEC_MPCS, &S[SEC_MPCS]); g_sec_cnt[SEC_MPCS]++; }
     }
     /* MID params: new MIDs only (all on a keyframe) */
     for (int i = 0; i < g_nmids; i++) {
@@ -1002,11 +1402,16 @@ static int snap_write(const char *path, int want_keyframe) {
     h.crc32 = crc32_buf(blob + sizeof(h), total - sizeof(h));
     memcpy(blob, &h, sizeof(h));
 
-    FILE *f = fopen(path, "wb"); int ok = 0;
-    if (f) { ok = fwrite(blob, 1, total, f) == total; fclose(f); }
+    shm_publish(blob, total, (uint64_t)g_cur_frame);
+    FILE *f = NULL; int ok = 1;
+    if (path && path[0]) { f = fopen(path, "wb"); if (f) { ok = fwrite(blob, 1, total, f) == total; fclose(f); } else ok = 0; }
     free(blob);
-    logf_("snapshot %s: %zu bytes ok=%d %s frame=%u | emitted comps=%d alive=%d xform=%d skel=%d | live skinned=%d niagara=%d cascade=%d lights=%d decals=%d widgets=%d mids=%d levels=%d env=%d ism=%d caps=%d assets=%d envprops=%u",
-          path, total, ok, g_keyframe ? "KEYFRAME" : "delta", g_cur_frame, st.comps, st.alive, st.xforms, st.skels, st.skinned, st.niagara, st.cascade, st.lights, st.decals, st.widgets, st.mids, st.levels, st.env, st.ism, st.caps, g_nassets, st_env_props);
+    QueryPerformanceCounter(&tq2); g_stg_on = 0;
+    { char sb[256]; int sl = 0; for (int k = 0; k < 16; k++) if (g_stg_ms[k] >= 0.5) sl += snprintf(sb + sl, sizeof(sb) - sl, " s%d=%.1f", k, g_stg_ms[k]); logf_("snap stages ms:%s", sb); }
+    { LARGE_INTEGER fq; QueryPerformanceFrequency(&fq);
+      double ms_walk = 1000.0 * (double)(tq1.QuadPart - tq0.QuadPart) / (double)fq.QuadPart, ms_all = 1000.0 * (double)(tq2.QuadPart - tq0.QuadPart) / (double)fq.QuadPart, ms_loop = 1000.0 * (double)(tq15.QuadPart - tq1.QuadPart) / (double)fq.QuadPart;
+      logf_("snapshot %s: %zu bytes ok=%d %s frame=%u | emitted comps=%d alive=%d xform=%d skel=%d | live skinned=%d niagara=%d cascade=%d lights=%d decals=%d widgets=%d mids=%d levels=%d env=%d ism=%d caps=%d assets=%d envprops=%u | walk %.1f loop %.1f total %.1f ms",
+          path, total, ok, g_keyframe ? "KEYFRAME" : "delta", g_cur_frame, st.comps, st.alive, st.xforms, st.skels, st.skinned, st.niagara, st.cascade, st.lights, st.decals, st.widgets, st.mids, st.levels, st.env, st.ism, st.caps, g_nassets, st_env_props, ms_walk, ms_loop, ms_all); }
     return ok;
 }
 

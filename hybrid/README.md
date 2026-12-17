@@ -15,3 +15,32 @@ Build: `bash hybrid/build.sh` -> `out/hybrid/`.
 Usage (Quest, through Amphora): push `tmw_launch.exe`, `tmw_export.dll` and the config, then
 `q.sh start /sdcard/Download/amphora-test/tmw/tmw_launch.exe "D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe TheMidnightWalk -vr ..."`.
 PC: start `tmw_launch.exe --desktop tmw_bench_hidden ...`.
+
+## Stage 2 (exporter: per-frame state)
+
+Patched mode (`TMW_EXPORT_PATCHED=1`), all in `tmw_export.c` / `tmw_snap.h`:
+
+- **Hot path**: `walk_build()` walks `UWorld::Levels` (reflected TArray) -> `ULevel::Actors` (offset 0x98, found once by
+  signature) -> actor components from `InstanceComponents` / `BlueprintCreatedComponents` + a SceneComponent cache
+  (GUObjectArray scan refreshed every 120 frames / when the actor set changes / on keyframes). Widgets, LevelStreaming,
+  MPCs and MIDs come from the same periodic scan. Falls back to the old GUObjectArray walk if the world/levels are not
+  reachable. `TMW_WALK_DIFF=1` logs any SceneComponent the walk misses (0 on potboy_valley / the_fireplace).
+- **Persistent entity ids**: `(generation << 20) | slot`, per-section FNV gating; unchanged sections are not emitted.
+  `ent_sweep()` emits `SEC_ENTITY_DESPAWN`; a world change emits `TMW_FLAG_WORLD_RESET` + a keyframe.
+- **Feedback** (applied each PreTick in patched mode): `TMW_FEEDBACK_FILE=<path>` (written atomically by the reader) or
+  `TMW_FEEDBACK_SHM=<name>` (shared memory `Local\TMWFeedback`: `u32 seq, u32 size, packet`). Fields used: `vis_ids` ->
+  `LastSubmitTime/LastRenderTime/LastRenderTimeOnScreen = World->TimeSeconds` on the component (`BoundsScale` offset
+  +4/+8/+12), `shadow_vis_ids` -> +4/+8 only, newly spawned entities are treated as visible for 2 frames,
+  `TMW_FB_REQ_KEYFRAME` -> next snapshot is a keyframe, `ack_frame_id != 0` -> lockstep (bounded wait in PreTick).
+  Axes/buttons/poses are parsed and kept in memory (applied through tmwxr on the device).
+- **Shared-memory slot**: `TMW_SHM_NAME` (default `Local\TMWState`), created when patched and `TMW_SHM!=0`; 16 MB:
+  64-byte header (`+0 magic "TMWS", +4 version, +8 volatile state 1=writing 2=ready, +16 frame_id, +24 seq,
+  +32 blob_bytes, +40 total_bytes`) followed by the same bytes as a `.tmwsnap`. Published from `snap_write()`.
+- **Continuous mode**: `TMW_SNAP_EVERY=<ticks>` snapshots every N ticks (keyframe first; with the shm slot and no
+  `TMW_SNAP_PATH` no files are written), `TMW_KEYFRAME_EVERY=<n>` periodic keyframes, `TMW_SNAP_FRAMES=<t1,t2,..>` /
+  `TMW_SNAP_FRAME` / `TMW_SNAP_DELAY_S` for scripted tests, `TMW_SNAP_ALWAYS_KEYFRAME=1`.
+- Timings on potboy_valley (PC): keyframe ~290 ms (4163 comps, 4678 assets), delta ~115 ms (walk 3 ms; 7 KB blob).
+  The snapshot summary line logs `walk/loop/total ms` and `snap stages ms:` (per-stage histogram, s0..s15).
+- `viewloc_fill()` finds `UWorld::ViewLocationsRenderedLastFrame` (UWorld+0x110) empty under nullrhi_render
+  (`data=0 num=0 max=0`, nothing allocates it) and leaves it alone: the slot cannot be grown without the engine's
+  allocator. Persistent_Background_Objects still loads because the exporter calls `UpdateLevelStreaming` itself.
