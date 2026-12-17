@@ -453,3 +453,6 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
 - Still open in Stage 2: World->Levels->Actors->OwnedComponents hot path (still GUObjectArray per frame),
   SEC_MAT_SLOTS, parent/leader entity ids pass, shared-memory slot + frame signalling, feedback packet +
   LastRenderTime writeback + ViewLocationsRenderedLastFrame fill + input.
+- Verification of the TickFlush fix after the bound-variable write: 4/4 runs clean (potboy_valley + the_fireplace
+  x2, SNAP_DELAY=25, HOLD_S=45: crash=0, snapshot ok, RSS 949-985 MB potboy / 1069-1117 MB fireplace). Together
+  with the earlier single run and the Engine.ini-cvar runs (2 scenes), the 0x21fc481 crash is gone.
