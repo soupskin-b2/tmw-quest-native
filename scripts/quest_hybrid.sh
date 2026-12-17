@@ -44,7 +44,7 @@ while :; do
   sleep 5
   el=$(( $(date +%s) - t0 ))
   Q shell "cat $DEV_DIR/export.log 2>/dev/null" > "$O/export.log" 2>/dev/null || true
-  if grep -aq "snapshot written" "$O/export.log" 2>/dev/null; then break; fi
+  if grep -aq "snapshot written" "$O/export.log" 2>/dev/null && [ "$el" -ge "${LINGER_S:-0}" ]; then break; fi
   if [ "${MENU_ENTER:-0}" = "1" ] && [ -z "${_enter_done:-}" ] && grep -aq "patched mode: world" "$O/export.log" 2>/dev/null; then
     _enter_done=1
     sleep "${MENU_WAIT:-14}"

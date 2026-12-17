@@ -11,6 +11,8 @@
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <winsock2.h>
+#include <ws2tcpip.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -539,7 +541,7 @@ static void snap_now(uint64_t n, uint32_t seq) {
 static uint64_t g_snap_at_ms; static int g_snap_done;
 static void posttick(uint64_t n) {
     for (int k = 0; k < g_n_snap_frames; k++) if (n == g_snap_frames[k]) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }
-    if (g_snap_every && (n % g_snap_every) == 0) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }
+    if (g_snap_every && g_world && (n % g_snap_every) == 0) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); }   /* only once the live world is resolved (not L_StartupLoading) */
     if (g_snap_frame && n == g_snap_frame) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; }
     else if (!g_snap_done && g_snap_at_ms && GetTickCount64() >= g_snap_at_ms) { g_snap_seq_act++; snap_now(n, g_snap_seq_act); g_snap_done = 1; if (g_n_snap_frames) g_snap_at_ms = 0; }
     if ((n % 600) == 0) logf_("tick %llu", (unsigned long long)n);
@@ -647,6 +649,7 @@ static DWORD WINAPI init_thread(LPVOID param) {
     if (GetEnvironmentVariableW(L"TMW_EXPORT_PATCHED", env, 64) > 0 && env[0] == L'1') g_patched = 1;
     { wchar_t fp[MAX_PATH * 2]; if (GetEnvironmentVariableW(L"TMW_FEEDBACK_FILE", fp, MAX_PATH * 2) > 0) feedback_set_path(fp); }
     feedback_open_shm();
+    tcp_open();
     if (g_patched) { wchar_t se[8]; if (!(GetEnvironmentVariableW(L"TMW_SHM", se, 8) > 0 && se[0] == L'0')) shm_open(); }
     if (GetEnvironmentVariableW(L"TMW_STACK_SAMPLE", env, 64) > 0 && env[0] == L'1') g_want_sample = 1;
 

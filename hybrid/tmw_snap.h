@@ -885,7 +885,9 @@ static void feedback_parse(const uint8_t *buf, size_t got) {
     memcpy(g_fb.axes, p->axes, sizeof(g_fb.axes)); g_fb.buttons = p->button_mask;
     if (p->flags & TMW_FB_REQ_KEYFRAME) g_fb_req_keyframe = 1;
 }
+static void tcp_feedback_poll(void);
 static void feedback_poll(void) {
+    tcp_feedback_poll();
     if (g_fb_path[0]) {
         WIN32_FILE_ATTRIBUTE_DATA fa;
         if (GetFileAttributesExW(g_fb_path, GetFileExInfoStandard, &fa)) {
@@ -988,6 +990,71 @@ static void shm_publish(const uint8_t *blob, size_t n, uint64_t frame_id) {
     *(uint64_t *)(g_shm + 16) = frame_id; *(uint32_t *)(g_shm + 32) = (uint32_t)n; *(uint32_t *)(g_shm + 40) = (uint32_t)(64 + n);
     *(uint64_t *)(g_shm + 24) += 1;
     MemoryBarrier(); *st = 2;
+}
+/* ---- TCP loopback transport (Quest: Wine process <-> Android Godot app, same device) ----
+ * env TMW_TCP_PORT=<port>: exporter listens on 127.0.0.1:port and streams the same [64-byte header][blob] as the shm
+ * slot (header: +0 "TMWS", +4 version, +8 state=2, +16 frame_id, +24 seq, +32 blob_bytes, +40 total_bytes).
+ * Feedback frames arrive on the same socket as [u32 size][TmwFeedbackPacket ...]. */
+static SOCKET g_tcp_listen = INVALID_SOCKET, g_tcp_client = INVALID_SOCKET;
+static int g_tcp_tried; static uint32_t g_tcp_seq;
+static uint8_t *g_tcp_rx; static size_t g_tcp_rx_len, g_tcp_rx_cap;
+static void tcp_open(void) {
+    if (g_tcp_tried) return; g_tcp_tried = 1;
+    wchar_t ps[16]; if (GetEnvironmentVariableW(L"TMW_TCP_PORT", ps, 16) <= 0 || !ps[0]) return;
+    int port = _wtoi(ps); if (port <= 0 || port > 65535) return;
+    WSADATA ws; if (WSAStartup(MAKEWORD(2, 2), &ws) != 0) { logf_("tcp: WSAStartup failed"); return; }
+    g_tcp_listen = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (g_tcp_listen == INVALID_SOCKET) { logf_("tcp: socket failed (%d)", WSAGetLastError()); return; }
+    int one = 1; setsockopt(g_tcp_listen, SOL_SOCKET, SO_REUSEADDR, (const char *)&one, sizeof(one));
+    struct sockaddr_in a; memset(&a, 0, sizeof(a)); a.sin_family = AF_INET; a.sin_addr.s_addr = htonl(INADDR_LOOPBACK); a.sin_port = htons((u_short)port);
+    if (bind(g_tcp_listen, (struct sockaddr *)&a, sizeof(a)) != 0) { logf_("tcp: bind %d failed (%d)", port, WSAGetLastError()); closesocket(g_tcp_listen); g_tcp_listen = INVALID_SOCKET; return; }
+    if (listen(g_tcp_listen, 4) != 0) { logf_("tcp: listen failed (%d)", WSAGetLastError()); closesocket(g_tcp_listen); g_tcp_listen = INVALID_SOCKET; return; }
+    u_long nb = 1; ioctlsocket(g_tcp_listen, FIONBIO, &nb);
+    logf_("tcp: listening on 127.0.0.1:%d", port);
+}
+static void tcp_drop_client(const char *why) {
+    if (g_tcp_client != INVALID_SOCKET) { closesocket(g_tcp_client); g_tcp_client = INVALID_SOCKET; logf_("tcp: client closed (%s)", why); }
+}
+static int tcp_send_all(const uint8_t *p, size_t n) {
+    size_t off = 0;
+    while (off < n) {
+        int k = send(g_tcp_client, (const char *)p + off, (int)(n - off > 262144 ? 262144 : n - off), 0);
+        if (k <= 0) { int e = WSAGetLastError(); if (e == WSAEWOULDBLOCK) { Sleep(0); continue; } return 0; }
+        off += (size_t)k;
+    }
+    return 1;
+}
+static void tcp_publish(const uint8_t *blob, size_t n, uint64_t frame_id) {
+    if (g_tcp_listen == INVALID_SOCKET) return;
+    if (g_tcp_client == INVALID_SOCKET) {
+        g_tcp_client = accept(g_tcp_listen, NULL, NULL);
+        if (g_tcp_client == INVALID_SOCKET) return;
+        u_long nb = 1; ioctlsocket(g_tcp_client, FIONBIO, &nb);
+        int one = 1; setsockopt(g_tcp_client, IPPROTO_TCP, TCP_NODELAY, (const char *)&one, sizeof(one));
+        logf_("tcp: client connected");
+    }
+    uint8_t h[64]; memset(h, 0, sizeof(h));
+    *(uint32_t *)(h + 0) = TMW_MAGIC; *(uint32_t *)(h + 4) = TMW_VERSION; *(volatile uint32_t *)(h + 8) = 2;
+    *(uint64_t *)(h + 16) = frame_id; *(uint64_t *)(h + 24) = (uint64_t)(++g_tcp_seq);
+    *(uint32_t *)(h + 32) = (uint32_t)n; *(uint32_t *)(h + 40) = (uint32_t)(64 + n);
+    if (!tcp_send_all(h, 64) || !tcp_send_all(blob, n)) { tcp_drop_client("send"); return; }
+}
+static void tcp_feedback_poll(void) {
+    if (g_tcp_client == INVALID_SOCKET) return;
+    for (;;) {
+        if (g_tcp_rx_len + 4096 > g_tcp_rx_cap) { g_tcp_rx_cap = g_tcp_rx_cap ? g_tcp_rx_cap * 2 : 16384; g_tcp_rx = (uint8_t *)realloc(g_tcp_rx, g_tcp_rx_cap); }
+        int k = recv(g_tcp_client, (char *)g_tcp_rx + g_tcp_rx_len, (int)(g_tcp_rx_cap - g_tcp_rx_len), 0);
+        if (k > 0) { g_tcp_rx_len += (size_t)k; if (g_tcp_rx_len < g_tcp_rx_cap) break; continue; }
+        if (k == 0) { tcp_drop_client("peer"); return; }
+        { int e = WSAGetLastError(); if (e != WSAEWOULDBLOCK) { tcp_drop_client("recv"); return; } break; }
+    }
+    while (g_tcp_rx_len >= 4) {
+        uint32_t sz; memcpy(&sz, g_tcp_rx, 4);
+        if (sz < sizeof(TmwFeedbackPacket) || sz > (2u << 20)) { g_tcp_rx_len = 0; break; }   /* desync: drop */
+        if (g_tcp_rx_len < 4u + (size_t)sz) break;
+        feedback_parse(g_tcp_rx + 4, sz);
+        memmove(g_tcp_rx, g_tcp_rx + 4 + sz, g_tcp_rx_len - 4 - sz); g_tcp_rx_len -= 4 + sz;
+    }
 }
 static uint64_t g_h_widgets, g_h_levels, g_last_world;
 static int snap_write(const char *path, int want_keyframe) {
@@ -1403,6 +1470,7 @@ static int snap_write(const char *path, int want_keyframe) {
     memcpy(blob, &h, sizeof(h));
 
     shm_publish(blob, total, (uint64_t)g_cur_frame);
+    tcp_publish(blob, total, (uint64_t)g_cur_frame);
     FILE *f = NULL; int ok = 1;
     if (path && path[0]) { f = fopen(path, "wb"); if (f) { ok = fwrite(blob, 1, total, f) == total; fclose(f); } else ok = 0; }
     free(blob);

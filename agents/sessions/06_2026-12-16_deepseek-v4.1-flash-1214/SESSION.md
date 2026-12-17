@@ -577,3 +577,19 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
 - scripts/quest_hybrid.sh: MENU_ENTER=1 (adb keyevent 66 - did NOT continue from the main menu, not needed with the
   save+Engine.ini), SNAP_WINPATH override, running.txt sampler. Do not start a new quest_hybrid.sh while another is
   still waiting (its q.sh end/cleanup kills the new session).
+
+### B2 Quest: TCP loopback transport (Wine exporter server <-> Godot Android client), PC-verified
+- Advisor review (Gemini): keep the port scene+renderer; snapshot owns dynamic state (levels, transforms/visibility,
+  skeleton poses+ morphs, spawns/despawns, MID/MPC params, dynamic lights, decals, SEC_ENV_STATE, FX state, ISM deltas,
+  widgets, tracking_origin/camera fades); do NOT chase 0.97->0.99 static SSIM on PC before Quest B2 (72 Hz, OpenXR
+  pacing, 21->12 ms GPU budget are the risks); IPC = loopback TCP with TCP_NODELAY (files on /sdcard = FUSE jitter;
+  Binder+memfd only if needed, or an Amphora Service w/ BIND_IMPORTANT for Android 14 background throttling); don't
+  use 5 cm matching for moving/spawned actors (stable object paths for static bindings, pooled asset instantiation for
+  spawns); move parity to unmasked animated frames.
+- tmw_snap.h/tmw_export.c: TMW_TCP_PORT=<port> -> listen 127.0.0.1:port; per snapshot send [64B slot header][blob];
+  feedback frames [u32 size][TmwFeedbackPacket] read on the same socket (TCP_NODELAY; -lws2_32 in hybrid/build.sh).
+  Continuous TMW_SNAP_EVERY snapshots now gated on g_world (not L_StartupLoading). PC test (potboy_valley, port scene,
+  state_parity.py --tcp-port=47100 --truth): SSIM 0.9784 raw 0.9743 PSNR 38.94 MAE 1.55, nodes=1328, "tcp: client
+  connected", UE log "feedback: vis=1326 hit=1326 miss=0" over TCP (47 frames).
+- Godot side: tmw_state_scene.gd start_tcp(port)/_tcp_poll/_send_feedback over TCP; boot hook --state-tcp=<port>
+  (godot repo 1d2afd8). FastDev APK re-exported with it. quest_hybrid.sh LINGER_S keeps the UE streaming N s.
