@@ -363,3 +363,24 @@ window (~14% on the hidden desktop); ignore it for capture runs. statediff defau
   hybrid/tmw_snap.h, hybrid/tmw_launch.c (TMW_EXPORT_PATCHED env). Scratch: .oak/tmp/temp5/pbo_probe.py,
   test_cp_snap.py modes normal|patch|patch-gpu.
 - Note: FX age_s is 0 in snapshots (UNiagaraComponent has no reflected "Age" prop found by name).
+
+### Stage 2: GPU Niagara experiments (nullrhi_render + fx.NiagaraAllowGPUParticles=1)
+- Without stubs: the game thread is fine and FX stay active (potboy 108/146 vs normal 107/146) but the_fireplace
+  crashes ~20 s in at rva **0x21fc481** (scene-renderer code, function 0x21fc420, thread != game thread; VEH says
+  tid != game tid). The render-side Niagara GPU paths are 0x4528d50 (FNiagaraGpuComputeDispatch dispatch, 3891 B,
+  caller 0x452d130 "ExecuteTicksPre/Post") and 0x453a040 ("UpdateDrawIndirectBuffers - PreOpaque/PostOpaque").
+- `stub_niagara_gpu()` in tmw_export.c (patched mode, env TMW_NIAGARA_STUB=a|b|ab, default OFF): writes 0xC3 at
+  0x4528d50 and/or 0x453a040.
+  * ab (both): the_fireplace + potboy run without crash; fireplace FX active 55/90 (cvars=0: 11/90; Python normal
+    47/82), potboy 108/146 (normal 107/146). BUT RSS grows ~8 MB/s in potboy (1160->1632 MB / 60 s) and ~5.6 MB/s
+    in fireplace; control with Niagara cvars=0 is flat (988->998 MB / 60 s). => GPU tick release stalls when the
+    render-side consumers are stubbed (per-tick data freed only when processed).
+  * a only (0x4528d50): fireplace flat RSS (1065->1072 / 40 s) & no crash; potboy still crashes at 0x21fc481
+    (0x453a040's scene path). b only (0x453a040): no crash in fireplace but leaks.
+  * => root fix = stub the GameThread-side GPU tick submission (so no ticks are queued / no release needed), not
+    the render side. Not located statically yet (no strings); a game-thread stack sampler is in tmw_export.c
+    (env TMW_STACK_SAMPLE=1, raw WriteFile output "SS2 rip=.. n=.. chain=8x" every 6 s; note the sampler must not
+    call malloc/logf_ while the game thread may be suspended in the heap). Sampled GT Niagara-range functions:
+    0x45323b0 (3827 B, FNiagaraSystemInstance tick-ish), 0x453a8b0, 0x453ca20, 0x453c8c0, 0x45182a0 (10703 B,
+    Engine.* params), 0x452f600, 0x4576a50, 0x4510680 — candidate submission sites to probe with the stub test.
+  * Unresolved also: FX age_s = 0 (no reflected "Age" property found on NiagaraComponent by name).

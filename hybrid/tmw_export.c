@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <io.h>
 #include <math.h>
 
 #include "../contract/tmw_contract.h"
@@ -29,6 +30,7 @@ static HMODULE g_self;
 static uint8_t *g_base;
 static size_t g_mod_size;
 static FILE *g_log;
+static HANDLE g_log_fd;
 static volatile LONG g_inited;
 
 /* ------------------------------------------------------------------ logging */
@@ -49,6 +51,7 @@ static void open_log(void) {
         wcscat(path, L"tmw_export.log");
     }
     g_log = _wfopen(path, L"w");
+    if (g_log) g_log_fd = (HANDLE)_get_osfhandle(_fileno(g_log));
 }
 
 /* ------------------------------------------------------------------ readable-range guard
@@ -309,6 +312,33 @@ static void patched_pretick(void) {
     }
 }
 
+/* ------------------------------------------------------------------ Niagara GPU-sim stub (patched mode)
+ * Under NullRHI with CanEverRender()==true the GPU-sim Niagara systems stay active on the GameThread (they are only
+ * "Disabled" when fx.NiagaraAllowGPUParticles=0), but the render-side GPU dispatch crashes in null RHI. Stub the two
+ * render-side entry points that do the GPU work (FNiagaraGpuComputeDispatch dispatch loop, UpdateDrawIndirectBuffers)
+ * with a plain `ret` (0xC3): the GPU compute never runs, the GameThread tick (age/loop/complete) keeps running. */
+static void stub_niagara_gpu(void) {
+    static const uint32_t rvas[2] = { 0x4528d50u, 0x453a040u };
+    /* Off unless TMW_NIAGARA_STUB is set: a|b|ab (0x4528d50 dispatch setup / 0x453a040 UpdateDrawIndirectBuffers).
+       ab = no crash but GPU tick release stalls (leak); a = flat RSS but 0x453a040 crashes in potboy. See SESSION.md. */
+    wchar_t sel[16]; int do0 = 0, do1 = 0;
+    if (GetEnvironmentVariableW(L"TMW_NIAGARA_STUB", sel, 16) > 0) {
+        do0 = sel[0] == L'a' || sel[0] == L'1';
+        do1 = sel[0] == L'b' || sel[0] == L'1' || (sel[0] == L'a' && sel[1] == L'b');
+    }
+    for (int i = 0; i < 2; i++) {
+        if (i == 0 && !do0) continue;
+        if (i == 1 && !do1) continue;
+        uint8_t *p = g_base + rvas[i];
+        DWORD oldp = 0;
+        if (!VirtualProtect(p, 1, PAGE_EXECUTE_READWRITE, &oldp)) { logf_("niagara stub %x: VirtualProtect failed %lu", rvas[i], GetLastError()); continue; }
+        uint8_t was = p[0]; p[0] = 0xC3;
+        VirtualProtect(p, 1, oldp, &oldp);
+        FlushInstructionCache(GetCurrentProcess(), p, 1);
+        logf_("niagara stub: rva %x was %02x -> ret", rvas[i], was);
+    }
+}
+
 /* ------------------------------------------------------------------ Tick hook */
 typedef void (*tick_fn)(void *self, float dt, unsigned char idle);
 static tick_fn g_orig_tick;
@@ -317,11 +347,84 @@ static void **g_vtable_copy;
 static volatile uint64_t g_tick_no;
 static uint64_t g_snap_frame;
 static uint64_t g_snap_delay_ms; static int g_snap_at_ms_set;
+static int g_want_sample;
 
 static void pretick(uint64_t n) {
     if (g_patched) patched_pretick();
     if (g_snap_frame && n == g_snap_frame) logf_("pretick frame %llu", (unsigned long long)n);
     (void)n;
+}
+
+/* ---- game-thread stack sampler (diagnostic, env TMW_STACK_SAMPLE=1): samples the GameThread while the real Tick
+ * runs and logs the most frequent (rip, 4 return addresses) tuples every 6 s, to locate functions not identifiable
+ * from strings (e.g. Niagara GPU tick submission). */
+static volatile DWORD g_game_tid;
+static volatile LONG g_sampling_stop;
+#define SS_RET 8
+struct StackSample { uint32_t rip, ret[SS_RET]; int count; };
+static struct StackSample g_ss[16384]; static int g_nss;
+/* raw writer: the sampler thread must never call malloc/stdio while the game thread may be suspended inside the
+   heap (that deadlocks), so it formats into a stack buffer and calls WriteFile on the log handle directly. */
+static char *raw_hex32(char *p, uint32_t v) { static const char hx[] = "0123456789abcdef"; for (int i = 28; i >= 0; i -= 4) *p++ = hx[(v >> i) & 15]; return p; }
+static char *raw_str(char *p, const char *s) { while (*s) *p++ = *s++; return p; }
+static void raw_write(const char *s, size_t n) { DWORD w; if (g_log_fd) WriteFile(g_log_fd, s, (DWORD)n, &w, NULL); }
+static void ss_dump(int reset) {
+    for (int k = 0; k < 40; k++) {
+        int best = -1;
+        for (int i = 0; i < g_nss; i++) if (g_ss[i].count > 0 && (best < 0 || g_ss[i].count > g_ss[best].count)) best = i;
+        if (best < 0) break;
+        { char lb[256]; char *p = lb; p = raw_str(p, "SS2 rip="); p = raw_hex32(p, g_ss[best].rip); p = raw_str(p, " n="); p = raw_hex32(p, (uint32_t)g_ss[best].count); p = raw_str(p, " chain=");
+          for (int q = 0; q < SS_RET; q++) { p = raw_hex32(p, g_ss[best].ret[q]); if (q < SS_RET - 1) *p++ = ','; }
+          *p++ = '\n'; *p = 0; raw_write(lb, (size_t)(p - lb)); }
+        g_ss[best].count = reset ? 0 : -1;
+    }
+    if (reset) { int w = 0; for (int i = 0; i < g_nss; i++) if (g_ss[i].count != 0) g_ss[w++] = g_ss[i]; g_nss = w; }
+    else for (int i = 0; i < g_nss; i++) if (g_ss[i].count < 0) g_ss[i].count = 0;
+}
+static DWORD WINAPI sampler_thread(LPVOID p) {
+    DWORD tid = (DWORD)(uintptr_t)p;
+    if (!tid) { while (!(tid = g_game_tid) && !g_sampling_stop) Sleep(50); }
+    HANDLE ht = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, tid);
+    if (!ht) { logf_("sampler: OpenThread failed for tid %lu", (unsigned long)tid); return 0; }
+    uint64_t base = (uint64_t)(uintptr_t)g_base, end = base + g_mod_size;
+    uint64_t t_last = GetTickCount64(); int iter = 0, kept = 0;
+    while (!g_sampling_stop) {
+        if (SuspendThread(ht) != (DWORD)-1) {
+            CONTEXT ctx; memset(&ctx, 0, sizeof(ctx)); ctx.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
+            if (GetThreadContext(ht, &ctx)) {
+                uint64_t rip = (uint64_t)ctx.Rip;
+                if (rip >= base && rip < end) {
+                    uint32_t rs[SS_RET]; memset(rs, 0, sizeof(rs)); int k = 0;
+                    uint64_t rsp = (uint64_t)ctx.Rsp;
+                    for (int i = 0; i < 128 && k < SS_RET; i++) {
+                        uint64_t v = 0; if (!rd_ok(rsp + 8 * i, 8)) break;
+                        memcpy(&v, (void *)(uintptr_t)(rsp + 8 * i), 8);
+                        if (v >= base && v < end) rs[k++] = (uint32_t)(v - base);
+                    }
+                    uint32_t kr = (uint32_t)(rip - base);
+                    int interesting = (kr >= 0x4510000u && kr < 0x4550000u);
+                    for (int i = 0; i < SS_RET && !interesting; i++) if (rs[i] >= 0x4510000u && rs[i] < 0x4550000u) interesting = 1;
+                    if (interesting) {
+                        kept++;
+                        int found = 0;
+                        for (int s = 0; s < g_nss; s++) if (g_ss[s].rip == kr && !memcmp(g_ss[s].ret, rs, sizeof(rs))) { g_ss[s].count++; found = 1; break; }
+                        if (!found && g_nss < 16384) { g_ss[g_nss].rip = kr; memcpy(g_ss[g_nss].ret, rs, sizeof(rs)); g_ss[g_nss].count = 1; g_nss++; }
+                    }
+                }
+            }
+            ResumeThread(ht);
+        }
+        iter++;
+        if (GetTickCount64() - t_last > 6000) { ss_dump(1); kept = 0; t_last = GetTickCount64(); }
+        Sleep(0);
+    }
+    CloseHandle(ht);
+    return 0;
+}
+static void sampler_start(DWORD tid) {
+    g_game_tid = tid; g_sampling_stop = 0;
+    HANDLE th = CreateThread(NULL, 0, sampler_thread, (LPVOID)(uintptr_t)tid, 0, NULL);
+    if (th) CloseHandle(th);
 }
 
 static void snap_now(uint64_t n, uint32_t seq) {
@@ -351,7 +454,7 @@ static void hook_tick(void *self, float dt, unsigned char idle) {
     pretick(n);
     g_orig_tick(self, dt, idle);
     posttick(n);
-    if (n == 1) logf_("first tick ok");
+    if (n == 1) { g_game_tid = GetCurrentThreadId(); logf_("first tick ok tid=%lu", (unsigned long)g_game_tid); if (g_want_sample) sampler_start(g_game_tid); }
 }
 
 static void *find_game_engine(void) {
@@ -427,6 +530,7 @@ static DWORD WINAPI init_thread(LPVOID param) {
     int hook_ok = 1;
     if (GetEnvironmentVariableW(L"TMW_EXPORT_HOOK_TICK", env, 64) > 0 && env[0] == L'0') hook_ok = 0;
     if (GetEnvironmentVariableW(L"TMW_EXPORT_PATCHED", env, 64) > 0 && env[0] == L'1') g_patched = 1;
+    if (GetEnvironmentVariableW(L"TMW_STACK_SAMPLE", env, 64) > 0 && env[0] == L'1') g_want_sample = 1;
 
     uint64_t t0 = GetTickCount64();
     while (!reflection_init()) {
@@ -448,6 +552,7 @@ static DWORD WINAPI init_thread(LPVOID param) {
     }
     if (!install_hook(engine)) { logf_("hook install failed"); return 0; }
     if (g_snap_at_ms_set) g_snap_at_ms = GetTickCount64() + g_snap_delay_ms;
+    { wchar_t ne[16]; if (g_patched && !(GetEnvironmentVariableW(L"TMW_NIAGARA_STUB", ne, 16) > 0 && ne[0] == L'0')) stub_niagara_gpu(); }
     logf_("hook installed at tick %llu (waiting for ticks)", (unsigned long long)g_tick_no);
     KillTimer(NULL, 0);
     return 0;
