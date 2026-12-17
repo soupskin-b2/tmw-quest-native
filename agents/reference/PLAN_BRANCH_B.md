@@ -1,7 +1,7 @@
 # Branch B (hybrid) plan going forward
 
 Consolidated from `sessions/05_.../HANDOFF.md` (work order), `reference/STATE_CONTRACT.md` v0.1 (contract, hook
-points, frame loop, parity rules; reviewed with Neon), `sessions/06_.../B1_RESULTS.md` + `SESSION.md`
+points, frame loop, parity rules; reviewed with Neon), `sessions/06_.../B1_RESULTS.md` + `SESSION.md` + `HANDOFF.md` (current pickup doc)
 (measurements, fixes, open items). Keep this page current when a stage closes or the order changes.
 
 ## Goal

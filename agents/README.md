@@ -6,8 +6,11 @@ and the reference pages that stay true across sessions. Project code and evidenc
 
 ## Start here
 
-**Current handoff: `sessions/05_2026-12-16_quick-smart/HANDOFF.md`** (Branch B, the hybrid, approved by the user
-2026-12-16; DeepSeek has full control from B.1 onwards). Findings so far: `sessions/05_2026-12-16_quick-smart/B1_FINDINGS.md`.
+**Current handoff: `sessions/06_2026-12-16_deepseek-v4.1-flash-1214/HANDOFF.md`** (session 06, [deepseek 1214],
+paused 2026-12-17 for pickup by quick: Stage 3 done on PC — GDExtension bridge, full scene driver, truth parity green,
+committed; B2 on Quest: flat state loop works, XR bridge built and PC-verified, Quest VR path streaming snapshots —
+open items and the advisor review are in the handoff). Earlier: `sessions/05_2026-12-16_quick-smart/HANDOFF.md` (work
+order for Branch B, approved by the user 2026-12-16) + `B1_FINDINGS.md`. Session 06 log: `sessions/06_2026-12-16_deepseek-v4.1-flash-1214/SESSION.md`.
 D1 results (why Branch B): `sessions/04_2026-12-16_deepseek-v4.1-flash-1214/RESULTS.md`.
 
 Before you touch the headset, read `reference/DEVICE.md`. For what each script does, read `reference/TOOLS.md`. Branch B plan going forward (consolidated, current): `reference/PLAN_BRANCH_B.md`; per-frame state contract: `reference/STATE_CONTRACT.md`.
@@ -21,11 +24,12 @@ Before you touch the headset, read `reference/DEVICE.md`. For what each script d
 | 03 | `sessions/03_2026-12-16_quick-smart/` | [quick], AWS Quick, Smart mode | 12-16 05:00-09:30 | Direction and budget, DXVK hooks and profiler, headless probes, FEX CPU profiler, native-replacement prototype, plan with gates, D1 handoff |
 | 04 | `sessions/04_2026-12-16_deepseek-v4.1-flash-1214/` | [deepseek 1214], DeepSeek V4.1 Flash 1214 | 12-16 09:29-10:51 | D1 measured: GameThread 6.8 ms/frame at 72 fps (t.MaxFPS in Engine.ini was dead, cap moved to GameUserSettings FrameRateLimit), RenderThread 18.2/15.0 ms/frame (GPU still 27 ms with vsonly), GPU sp100 282 ms / vsonly floor 75.4 ms, multiview ceiling 22 ms, FEX settings no win |
 | 05 | `sessions/05_2026-12-16_quick-smart/` | [quick], AWS Quick, Smart mode | 12-16 10:57-11:22 | Gates read (A out, B approved by the user); B.1 started on the PC: -nullrhi stops FX/some animation; forced-on mode (null RHI + CanEverRender patched in memory) runs crash-free on the menu; handoff of Branch B to DeepSeek |
+| 06 | `sessions/06_2026-12-16_deepseek-v4.1-flash-1214/` | [deepseek 1214], DeepSeek V4.1 Flash 1214 | 12-16 ~11:45 to 12-17 02:25 | Branch B: B.1 on PC (nullrhi_render, Niagara cvar fix), STATE_CONTRACT + exporter (`hybrid/tmw_export.c`, static+TCP, feedback, slot), Stage 3 Godot GDExtension (`tmw_state_bridge`, `tmw_state_model/scene.gd`, boot hook) + truth parity vs normal renderer green on PC (0.97-0.978, ceiling 0.9895); B2 Quest: flat state loop over TCP works end to end, XR bridge tmwxr <-> exporter <-> Godot (poses/profile/actions/haptics, PC-verified), Quest VR path via tmwxr streams snapshots; `HANDOFF.md` (pickup doc, includes the advisor section) |
 
 ## Conventions
 
 - **One folder per session**: `sessions/NN_YYYY-MM-DD_<agent>-<model>/`, NN counting up across all sessions (so
-  several sessions on one date stay in order). Create yours when you start; the next free number is 04.
+  several sessions on one date stay in order). Create yours when you start; the next free number is 07.
 - **Every session folder has a `SESSION.md`**: agent and model, start/end time, what was done (with commit
   hashes), results, and what was left open. Write it as you go, not only at the end.
 - **`HANDOFF.md`** only when you hand work to someone else: the task, the exact steps, stop conditions, and how

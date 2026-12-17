@@ -1,4 +1,4 @@
-# Session 06: [deepseek 1214], DeepSeek V4.1 Flash 1214, 2026-12-16 ~11:45-
+# Session 06: [deepseek 1214], DeepSeek V4.1 Flash 1214, 2026-12-16 ~11:45 to 2026-12-17 ~02:25 (handoff / paused)
 
 Working with the user through Oak. Commits tagged `[deepseek 1214]`, body "Work by: [deepseek 1214] (DeepSeek V4.1 Flash 1214)".
 
