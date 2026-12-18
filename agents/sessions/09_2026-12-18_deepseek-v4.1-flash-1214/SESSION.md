@@ -489,3 +489,11 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
 - Note: the repo copy godot_hybrid/project/assets/materials/ue_gen_materials.json (54 KB) is NOT what the device pck has
   (26 MB) - the device pck was built from a fuller data set; keep that in mind for any tool that reads the repo copy.
 - PCK dirs on device are encrypted (flags 0x2 PACK_DIR_ENCRYPTED) - cannot extract files from the pck by parsing.
+
+### HEAP CUT #1 implemented: compact _ue_gen registry (godot_hybrid 8f39d75 + 8815139, APK 04:48)
+- After JSON.parse_string: preshader blob -> PackedByteArray, cb3 -> PackedFloat32Array, 1-element value arrays -> float
+  (evaluator accepts scalars), and drop value keys not referenced by the preshader params list (values 338 -> ~47 keys per
+  MI; dropped 467,064 entries; single 474,467). 
+- Result app alone sp25 (run s9_mem12): static 744.7 -> 571.7 MB (-173 MB, peak 577.0), vram unchanged 1581.6, perf line
+  identical (dc 1360, tris 747,864, fps 72, proc_ms 9.87 vs 10.35), 0 script errors. _ue_gen_reg_post_compact static 363.0
+  (with the 100 MB text alive) -> 258.9 after return (was 192.1 pre-read -> 351.1 before).
