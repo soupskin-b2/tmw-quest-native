@@ -241,3 +241,22 @@ So the post chain is ~3.8 ms, not ~2 ms: the fused VRS tonemap draw alone is 3.0
 1.0 ms was only the VRS-vs-non-VRS difference because the non-VRS path does an equivalent tonemap in the per-view loop).
 "Render Opaque + Transparent" (19.98 ms) has no finer engine timestamps (mobile renderer has only the RT-level scope);
 splitting it needs engine-side labels (C++ fork change / rebuild) or the A/B experiments already done.
+
+## Fused mv VRS tonemap draw decomposition (3.03 ms at sp100+fov2; compile-time A/B defines in ue5_tonemap_hdr.glslfrag)
+A/B flags added in ue5_postprocess_compositor.gd (godot_hybrid 19de0e2, 3324c61, 36da0ed, 3f1efb5, + mediump/vbpow/fix):
+| variant | TMW_after_vb (fused tonemap draw) ms | delta | VrApi App ms |
+|---|---:|---:|---:|
+| base | 3.03 | | 21.42 |
+| --tm-nohfog (hfog block removed) | 1.92 | -1.11 | 20.43 |
+| --tm-hfog-fast (always bilinear hfog; slow branch dead) | 1.99 | -1.04 | 20.54 |
+| --tm-hfog-gather (1 textureGather instead of 4 texelFetch for the depth test) | 3.06 | 0 | 21.46 |
+| --tm-hfog-nodepth (slow branch uses dmax instead of fetching full-res depth) | 2.57 | -0.46 | 20.98 |
+| --tm-hfog-mp (mediump weight math in the slow branch) | 2.60 | -0.43 | 21.05 |
+| --tm-nolut (LUT sample -> lin*1.05) | 2.80 | -0.23 | 21.22 |
+| --tm-noblur (no periphery blur composite) | 2.79 | -0.24 | 21.23 |
+| --tm-nodither (tri=0) | 2.88 | -0.15 | 21.34 |
+| --tm-novbpow (skip display-linearization pow block) | 2.91 | -0.12 | 21.40 |
+Breakdown: hfog bilateral slow branch ~1.04 ms (full-res depth texelFetch ~0.46 + weight math/4 hfog fetches ~0.58; mediump
+saves 0.43), hfog fast bilinear sample 0.07, LUT 0.23, vb composite 0.24, vb pow 0.12, dither ~0.15, remainder ~1.2-1.4
+(scene R11G11B10F fetch 4B/px + bloom sample + tonemap math + RGBA8 write: bandwidth). textureGather gave nothing on Adreno.
+--tm-hfog-mp is a conservative-lossy candidate win (-0.43 ms tonemap, -0.37 ms App) that still needs a quest-snap pixel diff.
