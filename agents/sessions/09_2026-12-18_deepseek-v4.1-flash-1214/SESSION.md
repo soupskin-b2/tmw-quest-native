@@ -309,3 +309,10 @@ are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md)
   arrived and the freed-node path was not exercised. The UE-start stall has now been seen at s9_vr15, vr32, vr37, co_vr4
   (random, retry usually works) - worth its own look (FEX/wine startup hang before the first tick).
 - stay_on_while_plugged_in restored to 0 after the soaks.
+
+### s9_co_vr5: freed-node fix verified under state churn
+- app + UE VR norender 150 s: 9 state frames applied (frame 1/2: 1335/1336 nodes; frame 3: 1486 nodes + 739 despawns;
+  frame 9: 824 nodes, 2225 despawned) -> **0 SCRIPT ERROR** (the soak2 crash point was the despawn/freed-node path).
+- App 70-72 fps, App 11.2 ms; UE side died again at 00:18:17 (app.amphora + wine "has died: fg +1 TOP", ~1.5 min in) -
+  the same system die-off as soak1/soak2 in the coexist setup. The 10-min soak is blocked on that (needs full-tag
+  logcat next run to see what kills the batch: lmkd/psimon/systemui crash cascade), not on the app any more.
