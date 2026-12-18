@@ -16,7 +16,7 @@ ASSET_KINDS = {1: "SM", 2: "SK", 3: "MAT", 4: "TEX", 5: "NIA", 6: "MPC", 7: "RT"
 
 
 def parse(path):
-    b = open(path, "rb").read()
+    b = path if isinstance(path, (bytes, bytearray, memoryview)) else open(path, "rb").read()
     magic, ver, flags, nsec, frame_id, gframe, wt, rt, dt, total, crc, pad = struct.unpack_from(HDR, b, 0)
     assert magic == 0x53574D54, hex(magic)
     secs = {}

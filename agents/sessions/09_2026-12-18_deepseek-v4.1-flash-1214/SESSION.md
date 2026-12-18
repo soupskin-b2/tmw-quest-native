@@ -95,3 +95,48 @@ a full plan to the final goal and to consult the advisor.
   UE render; no tmwxr frame pacing (UE tick limiter governs: 30-55/s with the app, 66-68/s alone).
 - Still to verify for B3/B4: that UE's game camera / hand rigs actually move with the bridge poses (snapshot views vs
   app XR pose), input actually drives gameplay (needs a controller press or a synthetic feedback injection), haptics.
+
+### B3/B4 verification - VR game mode + synthetic feedback harness (xr_inject.py)
+- ROOT CAUSE of "hands don't track": the VR launch needs the launch option `-vr XRSystem` (two command-line tokens; the
+  game searches the command line string for `-vr XRSystem`, code at exe rva 0x49e9160; the string sits at rva 0x6f81890,
+  also mentioned in community posts). With only `-vr` the process runs the FLAT-screen player (BP_DefaultGameModeFS +
+  BP_PlayerFS, with an OpenXR session and 6 fps stereo rendering): every earlier "VR" run (q25, bench_vr, s9_vr1-5) was
+  in FS gameplay mode. Patched scripts/quest_hybrid.sh + scripts/bench_vr.sh to `-dx11 -vr XRSystem -windowed ...`.
+  Result in the snapshots (comps 4506 -> 7327): BP_DefaultGameModeVR_C, BP_PlayerControllerVR_C, BP_PlayerVR_C (VR
+  Replicated Camera, Left/Right Grip Motion Controller, MenuModePostProcess, SceneCaptureComponentCube) and hand actors
+  VRHandLeftActor/VRHandRightActor (SkeletalMesh, Interactor, DistInteractorComponent, OverlapInteractor, Arrow,
+  LookAtPlayer, Widget_Debug, PhysicsConstraintComponent, BP_VRHandCraneActor).
+  A `?game=/Game/Core/GameModes/BP_DefaultGameModeVR.BP_DefaultGameModeVR_C` suffix in GameDefaultMap did NOT change the
+  game mode (still FS) - reverted (the URL option is ignored by the game's game-instance override).
+- tmwxr bug fixed: `xrGetActionStatePose` returned isActive=XR_FALSE always -> OpenXRInput's
+  GetControllerOrientationAndPositionForTime returns false -> VRExpansion GripMotionControllerComponent
+  (UMotionControllerComponent, PollControllerState -> IMotionController::GetControllerOrientationAndPosition ->
+  xrGetActionStatePose -> OpenXRHMD->GetPoseForTime(DeviceLocations[id])) never gets a pose. Now: pose actions
+  (type 4: *-grip-pose / *-aim-pose / *-palm-pose, hmd-*) are active while the bridge tracks that device
+  (tracking bit per hand/HMD).
+- scripts/pc/xr_inject.py (new): PC-side synthetic feedback client. `adb forward tcp:47101 tcp:47100`, connects to the
+  exporter's TCP stream, parses the 64-byte tcp header ([u32 magic,ver,flags,pad][u64 frame_id][u64 seq][u32 n][u32 total])
+  + snapshot blob via tmwsnap_dump.parse(bytes) (now accepts bytes), and sends TmwFeedbackPacket(s) as the Godot app
+  would ([u32 384][packet]; ctypes layout checked against the C struct: size 384, eyes 16, vw 160, hand_aim 168/216,
+  hand_grip 248/296, button_mask 328, axes 336, vis_count 368). Timeline (default mode, t=0 at steady stream): rest0
+  0-3 s, yaw sweep +-35 deg (Y-axis) 3-9 s, rest1, head position sweep (+-0.25/0.15/0.20 m) 12-18 s, rest2, hands 21-30 s
+  (left/right grip poses moving), rest3, buttons 33-43 s (RT, LT, right stick X/Y, left stick X, A, right grip), end.
+  `--mode pulses`: 0.5 s presses with rests. The harness waits for a steady stream (8 snapshots within 1.2 s, >=6 s after
+  the first) because UE stalls ~9.7 s after the first keyframe burst while the level loads (tmwxr FRAMELOOP: 73 ticks in
+  12.8 s at startup, then 30-35 ticks/s in VR mode vs 44-53 in FS mode).
+- Results (s9_vr12 whole timeline in VR mode; s9_vr10 same phase breakdown; s9_vr11 pulses):
+  * head yaw: injected +-35 deg -> POV yaw tracked exactly, -175 - injected (axis mirror): inj +35.0 -> -209.7,
+    inj -34.1 -> -143.5 (peaks +-35 within one 100 ms sample).
+  * head position: injected ranges (0.50, 0.30, 0.40) m -> POV range (41.9, 51.8, 30.0) cm = UE dX=-z, dY=+x, dZ=+y (cm).
+  * hands: hand-actor comps change in 70-91 of 81 hands-phase snapshots (and 0-3 in rest phases) -> hand rigs follow the
+    bridge grip poses.
+  * input: left stick X=-1 -> strafe ~350 cm/s (AddMovementInput via MW_PlayerVR::MoveRight); right stick X=1 -> snap
+    turn -175 -> -145 (30 deg, MW_PlayerVR::Turn Snap30); triggers / A / right grip: no visible snapshot effect in this
+    spot (no interactable in reach).
+  * anomaly: with 0.5 s stick pulses the player kept walking ~4.5 s after the first release (vr11: press 2.0-2.5 s ->
+    walked until ~7.0 s; second press 5.0-5.5 s changed heading, decel 6.6-7.2 s). After the snap turn the pawn slid
+    downhill (no input) until it stopped at (-9650,30026,-1981). Open: game locomotion design vs injected action-state
+    zero handling (OpenXRInput injects State.currentState each tick; needs a longer press/release test + BP check).
+  * root cause of a harness mis-read earlier: t0 was taken from the first snapshot instead of the steady stream, so the
+    yaw sweep fell into the startup stall (fixed: t0 = snap_times[-8]).
+- Commits: (this turn) scripts + tmwxr fix + docs.

@@ -80,7 +80,7 @@ $(printf '%b' "$TMWXR_EXTRA")"
 for kv in "${EXTRA_SET[@]}"; do case "$kv" in wine.env=*) XENV="$XENV
 ${kv#wine.env=}";; esac; done
 REST=(); for kv in "${EXTRA_SET[@]}"; do case "$kv" in wine.env=*) ;; *) REST+=("$kv");; esac; done
-bash "$ROOT/scripts/q.sh" start "$E" "TheMidnightWalk -dx11 -vr -windowed -ResX=1280 -ResY=720 -nosplash" \
+bash "$ROOT/scripts/q.sh" start "$E" "TheMidnightWalk -dx11 -vr XRSystem -windowed -ResX=1280 -ResY=720 -nosplash" \
   'wine.sync=wineserver' "wine.env=$XENV" "${REST[@]}" >/dev/null || { echo "[$tag] start failed"; exit 1; }
 BW="${BEGIN_WAIT:-150}"; i=0; until Q shell "grep -q xrBeginSession $XRD/tmwxr.log 2>/dev/null" || [ $i -gt "$BW" ]; do sleep 1; i=$((i+1)); done
 [ $i -gt "$BW" ] && echo "[$tag] no xrBeginSession after ${BW}s"

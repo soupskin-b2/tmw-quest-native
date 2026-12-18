@@ -111,62 +111,24 @@ section 4) is the fallback when G2 fails.
 **Progress (session 09)**: B1 root cause found and fixed for dev: the VR launch is its own Amphora prefix
 (10b7b3cacdbb) without the flat prefix's `GameDefaultMap` override and `Slot01.sav`; copying both in makes the VR
 process boot the Spark gameplay world (alive=4163 levels=9). B2 probe works: `TMW_VR_NORENDER=1` (exporter) keeps
-`FViewport::bIsGameRenderingEnabled` 0 in VR mode -> 66-68 ticks/s (was ~6), 0 xrEndFrame. With the bridge: every tick
+`FViewport::bIsGameRenderingEnabled` 0 in VR mode -> 66-68 ticks/s (was ~6), 0 xrEndFrame. Per tick:
 `xrLocateSpace` x7 (UpdateDeviceLocations <- bridge poses), `xrSyncActions` x2 (input plugin), `xrPollEvent` x1;
 `xrWaitFrame`/`xrLocateViews` only the initial pair because `bShouldWait` stays false without `OnBeginRendering_GameThread`
-(no render) - so poses/actions are live, no tmwxr pacing yet. B3 first light: app (hybrid, foreground) + UE VR norender
-app-first: TCP connected, state ~8 Hz, feedback flowing, app 72 fps proc 11.5-11.9 ms, `xr bridge: attached tracking=7`.
-Memory is tight: the full port app (`com.local.themidnightwalk`) gets the wine session LMK-killed at startup; the hybrid
-app coexists (MemFree 0.3-0.5 GB). Next: verify UE camera/hand rigs follow the bridge poses, input drives gameplay
-(controller press or synthetic feedback), haptics, then B5 pacing (`bShouldWait`/FrameTick) and B6 lifecycle.
-The shipping form is VR mode: Godot owns the real OpenXR session; UE runs VR with our headless runtime tmwxr as its
-pose/action source. Flat mode (`-nohmd` + patched save + launcher patches) is only the test harness. Today: the UE VR
-process boots into the `MainMenu` world and renders for real under Turnip, so with Godot rendering too it starves; the
-XR feedback loop has never been verified live on the Quest. (VR-mode facts: `reference/TOOLS.md` "Hybrid (Branch B),
-Quest (B2)"; session 06 HANDOFF.)
-- **B1 MainMenu -> gameplay world in the VR process.** Why does VR boot MainMenu while flat (-nohmd) resumes the
-  checkpoint save? First checks (advisor 9): (a) did the VR launch push the same `Engine.ini` (`GameDefaultMap`) and
-  `Slot01.sav` into the same Wine prefix path as the flat path? (b) VR-only boot redirect: grep the game's scripts and
-  blueprints for `IsHeadMountedDisplayEnabled` / `OpenLevel` / `MainMenu` (VR titles often force an HMD
-  calibration/comfort/title flow). Route: for shipping and B3/B4 validation **drive the real MainMenu via tmwxr
-  OpenXR actions** (aim ray + trigger on the 3D widget, or thumbstick + A); bypassing the menu with
-  `GameDefaultMap`/`Exec("open")` risks skipping VR height/seated calibration, save-slot selection, VR comfort flags
-  and progression state - keep that as a dev fast-path for benchmarks only. Acceptance: the VR process reaches the
-  Potboy Valley gameplay world at the save checkpoint and streams snapshots.
-- **B2 UE's VR path with zero render cost.** Advisor 9: UE 5.3's OpenXRHMD does NOT work with `-nullrhi` out of the
-  box (`FOpenXRHMDModule::CreateGraphicsBinding` checks `GDynamicRHI->GetInterfaceType()` for D3D11/D3D12/Vulkan/GL
-  and fails on Null; no `XR_MND_headless` path) - do not patch OpenXRHMD onto nullrhi. Probe 1 (< 30 min): real
-  `-dx11 -vr` + tmwxr (`TMWXR_RES=64x64`) + `FViewport::bIsGameRenderingEnabled = 0` (the exporter already keeps this
-  0 in flat mode) + `UWorld::UpdateLevelStreaming()` + `r.PSOPrecaching=0`, `r.ShaderPipelineCache.Enabled=0`,
-  `fx.Niagara.Batcher.TickFlush.Mode=2`. It keeps a genuine D3D11 binding and the Slate RHI alive (UMG CachedGeometry
-  + VR menu input should work) while `bIsGameRenderingEnabled = 0` skips `UGameViewportClient::Draw` and
-  `FDeferredShadingSceneRenderer` (zero scene GPU / RenderThread cost). Probe checks: (i) does `FOpenXRHMD::
-  OnStartGameFrame` still poll events / sync actions / locate spaces when Present never runs (deadlock on a render
-  thread xrEndFrame fence -> PresentBridge no-op or unblocking xrWaitFrame inside tmwxr); (ii) DXVK VRAM/PSS from UE
-  PostLoad texture/VB uploads (`r.Streaming.PoolSize=16`, `r.TextureStreaming=1`). Production zero-VRAM upgrade if
-  Probe 1 DXVK VRAM > ~250 MB: `TMW_NULL_DEVICE=1` in the custom DXVK (dummy ID3D11Texture2D/ID3D11Buffer handles, no
-  Vulkan memory, no SPIR-V) + `bIsGameRenderingEnabled = 0`. `TMWXR_RES=320x336` is never shipped.
-  Acceptance: VR session active, UE GPU time ~0, GameThread unaffected by rendering, VRAM bounded.
-- **B3 Verify the XR feedback loop live on Quest**: live head pose in snapshots, tmwxr `xr bridge: attached ...
-  tracking=7`, `xrLocateViews(bridge)` = Godot's XR pose, buttons/axes -> UE Enhanced Input actions, haptics ->
-  `SEC_HAPTICS` -> Godot pulse, vis ids -> LastRenderTime; launch order: make it order-independent (Godot listens on
-  127.0.0.1 with SO_REUSEADDR/TCP_NODELAY and tmw_export.dll reconnects asynchronously every 250 ms, never blocking
-  the GameThread on connect, or vice versa); verify the launch script does not suspend the Wine activity when Godot
-  takes foreground.
-- **B6 Process lifecycle (new, advisor 9)**: Android 14 demotes an unbound background Amphora into restricted cpusets
-  and can freeze its threads after 10-60 s with the Godot app foreground (LMK risk at 470 MB free RAM): expose a
-  lightweight Android Service in Amphora and have the foreground Godot app bind it with `BIND_AUTO_CREATE |
-  BIND_IMPORTANT`; check `/proc/<ue_pid>/cgroup` + `oom_score_adj` while Godot is foreground. Headset sleep/remove:
-  Godot's OpenXR session suspends -> UE must enter `TMW_FLAG_PAUSED` instead of running into hazards or breaking the
-  TCP loop; `FDefaultGameMoviePlayer` must not flip `bIsGameRenderingEnabled` back to 1 mid-load. Packaging: how
-  Amphora + Godot launch, bind and recover from a crash without adb.
-- **B4 Input drives gameplay**: walk / look / interact from the controllers inside the VR loop; UE streams levels as
-  the player moves; save, pause and menu flows work.
-- **B5 Frame-loop contract**: `XR_FB_space_warp` disabled, layer pose == rendered pose, state rate and frame times
-  recorded at 72 fps.
-Acceptance: a person puts on the headset, starts the game in the proper order, sees the checkpoint world rendered by
-Godot in VR and plays it with the controllers while UE is the authority.
-
+(no render) - poses/actions are live, no tmwxr pacing yet.
+**VR game mode found (B3/B4, session 09)**: the VR launch needs the launch option `-vr XRSystem` (the game searches its
+command line for that substring); with only `-vr` the process ran the flat-screen player (BP_DefaultGameModeFS /
+BP_PlayerFS) - all earlier "VR" runs were FS gameplay. With `-vr XRSystem`: BP_DefaultGameModeVR_C, BP_PlayerControllerVR_C,
+BP_PlayerVR_C + VRHandLeft/RightActor. tmwxr `xrGetActionStatePose` fixed (isActive was always false -> VRExpansion
+GripMotionControllerComponent got no pose). `scripts/pc/xr_inject.py` (PC synthetic feedback client over the exporter TCP
+via `adb forward`) verified in the VR mode process (s9_vr12): head yaw +-35 deg -> POV yaw -175 - injected (exact,
+peaks +-35); head position (0.50,0.30,0.40) m -> POV (41.9,51.8,30.0) cm (dX=-z, dY=+x, dZ=+y); hand actor comps move in
+70-91 of 81 hands-phase snapshots only; left stick X=-1 -> strafe 350 cm/s; right stick X=1 -> 30 deg snap turn
+(-175 -> -145, MW_PlayerVR::Turn Snap30). Open: 0.5 s stick pulses keep the player walking ~4.5 s after release (game
+locomotion design vs action-state zero handling); triggers/A/RG had no visible effect in this spot; haptics not tested yet.
+App (hybrid Godot) + UE VR norender app-first coexist also works: TCP connected, state ~8 Hz, feedback, app 72 fps proc
+11.5-11.9 ms, bridge tracking=7 (memory tight: full port app gets the wine session LMK-killed at startup; hybrid app
+coexists with MemFree 0.3-0.5 GB). Next: input stick-release question, haptics, then B5 pacing (bShouldWait/FrameTick),
+B6 lifecycle.
 ### Phase C - UE GameThread cost on Quest / Gate G2
 - Run in **VR mode once B2 works** (BP_PlayerVR ticks hand rigs, XR polling and interaction rays that BP_PlayerFS
   does not); flat-mode numbers only as a baseline delta.

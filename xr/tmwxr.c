@@ -961,7 +961,19 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_GetActionStateVector2f(XrSession h, cons
     s->isActive = (live && hand >= 0 && (st.tracking & (2u << hand))) ? XR_TRUE : XR_FALSE;
     return XR_SUCCESS;
 }
-static XRAPI_ATTR XrResult XRAPI_CALL x_GetActionStatePose(XrSession h, const XrActionStateGetInfo *g, XrActionStatePose *s) { (void)h; (void)g; s->isActive = XR_FALSE; return XR_SUCCESS; }
+static XRAPI_ATTR XrResult XRAPI_CALL x_GetActionStatePose(XrSession h, const XrActionStateGetInfo *g, XrActionStatePose *s) {
+    (void)h;
+    const Action *a = (const Action *)g->action;
+    TmwXrBridgeState st; int live = xb_read(&st);
+    XrBool32 act = XR_FALSE;
+    if (live && a && a->type == 4) {   /* pose input action: active while the bridge tracks that device */
+        int hand = ts_hand_of(a->name);
+        if (strstr(a->name, "hmd")) act = (st.tracking & 1) ? XR_TRUE : XR_FALSE;
+        else if (hand >= 0) act = (st.tracking & (2u << hand)) ? XR_TRUE : XR_FALSE;
+    }
+    s->isActive = act;
+    return XR_SUCCESS;
+}
 static XRAPI_ATTR XrResult XRAPI_CALL x_EnumerateBoundSourcesForAction(XrSession h, const XrBoundSourcesForActionEnumerateInfo *i, uint32_t cap, uint32_t *cnt, XrPath *p) {
     (void)h; (void)i; (void)cap; (void)p; *cnt = 0; return XR_SUCCESS;
 }

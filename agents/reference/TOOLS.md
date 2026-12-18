@@ -99,7 +99,15 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
   the /sdcard file write cost 9-19 ms per snapshot on Quest), `TMW_RDBENCH=1` (log the cost of one readable-range table
   rebuild at init: 4.9 ms PC, 530 ranges). A snapshot that trips an access violation in `snap_write` is now caught by the
   vectored handler, skipped, and the next snapshot is forced to be a keyframe (log line `guard: snapshot N aborted ...`).
-- `python scripts/pc/tmwsnap_dump.py <file.tmwsnap>`: dumps header/sections/levels of a snapshot. Continuous runs with a
+- `python scripts/pc/xr_inject.py --port 47101 --secs 46 [--mode pulses] [--out x.json]` (session 09): synthetic XR
+  feedback client = acts as the Godot app on the exporter TCP stream (needs `adb forward tcp:47101 tcp:47100` and a UE VR
+  run: `VR=1 TMWXR_RES=320x336 LINGER_S=112 bash scripts/quest_hybrid.sh <tag> tick:0 220 TMW_TCP_PORT=47100
+  TMW_SNAP_MS=100 TMW_VR_NORENDER=1`). Sends TmwFeedbackPacket (head/hand poses, buttons, axes; scripted yaw sweep,
+  position sweep, hand motion, sticks/triggers/buttons) and logs each snapshot's POV (pos/yaw), injected state and the
+  changed entities + a per-phase summary. Timeline starts at the first steady stream window (8 snaps within 1.2 s, >=6 s
+  after the first snapshot; UE stalls ~9.7 s after the first burst while loading). Prints per-phase POV ranges (cm) and
+  the top changed entities with component paths. `--mode pulses` = 0.5 s stick/turn/menu/RT/A presses.
+- `python scripts/pc/tmwsnap_dump.py <file.tmwsnap>`: dumps header/sections/levels of a snapshot (also `parse(bytes)`). Continuous runs with a
   shm/TCP transport write no snapshot files unless `TMW_SNAP_FILES=1`.
 - `python scripts/pc/parity_truth.py <truth.tmwsnap> <got.tmwsnap> [--tag T] [--out DIR] [--max-list N]` (or
   `--selftest`): parity framework L1 (reference/PARITY_FRAMEWORK.md): numeric per-component comparison of two keyframe
@@ -155,6 +163,12 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
 - `tmw_launch.exe` options: `--no-patch`, `--no-inject`, `--inject <dll>`, `--desktop <name>`, `--xr-json <path>`,
   `--xr-log <path>` (set `XR_RUNTIME_JSON`/`TMWXR_LOG` in the launcher's own env block for children; needed on
   Quest where `XR_*` from wine.env vanish), `-- <exe> [args]`.
+- VR gameplay needs the launch args `-vr XRSystem` (session 09): the game looks for the substring `-vr XRSystem` in its
+  command line (exe rva 0x49e9160). With only `-vr` it runs the flat-screen player (BP_DefaultGameModeFS / BP_PlayerFS)
+  inside an OpenXR session; with `-vr XRSystem` it spawns BP_DefaultGameModeVR_C / BP_PlayerControllerVR_C / BP_PlayerVR_C
+  + VRHandLeft/RightActor (comps 4506 -> 7327). A `?game=...BP_DefaultGameModeVR_C` suffix in GameDefaultMap is ignored.
+  `tmwxr` xrGetActionStatePose reports pose actions active while the bridge tracks the device (needed for
+  VRExpansion's GripMotionControllerComponent pose polling).
 - `tmw_export.cfg` (NAME=VALUE lines next to `tmw_export.dll`): the exporter reads it at init for any variable not
   already set (`TMW_EXPORT_LOG`, `TMW_TCP_PORT`, `TMW_SNAP_MS`, `TMW_SNAP_PATH`, ...). `TMW_EXPORT_NO_VEH=1` skips
   the VEH. Unpatched (VR) mode: world search every `TMW_WORLD_EVERY` ticks (default 5), `world_usable` validated.
