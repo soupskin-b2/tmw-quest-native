@@ -49,3 +49,10 @@ opt-out `--no-decal-dynloop`, -0.42 ms, identical math), `e = min(e, 16)` clamp 
 Opt-in only (off by default, no review needed): `--vtx-fog`, `--decal-max-lights=N`, `--drop-wpos-varying`,
 `--ue-light-dead-sr`, `--ue-light-dead-lf`, `--debug-*` / `--tm-*` / `--mat-fp16` / `--decal-diag=*` /
 `--easyfog-diag=*` diagnostic switches.
+
+## Re-audit 2026-12-18 14:00 (occlusion-ON base, sp100+fov2, Potboy Valley; default App 16.55-16.58 ms)
+
+Turning each default off, one at a time: `--no-light-fp16` 16.95 (+0.40 -> still useful), `--no-fp16-varyings` 16.69
+(+0.13 weak), `--no-gdf-vertex` 16.55 (0), `--no-post-fp16` 16.58 (0), `--no-fast-sphere-spec` 16.60 (0),
+`--no-fast-easyfog` 16.52 (0). L-05, L-06, L-09, L-15 are candidates to drop (no measurable gain any more in this
+section); re-test in Monster Encounter before flipping the defaults to lossless.

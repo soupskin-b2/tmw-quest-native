@@ -420,3 +420,23 @@ Queues: coexist UE+app run attempts (s9_co_occ512/b) did not get UE state frames
 "waiting for GameEngine: objs=29659" before the 171 s window ended (host app had a 200 s start due to a lingering
 permission dialog from another app; also learned that a /sdcard argv passed to bash.exe by QuestQueue gets MSYS
 path-converted, so qpull.sh takes bare names).
+
+### Audit of default-on lossy flags with occlusion ON (session 09, 12-18 ~13:45-14:00, sp100+fov2, PV)
+
+Default build now: App 16.55-16.58 ms (s9_occ_def 16.58, s9_occ_def2 16.52). One flag added per run:
+
+| run | flag | App med | vs default |
+|---|---|---:|---:|
+| s9_a_nolightfp16 | --no-light-fp16 | 16.95 | +0.40 (default still helps) |
+| s9_a_nofp16v | --no-fp16-varyings | 16.69 | +0.13 (weak) |
+| s9_a_nogdfv | --no-gdf-vertex | 16.55 | 0 |
+| s9_a_nopostfp16 | --no-post-fp16 | 16.58 | 0 |
+| s9_a_nofastspec | --no-fast-sphere-spec | 16.60 | 0 |
+| s9_a_nofastef | --no-fast-easyfog | 16.52 | 0 |
+
+=> L-15 (gdf-vertex), L-06/-post-fp16 (TMW_POST_FP16), L-05 (fast-sphere-spec), L-09 (fast-easyfog) show no measurable
+gain any more at sp100 PV with occlusion on: candidates to drop from the lossy list after a re-test in Monster
+Encounter (keep for now). All six opt-out flags verified present in the code.
+Coexist note: the sp100 + UE attempts died in a VR system restart at 13:18:30 (ocms/horizon/systemui/keepalive/
+app.amphora and the Godot app all "has died" within 1 s, VrApi Free=683-708 MB just before) - memory/VR-shell
+instability when UE loads next to the sp100 app; coexist re-test needs memory headroom.
