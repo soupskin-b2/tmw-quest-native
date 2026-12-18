@@ -392,3 +392,13 @@ crash recovery, keep-awake for unattended device tests (stay_on_while_plugged_in
   raster ~4.3 + material fragment shading ~8.9 = 21.4 ms. Target <= 12.5 -> ~9 ms to cut.
 - User decisions (this message): sp100 non-negotiable (1680x1760/eye, 72 Hz, no reprojection); cut the app native heap
   first for the soak blocker; stick-zero = known issue for now; use the swarm for bulk work after design/structure.
+
+### Advisor 10 (neon, in-app chat 6ff762dd86cb6196, Neon High) on the GPU optimization + foveation A/B
+- prompt10.txt (breakdown + questions) sent after the user closed their Brave so the logged-in profile could be launched on
+  the hidden desktop with --remote-debugging-port=9333 (the temp brave_profile is signed out = flash-lite only). First
+  attempt: "I encountered an error"; second: "having a hard time fulfilling"; third (same chat): full answer -> saved
+  agents/sessions/09_.../advisor_resp10.txt, summary in agents/reference/GPU_BREAKDOWN.md.
+- Ran its first probe: foveation 0 vs 2 at sp100: fov0 25.01 ms (36 fps) vs fov2 21.42 (42) -> fov2 saves 3.6 ms (>= 2 ms
+  threshold -> FDM is on the main pass; not the missing-3-4ms case the advisor warned about).
+- Next probes from advisor 10: render-pass table/timestamps, 4-way split of the transparent set, in-place shader-family
+  cost table (needs --override-shader-family / hide-by-node hooks), depth prepass A/B + VRAM format dump, ue_lod.gd audit.

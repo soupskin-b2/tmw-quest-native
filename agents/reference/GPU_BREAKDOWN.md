@@ -19,6 +19,7 @@ TMW_QUEST_PERF (frame averages, not the TMW_DBG listing counts).
 | s9_ggpu2_idrender | --debug-id-render (unshaded flat colours, post/fog/AA off) | 10.56 | 72 (GPU% .87) | 1360 | 747,864 |
 | s9_ggpu2_id_hgeom | --debug-id-render + --debug-hide-shader=mesh: (floor without post) | 2.73 | 72 (GPU% .28) | 0 | 0 |
 | s9_ggpu2_id_sp25 | --debug-id-render at sp25 | 6.50 | 72-73 (GPU% .56) | 1360 | 747,864 |
+| s9_ggpu2_fov0 | --xr-foveation=0 at sp100 | 25.01 | 36 | 1360 | 747,864 |
 
 Live hooks: boot_controller.gd now honors the breakdown flags from tmw_extra_args (`_has_flag`, `_detect_arg`) and calls
 `_debug_hide_pass()` once ~2 s after scene up in live mode (`TMW_LIVE_DEBUG: applying breakdown flags`, then
@@ -75,3 +76,37 @@ APK 01:15:00.
   5.2 ms of it.
 - Raster 4.3 ms + vertex/draw 3.5 ms: LOD choice (LOD0..6 chains exist), draw-call merging / instancing, overdraw.
 - Post 1.95 ms (VRS tonemap 1.0) and floor 2.73 ms: last.
+
+## Foveation A/B (advisor 10 probe): fov0 25.01 vs fov2 21.42 -> **fov2 saves 3.6 ms** (14%). Advisor: if fov2 saved < 2 ms the FDM
+would not be on the main 3D pass; 3.6 ms >= 2 ms -> FDM is attached to the main shading pass (the VRS tonemap 1.0 ms is on top).
+
+## Advisor 10 (Gemini Neon High, 2026-12-18, full text agents/sessions/09_.../advisor_resp10.txt) - summary
+- Not one bucket: must attack floor+post (4.68 -> -1.5..-2.5), transparent+shading (~8.9 -> -4..-5), geometry fixed+raster
+  (~7.8 -> -2.5..-3.5) together.
+- Biggest lever: tile-memory/overdraw hygiene + confirm FDM on main pass; biggest trap: measuring opaque shaders by hiding
+  meshes (hiding m_double_normal_core was slower); also grinding on fragment math while id-render is 10.56 ms.
+- Order: (1) pass & floor audit (an empty unshaded stereo frame should be ~0.5-0.9 ms, not 2.73; find GMEM load/store,
+  intermediate HDR resolves, FDM attachment), (2) bisect the -5.2 ms transparent heuristic set (HISM foliage vs decals
+  vs Niagara vs M_Groundfog vs BP*/batches; decals off = 0 so foliage/fog/BP or a hint_screen/depth_texture pass
+  break dominate), (3) top-4 shader families in-place (m_double_normal_core, 0d681e766388, 0f84e9c0e07a,
+  StandardMaterial3D): dead-code/sample dedup + ASTC bandwidth first, FP16 mediump later (lossy), (4) geometry fixed:
+  LOD calibration (ue_lod.gd vs UE PCVR PreviousLODLevel), HISM chunk merge (1360 -> 500-600 dc), cheap 5-15k-tri proxy
+  occluders (<0.3 ms CPU) instead of 9.25M-tri TMW_OCC_EXACT (4 ms CPU).
+- Shader pass structure: in-app `--override-shader-family <name>` (replace fragment body with flat colour keeping
+  depth_draw/cull/ALPHA_SCISSOR) for interleaved A/B per family; static audit: .gdshader scan (sample count, dup UVs,
+  hint_screen/depth_texture, discard, cull_disabled, unused BRDF features, constant-branch uniforms); offline SPIR-V ->
+  Mesa ir3 register/wave audit on Linux VM; ASTC + mips, AF <= 2-4x; vertex hoisting; specialize constant branches;
+  FP16 conservative lossy only with review cards.
+- Checks: FDM on main pass (done: fov saves 3.6 ms), GMEM subpass/resolve (fusion of tonemap into subpass, depth storeOp
+  DONT_CARE), render-pass breaks from hint_screen_texture/hint_depth_texture, depth prepass A/B + LRZ (draw solid opaque
+  front-to-back before ALPHA_SCISSOR foliage), HISM/draw calls, LOD calibration, proxy occluders, texture format dump.
+- 6 upfront probes (before optimizing): (1) render-pass table (RenderDoc Meta Quest fork / in-engine pass timestamps),
+  (2) foveation A/B (done: 3.6 ms), (3) 4-way split of the transparent set, (4) in-place shader family cost table,
+  (5) depth prepass A/B + VRAM-by-format dump, (6) ue_lod.gd audit (active LOD index, triangle-area histogram vs UE).
+- Gates: interleaved base->candidate->base, locked gpuLevel, median over >=300 frames; lossless keep if >= 0.25 ms or
+  >= 50 MB with parity green; lossy needs >= 0.5 ms or >= 100 MB + card; reject any GPU win that pushes proc_ms > 11.5 ms
+  or increases native heap/GFX PSS.
+- Swarm: deterministic offline audits only (gdshader static/ir3 audit CSV, texture/VRAM format/mip audit, scene-dump
+  draw-call/LOD analyzer, bulk mechanical shader cleanups after one proven transform, proxy-occluder baker); one
+  mechanical transform per PR; Windows GHA CI gate (headless import + numeric/frame parity diff); real hardware sign-off
+  on Quest by us; never open-ended tuning or visual sign-off.

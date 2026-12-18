@@ -1,0 +1,135 @@
+Gemini said
+
+Cutting 21.4 ms down to ≤ 12.5 ms (~9 ms saved) cannot be solved in one bucket. Your debug-id-render measurement proves why: even with zero shading and zero post, the scene already costs 10.56 ms (2.73 empty floor + ~3.5 fixed geometry + ~4.3 unshaded raster), leaving less than 2 ms for all materials and post unless you attack all three walls together:
+
+Bucket	Current (ms)	Target Cut (ms)	Primary Mechanism
+Floor + Post	4.68	−1.5 to −2.5	Eliminate pass breaks, GMEM stores, separate HDR tonemap blit
+Transparent + Fragment Shading	~8.9 (+ share of raster)	−4.0 to −5.0	Bisect transparent/HISM overdraw, verify FDM on main pass, top-4 shader ALU/FP16/ASTC
+Geometry Fixed + Raster	~7.8	−2.5 to −3.5	Fix LRZ/overdraw, cheap proxy occluders, LOD check, draw-call batching
+1. Prioritized Attack Order, Biggest Lever, & Biggest Trap
+Single Biggest Lever
+
+Tile-memory / overdraw hygiene + verifying Foveation 2 on the main shading pass. On Adreno 740 at 1680×1760×2, three structural bottlenecks dominate everything else:
+
+Any hint_depth_texture / hint_screen_texture pass break or non-subpass HDR→tonemap resolve flushes the entire stereo framebuffer to LPDDR5 (1.5–3.0 ms pure bandwidth).
+
+Unoccluded overdraw + alpha-tested foliage (discard) invalidating Adreno LRZ (why hiding m_double_normal_core made the frame slower by 1.1 ms, and why unshaded id-render still burns 4.3 ms of raster).
+
+Top 4 shader families (StandardMaterial3D, m_double_normal_core, 0d681e766388_..., 0f84e9c0e07a_...) covering >90% of shaded instances.
+
+Single Biggest Trap
+
+Measuring opaque shaders by hiding meshes. Hiding m_double_normal_core increased GPU time (21.4 → 22.5 ms) because those hills/rocks occlude expensive geometry and foliage behind them. Always measure shader cost by in-place fragment replacement (keep depth write and ALPHA_SCISSOR identical), never by toggling visibility.
+
+Grinding on opaque fragment math while leaving debug-id-render at 10.56 ms. Even halving all 8.9 ms of fragment shading leaves you at 16.9 ms.
+
+Order of Attack
+
+Pass & Floor Audit (2.73 floor + 1.95 post → target ≤ 2.5 ms total, lossless): An empty unshaded scene (id-render + no geometry) should be ~0.5–0.9 ms, not 2.73 ms. Find every render pass, GMEM load/store, intermediate HDR resolve, and confirm whether Foveation 2 is actually attached to the main 3D pass.
+
+Bisect & Cut the -5.2 ms "Transparent Heuristic" Set (lossless-first): Split the 1693 instances (1080 HISM foliage vs 204 decals vs 113 Niagara vs 37 M_Groundfog vs BP*/batches). Notice decals off gave 0 ms change while hiding the whole set saved 5.2 ms—either foliage + fog dominate, or another shader (M_Groundfog / BP*) is still triggering a hint_depth_texture/hint_screen_texture pass break even when decals are off.
+
+Top-4 Shader Family Pass (8.9 ms bucket → target ≤ 4.5 ms): Optimize m_double_normal_core, 0d681e766388_..., 0f84e9c0e07a_..., and StandardMaterial3D in-place: lossless dead-code/sample reduction + ASTC bandwidth first, then conservative mediump/FP16 with parity review cards.
+
+Geometry Fixed + Overdraw (7.8 ms → target ≤ 4.8 ms): Fix ue_lod.gd over-tessellation (748k tris is high for mobile binning), merge static HISM/mesh batches (1360 → < 600 draws), and add ultra-cheap proxy occlusion culling (~5–15k decimated hill/wall tris, <0.3 ms CPU instead of 4 ms / 575 MB for TMW_OCC_EXACT).
+
+2. Structuring a Safe Shader Optimization Pass
+Step 1: Measure True Per-Family Cost (On Quest, In-Place)
+
+Add an in-app debug flag --override-shader-family <name> that swaps only that family's fragment body to a constant color while preserving depth_draw, cull_mode, and ALPHA_SCISSOR. Run interleaved A/B on Quest for the top 6 families. This gives the true non-occluding shading ms of each family without the occlusion trap.
+
+Step 2: Static + Compiler Audit (Offline + Quest Capture)
+
+On-device capture: Use RenderDoc (Meta Quest fork) or Snapdragon Profiler / Vulkan pass timestamps to inspect exact per-pass GPU time, attachment loadOp/storeOp, and draw order. (RenderDoc Meta Quest fork gives per-pass timings and attachment flags without root.)
+
+Offline Adreno register/ALU audit: Reverse-engineered UE .gdshader files almost always blow up Adreno 740 full-precision (r) registers, collapsing wave occupancy so texture stalls cannot hide. Compile the Godot-generated SPIR-V offline through Mesa's ir3 compiler (Linux VM) to see exact instruction count, full-reg vs half-reg usage, and max waves per shader before touching code.
+
+Checklist per hot shader:
+
+Duplicate texture fetches on identical UVs (very common in auto-converted UE material graphs).
+
+Unused Godot PBR/lighting paths (render_mode flags: add ambient_light_disabled, specular_disabled, or unshaded where baked/unused; strip SSS/CLEARCOAT/RIM/BACKLIGHT if zero).
+
+Texture bandwidth: Confirm ASTC (4×4 / 6×6) with mipmaps everywhere (no RGBA8/RGBA16F or software-decompressed BCn textures—your 1704 MB VRAM strongly hints uncompressed or oversized textures are blowing up both memory bandwidth and your LMK budget). Cap anisotropy to 2×–4× instead of 16×.
+
+Fragment → Vertex hoisting: World-space UV projections, wind/sway setup, camera-vector/fog factors, and constant-parameter math belong in vertex().
+
+Constant-branch specialization: Replace runtime if (u_use_detail > 0.5) branches with specialized shader variants when the parameter never changes per-material.
+
+FP16 (mediump) lowering (conservative lossy): Convert color, roughness, normal blending, and lighting accumulation to mediump while keeping world positions, UVs, and depth highp.
+
+Step 3: Two-Tier Parity Enforcement
+
+Lossless edits (dedup samples, dead-feature stripping, constant folding, vertex hoisting of linear terms): must pass automated per-shader numeric probe + full-frame parity at near-zero tolerance; merge without review cards.
+
+Conservative lossy edits (mediump math, AF reduction, fog step reduction, mip bias): must earn ≥ 0.5 ms on Quest and ship with an isolated component diff + FLIP/SSIM review card for user sign-off.
+
+3. Quest 3 / Godot 4 Mobile Vulkan Specifics to Check Immediately
+
+Foveation Level 2 attachment (HIGHEST PRIORITY CHECK): Your baseline lists a 1.0 ms VRS/Foveated-density-map tonemap pass (no-vrs-tonemap 20.35). In Godot 4 Mobile with a custom HDR post chain, OpenXR's VK_EXT_fragment_density_map (FDM) is attached to the swapchain—NOT automatically to intermediate offscreen HDR render targets unless your fork explicitly attaches the FDM image to the main 3D render pass. If FDM is only running on the tonemap pass, you are shading 100% of pixels in the main pass! True FDM level 2 cuts ~35–45% of fragment work—fixing a missing main-pass FDM attachment alone can save 3–4 ms.
+
+GMEM Subpass vs. Offscreen HDR Resolve: If your custom post chain renders 1680×1760×2 FP16 HDR to an offscreen texture (STORE_OP_STORE) and then starts a second render pass to tonemap into the swapchain, you pay full-res stereo write + read bandwidth on every frame (~1.5–2.5 ms, explaining both your 2.73 ms floor and 1.95 ms post). Fuse tonemap/vignette into a Vulkan subpass reading subpassInput directly from tile GMEM, and set depth attachment storeOp = DONT_CARE once main shading finishes.
+
+Render-Pass Breaks from hint_screen_texture / hint_depth_texture: In Godot 4 Mobile, even one visible draw using either hint forces a mid-frame GMEM flush and full-res copy. Check ue_mobile_decal_box, M_Groundfog, ue_niagara_sprite, and BP* shaders.
+
+Depth Prepass & Adreno LRZ: Check whether rendering/driver/depth_prepass/enable is on. On Adreno 740, a full prepass across 748k tris doubles vertex/binning work; conversely, with prepass off, ALPHA_SCISSOR (discard) and cull_disabled disable LRZ for subsequent pixels. Test: (a) depth prepass ON vs OFF, and (b) drawing solid opaque meshes (m_double_normal_core, Ground, rocks) front-to-back before any ALPHA_SCISSOR foliage so LRZ rejects occluded foliage before fragment shading.
+
+1080 HISM MultiMeshes & 1360 Draw Calls: 1360 draws for 748k tris averages only ~550 tris/draw. Hiding the transparent set cut 575 draw calls (nearly half the scene). Consolidate small static HISM clusters sharing a material into medium spatial chunks (big enough to cut draw calls toward ~500–600, small enough for frustum culling).
+
+ue_lod.gd Screen-Size Calibration: Sub-pixel triangles ruin 2×2 pixel quad occupancy on Adreno, inflating that 4.3 ms unshaded raster cost. Verify ue_lod.gd selects the exact same LOD index as UE PCVR at identical camera distances (FOV/aspect/stereo-eye math errors commonly bias custom LOD selectors 1 full LOD too high—which also wastes VRAM and Native Heap).
+
+Cheap Proxy Occlusion Culling: Keep 9.25M-tri TMW_OCC_EXACT off, but bake 5k–15k-tri watertight proxy occluders for ShellHill, cliff faces, and large interior walls. On Quest 3 that costs < 0.3 ms CPU / < 5 MB RAM while eliminating the exact background overdraw that made hiding m_double_normal_core slower.
+
+4. Next Measurements (Before Touching Code) & Gates
+
+Run these 6 cheap probes (~1–2 hours total) before optimizing anything:
+
+Vulkan Render-Pass Table (RenderDoc Quest fork or in-engine pass timestamps): Print every vkCmdBeginRenderPass in the 21.4 ms frame: resolution, format, loadOp/storeOp, FDM attached (yes/no), draw count, and GPU ms. Directly explains the 2.73 ms floor and 1.95 ms post.
+
+Foveation A/B (fov 0 vs fov 2 at sp100): If fov 2 saves < 2.0 ms, FDM is missing from your main 3D shading pass.
+
+4-Way Split of the -5.2 ms Transparent Set: Hide independently: (a) 1080 HISM foliage, (b) M_Groundfog + ue_niagara_sprite, (c) BP* + Batch + StaticMeshActor, (d) all materials using hint_screen_texture / hint_depth_texture simultaneously.
+
+In-Place Shader Family Cost Table: Replace each of the top 5 shader families one by one with flat unshaded (preserving depth/alpha_scissor) at sp100.
+
+Depth Prepass A/B + Texture Format Dump: Toggle depth_prepass, and dump VRAM grouped by VkFormat (ASTC vs RGBA8/FP16) + mipmap/AF counts.
+
+ue_lod.gd Audit: Log active LOD index + triangle-area histogram (< 4 px², 4–16 px², > 16 px²) at Potboy Valley vs UE PCVR's PreviousLODLevel.
+
+Per-Optimization Gates & Abort Criteria
+
+Measurement discipline: Interleaved base → candidate → base on Quest 3 at locked gpuLevel 5, median over ≥ 300 frames post-warmup, verifying GPU% and battery temp.
+
+Keep / Abort bars:
+
+Lossless: Keep if ≥ 0.25 ms saved (or ≥ 50 MB RAM) with automated parity green; abort/revert any complex change yielding < 0.15 ms in prototype.
+
+Conservative lossy: Require ≥ 0.5 ms saved (or ≥ 100 MB RAM) before writing a user review card.
+
+Side-effect guardrails: Reject any GPU win that pushes proc_ms > 11.5 ms (UE needs fast CPU cores too) or increases Native Heap / Graphics PSS (already at Quest LMK threshold).
+
+5. Delegating to Cloud Swarm Agents (With Quality Controls)
+
+Cloud Linux VMs have no Quest 3 GPU, so never delegate open-ended "make this faster" tuning or visual sign-off to them. Give them deterministic offline audits, mechanical bulk transforms, and CI-verified refactors:
+
+Best tasks to delegate now:
+
+.gdshader static & ir3 register audit: Script scanning every shader in the repo for sample count, duplicate UVs, hint_screen_texture/hint_depth_texture, discard, cull_disabled, unused BRDF features, constant-branch uniforms, and offline Mesa ir3 instruction/wave-occupancy reports → single ranked CSV.
+
+Texture/VRAM format & mip audit: Scan all imported textures/bundles to flag non-ASTC formats, missing mips, >2K textures, and duplicates (serves both GPU bandwidth and your 1.86 GB VRAM / LMK budget).
+
+Scene-dump draw-call & LOD analyzer: Offline script over the Potboy Valley dump identifying mergeable HISM clusters, material duplicates breaking batching, tiny-triangle meshes, and ue_lod.gd vs UE PCVR LOD mismatches.
+
+Bulk mechanical shader cleanups: Once you prove one exact transform on Quest (e.g., deduplicating UV fetches, stripping dead render_mode features, adding mediump annotations), have swarm agents apply that exact pattern across the remaining families.
+
+Automated proxy-occluder baker: Offline decimation script generating ~10k-tri watertight inner-hull occluders from ShellHill / cliff static meshes.
+
+Quality guardrails:
+
+One mechanical transform per PR (small, diff-reviewable; never mixed lossless + lossy in the same PR).
+
+Mandatory Windows GitHub Actions CI gate: Every PR must pass (a) Godot headless shader/scene import with 0 warnings, (b) automated shader-numeric + full-frame parity diff against baseline (strict ~0 delta for [lossless] PRs; metric table generated for [lossy-review] PRs).
+
+Real-hardware sign-off: Batch-test CI-green PRs on Quest 3 via interleaved VrApi A/B; revert any PR whose measured Quest delta does not meet the keep bar.
+
+Would you like a quick checklist/script spec to run the 6 upfront probes (starting with the fov 0 vs fov 2 test and Vulkan render-pass table), or the exact static-audit spec to hand to your swarm agents first?
