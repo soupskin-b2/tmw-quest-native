@@ -272,3 +272,15 @@ saves 0.43), hfog fast bilinear sample 0.07, LUT 0.23, vb composite 0.24, vb pow
   App 21.42 -> 21.01 ms (min 20.90), fused tonemap draw 3.03 -> 2.60 ms, dc/tris unchanged, 0 shader parse errors.
 - Remaining tonemap cost (2.60): hfog slow branch ~0.61 (full-res depth fetch 0.46 + math 0.15), hfog fast 0.07, LUT 0.23,
   vb composite 0.24, vb pow 0.12, dither 0.15, rest ~1.15 (scene fetch + bloom + math + write, bandwidth).
+
+### hfog-mp black-dot artifact and fix (godot_hybrid fix commit after the default switch; run s9_snap_mp3)
+- User spotted black spots on some edges in the mp2 capture. Cause: the rejection factor 1e-5 and the weight-sum floor
+  1e-6 are fp16 subnormals; when all four bilateral weights are rejected and wsum is flushed to 0, max(wsum, 1e-6) is 0
+  -> 0/0 -> NaN fog -> black pixel. Detector: base brightness > 8 and candidate < 3 -> 339 px in mp2, 0 in base-vs-base2
+  control, 0 in mp3.
+- Fix: fp16-normal 1e-4 in the MP path for both the rejection factor and the wsum floor. After fix (mp3 = default):
+  base vs mp3 meanabs 0.128, >8: 5,603 px, darker-by->15: 839, brighter-by->15: 784 (noise control base vs base2:
+  0.222, 14,642, 2,620 / 2,242). No black pixels remain; remaining diffs are small edge weight rounding (fp16 weights).
+- Pictures: .oak/tmp/temp9/vis/{montage,diff_base_vs_mp2_x8,diff_base_vs_mp3?,crop_mp2,crop_mp3}.png
+  (crop box x 630-840, y 660-880, 3x zoom: base | variant | control diff x8 | variant diff x8).
+- App time unchanged by the fix: s9_snap_mp3 App 20.98 ms, fused tonemap 2.58 ms.
