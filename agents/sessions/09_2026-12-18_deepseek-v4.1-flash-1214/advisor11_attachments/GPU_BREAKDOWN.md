@@ -1,0 +1,286 @@
+# GPU breakdown at sp100 + foveation 2 (hybrid app alone, Potboy Valley spot 0, `--hybrid --hide-companions --no-msaa`)
+Session 09, 2026-12-18 01:15-01:50. Device Quest 3, VrApi `App` median of the last 30 samples (ms), FPS, dc/tris from
+TMW_QUEST_PERF (frame averages, not the TMW_DBG listing counts).
+
+| run (captures/quest/...) | flags | App ms | FPS | dc | tris |
+|---|---|---|---|---|---|
+| s9_ggpu_sp100 (earlier) | baseline | 21.36 | 42-43 | 1360 | 747,864 |
+| s9_ggpu2_base2 | baseline re-run (no drift) | 21.42 | 42 | 1360 | 747,864 |
+| s9_ggpu_sp50 | sp50 | 13.49 | 66-67 | 1360 | 747,864 |
+| s9_ggpu_sp25 | sp25 | 10.83 | 73 | 1360 | 747,864 |
+| s9_ggpu_sp100_ppbyp | --debug-pp-bypass | 19.12 | 47 | | |
+| s9_ggpu_sp100_novrs | --no-vrs-tonemap | 20.35 | 44 | | |
+| s9_ggpu_sp100_nofog | --no-volfog --debug-no-fog | 21.41 | 42 | | |
+| s9_ggpu_sp100_blacksky | --debug-black-sky | 21.39 | 42 | | |
+| s9_ggpu2_noshdec | --debug-no-shadows --debug-no-decals (live hooks, applied) | 21.37 | 42 | 1360 | 747,864 |
+| s9_ggpu2_notransp | --debug-hide-transp-except=__none__ (1693 instances hidden, TMW_TRHIDE) | 16.18 | 55-56 | 785 | 568,924 |
+| s9_ggpu2_hdbl | --debug-hide-shader=m_double_normal_core (1781 inst hidden) | 22.53 (!) | 40 | 1045 | 685,505 |
+| s9_ggpu2_hgeom | --debug-hide-shader=mesh: (6019 inst hidden = all meshes) | 4.68 | 73 | 0 | 0 |
+| s9_ggpu2_idrender | --debug-id-render (unshaded flat colours, post/fog/AA off) | 10.56 | 72 (GPU% .87) | 1360 | 747,864 |
+| s9_ggpu2_id_hgeom | --debug-id-render + --debug-hide-shader=mesh: (floor without post) | 2.73 | 72 (GPU% .28) | 0 | 0 |
+| s9_ggpu2_id_sp25 | --debug-id-render at sp25 | 6.50 | 72-73 (GPU% .56) | 1360 | 747,864 |
+| s9_ggpu2_fov0 | --xr-foveation=0 at sp100 | 25.01 | 36 | 1360 | 747,864 |
+
+Live hooks: boot_controller.gd now honors the breakdown flags from tmw_extra_args (`_has_flag`, `_detect_arg`) and calls
+`_debug_hide_pass()` once ~2 s after scene up in live mode (`TMW_LIVE_DEBUG: applying breakdown flags`, then
+`TMW_DBG_HIDE: hid N instances matching ...`, `TMW_DBG_SHADERS:` listing, `TMW_TRHIDE` lines). godot_hybrid ea32ba0,
+APK 01:15:00.
+
+## Reading
+- **All meshes off = 4.68 ms** (FPS 73, GPU% 0.43): sky + post + VRS tonemap + UI + swap. This is the floor with the
+  current pipeline. Of it: pp-bypass saves 2.24 ms, no-vrs-tonemap 1.0 ms. Fog/sky colour 0.
+- **Geometry = 21.4 - 4.68 = 16.7 ms** (1360 dc, 748k tris).
+  - Resolution scaling (sp25/50/100 fit): fixed ~10.9 ms + per-pixel ~10.5 ms at sp100. With the no-geometry floor at
+    4.68 ms, the fixed geometry part (vertex shading / draw calls / state) is ~6.2 ms and the fragment shading of
+    geometry ~10.5 ms.
+  - The "transparent heuristic" set (TMW_TRHIDE: 1693 instances = 1080 HISM MultiMeshInstance3D, 204 DecalActor quads,
+    156 BP*, 113 Niagara, 70 Batch*, 59 StaticMeshActor ...: anything whose shader code mentions depth_draw_never /
+    blend_add / blend_premul / ALPHA / screen or depth texture, or any non-MeshInstance3D GeometryInstance3D) costs
+    **5.2 ms** and 575 draw calls / 179k tris. The `ALPHA` substring likely pulls in alpha-tested (opaque) foliage/HISM.
+  - Hiding a single big opaque shader family (`m_double_normal_core`, 1781 inst, ShellHill + S_* rocks/hills) made it
+    **slower** (22.5 ms): costs are not additive (occlusion/overdraw: hidden hills expose sky/other geometry). Judge any
+    change by the frame time, not by summing "hidden" deltas.
+- Listing (s9_ggpu2_list, TMW_DBG_SHADERS, 6021 instances / 425 unique keys): mesh-row counts are per-instance keys
+  (unique param suffixes), the biggest mesh groups: S_* 3508, ShellHill 720, EdgyRockA 447, Ground 174, TreeSway 143,
+  Engine 129; shader families: StandardMaterial3D 1876, m_double_normal_core 1781, 0d681e766388 1436,
+  0f84e9c0e07a 525, ue_niagara_sprite 113, ue_mobile_decal_box 205, M_Groundfog 37 ...
+
+## Open breakdown questions (next runs)
+- Split the TMW_TRHIDE 5.2 ms: HISM instanced foliage vs decal quads vs Niagara sprites vs BP effects (needs a
+  hide-by-node-path/class hook, e.g. `--debug-hide-node=HISM_` / `--debug-hide-class=MultiMeshInstance3D`).
+- What the opaque fragment cost (10.5 ms) eats: the terrain/rock shaders (StandardMaterial3D 1876, 0d681e766388 1436,
+  m_double_normal_core 1781) vs texture bandwidth vs light loops.
+- Fixed geometry cost 6.2 ms: vertex count (748k tris), draw calls (1360), state changes; test hide-by-LOD / measure
+  with `--debug-hide-shader=` on the biggest tri contributors.
+
+## Decomposition (id-render runs)
+- Floor without post (id-render + no geometry): 2.73 ms. Floor with post (no geometry): 4.68 ms -> post chain ~1.95 ms
+  (of which VRS tonemap 1.0; pp-bypass saved 2.24 from 21.36 incl. its own geometry-side effects).
+- Unshaded geometry draw (id-render minus floor-no-post): sp100 10.56-2.73 = 7.83 ms; sp25 6.50-2.73 = 3.77 ms
+  -> per-pixel raster/depth part ~4.3 ms at sp100, fixed part (vertex 748k tris + 1360 dc) ~3.5 ms.
+- Material fragment shading (full 21.42 - floor-with-post 4.68 - unshaded geometry 7.83): **~8.9 ms**.
+
+| part | ms at sp100+fov2 |
+|---|---|
+| floor (sky/UI/swap, no post) | 2.73 |
+| post chain (incl. VRS tonemap 1.0) | ~1.95 |
+| geometry fixed (vertex/draw 748k tris, 1360 dc) | ~3.5 |
+| geometry raster/depth at sp100 | ~4.3 |
+| material fragment shading | ~8.9 |
+| **total** | **21.4** (budget 13.9 at 72 Hz; target <= 12.5 for the app) |
+
+## What this means for the optimization direction (to be designed; lossless first)
+- Biggest single lever: the material fragment shaders (~8.9 ms): the reverse-engineered UE material shaders
+  (StandardMaterial3D 1876 inst, m_double_normal_core 1781, 0d681e766388 1436, 0f84e9c0e07a 525, ...) - look at texture
+  sample counts / light loops / normal maps; the TMW_TRHIDE set (HISM 1080 + decals 204 + Niagara 113 + BP 156 ...) is
+  5.2 ms of it.
+- Raster 4.3 ms + vertex/draw 3.5 ms: LOD choice (LOD0..6 chains exist), draw-call merging / instancing, overdraw.
+- Post 1.95 ms (VRS tonemap 1.0) and floor 2.73 ms: last.
+
+## Foveation A/B (advisor 10 probe): fov0 25.01 vs fov2 21.42 -> **fov2 saves 3.6 ms** (14%). Advisor: if fov2 saved < 2 ms the FDM
+would not be on the main 3D pass; 3.6 ms >= 2 ms -> FDM is attached to the main shading pass (the VRS tonemap 1.0 ms is on top).
+
+## Advisor 10 (Gemini Neon High, 2026-12-18, full text agents/sessions/09_.../advisor_resp10.txt) - summary
+- Not one bucket: must attack floor+post (4.68 -> -1.5..-2.5), transparent+shading (~8.9 -> -4..-5), geometry fixed+raster
+  (~7.8 -> -2.5..-3.5) together.
+- Biggest lever: tile-memory/overdraw hygiene + confirm FDM on main pass; biggest trap: measuring opaque shaders by hiding
+  meshes (hiding m_double_normal_core was slower); also grinding on fragment math while id-render is 10.56 ms.
+- Order: (1) pass & floor audit (an empty unshaded stereo frame should be ~0.5-0.9 ms, not 2.73; find GMEM load/store,
+  intermediate HDR resolves, FDM attachment), (2) bisect the -5.2 ms transparent heuristic set (HISM foliage vs decals
+  vs Niagara vs M_Groundfog vs BP*/batches; decals off = 0 so foliage/fog/BP or a hint_screen/depth_texture pass
+  break dominate), (3) top-4 shader families in-place (m_double_normal_core, 0d681e766388, 0f84e9c0e07a,
+  StandardMaterial3D): dead-code/sample dedup + ASTC bandwidth first, FP16 mediump later (lossy), (4) geometry fixed:
+  LOD calibration (ue_lod.gd vs UE PCVR PreviousLODLevel), HISM chunk merge (1360 -> 500-600 dc), cheap 5-15k-tri proxy
+  occluders (<0.3 ms CPU) instead of 9.25M-tri TMW_OCC_EXACT (4 ms CPU).
+- Shader pass structure: in-app `--override-shader-family <name>` (replace fragment body with flat colour keeping
+  depth_draw/cull/ALPHA_SCISSOR) for interleaved A/B per family; static audit: .gdshader scan (sample count, dup UVs,
+  hint_screen/depth_texture, discard, cull_disabled, unused BRDF features, constant-branch uniforms); offline SPIR-V ->
+  Mesa ir3 register/wave audit on Linux VM; ASTC + mips, AF <= 2-4x; vertex hoisting; specialize constant branches;
+  FP16 conservative lossy only with review cards.
+- Checks: FDM on main pass (done: fov saves 3.6 ms), GMEM subpass/resolve (fusion of tonemap into subpass, depth storeOp
+  DONT_CARE), render-pass breaks from hint_screen_texture/hint_depth_texture, depth prepass A/B + LRZ (draw solid opaque
+  front-to-back before ALPHA_SCISSOR foliage), HISM/draw calls, LOD calibration, proxy occluders, texture format dump.
+- 6 upfront probes (before optimizing): (1) render-pass table (RenderDoc Meta Quest fork / in-engine pass timestamps),
+  (2) foveation A/B (done: 3.6 ms), (3) 4-way split of the transparent set, (4) in-place shader family cost table,
+  (5) depth prepass A/B + VRAM-by-format dump, (6) ue_lod.gd audit (active LOD index, triangle-area histogram vs UE).
+- Gates: interleaved base->candidate->base, locked gpuLevel, median over >=300 frames; lossless keep if >= 0.25 ms or
+  >= 50 MB with parity green; lossy needs >= 0.5 ms or >= 100 MB + card; reject any GPU win that pushes proc_ms > 11.5 ms
+  or increases native heap/GFX PSS.
+- Swarm: deterministic offline audits only (gdshader static/ir3 audit CSV, texture/VRAM format/mip audit, scene-dump
+  draw-call/LOD analyzer, bulk mechanical shader cleanups after one proven transform, proxy-occluder baker); one
+  mechanical transform per PR; Windows GHA CI gate (headless import + numeric/frame parity diff); real hardware sign-off
+  on Quest by us; never open-ended tuning or visual sign-off.
+
+## Probe 2: 4-way split of the "transparent heuristic" -5.2 ms set (new hook `--debug-hide-node=<substr>` by node path, APK 02:39)
+| run | hide filter | hid inst | App ms | dc | tris | delta |
+|---|---|---|---|---|---|---|
+| s9_ggpu2_base2 | - | - | 21.42 | 1360 | 747,864 | - |
+| s9_ggpu2_hHISM | --debug-hide-node=HISM_ | 3744 | 21.09 | 957 | 624,180 | -0.33 |
+| s9_ggpu2_hNiaFog | --debug-hide-node=Niagara --debug-hide-shader=M_Groundfog,M_Firegroundfog | 165 | 20.38 | 1324 | 728,598 | -1.04 |
+| s9_ggpu2_hBPbatch | --debug-hide-node=BP_Groundfog,Batch_,StaticMeshActor | 1279 | 17.99 | 756 | 545,049 | -3.43 |
+| s9_ggpu2_hBPgf | --debug-hide-node=BP_Groundfog | 28 | 21.34 | 1346 | 747,836 | -0.08 |
+| s9_ggpu2_hBatch | --debug-hide-node=Batch_ | 70 | 21.07 | 1310 | 730,898 | -0.35 |
+| s9_ggpu2_hSMA | --debug-hide-node=StaticMeshActor | 1247 | 18.03 | 774 | 547,005 | -3.39 |
+
+Reading: the -5.2 ms transparent-heuristic saving is mostly **StaticMeshActor* nodes (-3.4 ms, 1247 inst, ~550 dc, ~200k
+tris)** - the non-instanced static mesh components (almost all of them, not only the 59 flagged transparent by the
+heuristic). Niagara sprites + groundfog shaders -1.0 ms; HISM instanced meshes only -0.3 ms (hiding all 3744);
+Batch_ -0.35; BP_Groundfog meshes 0. Sum roughly = the -5.2 ms set. Next: which shader families do the StaticMeshActor
+nodes use (in-place `--override-shader=` runs) and why do they cost so much (draw calls? alpha? shading?).
+
+## Probe 4 (in-place shader family, first results, `--override-shader=<family>` = flat unshaded StandardMaterial3D on the
+## matching surfaces, geometry/depth/draw order kept; APK 02:39)
+| run | override | surfaces | App ms | delta |
+|---|---|---|---|---|
+| s9_ggpu2_ovr_dbl | m_double_normal_core | 159 | 20.86 | -0.56 |
+| s9_ggpu2_ovr_0d6 | 0d681e766388 | 16 | 21.37 | -0.05 |
+CAVEAT: the override loop only handles MeshInstance3D; MultiMeshInstance3D (HISM, 3744 nodes) surfaces are not overridden,
+so families that live mostly in HISM multimeshes (0d681e766388 = S_EdgyRockA etc.) are under-covered (16 surfaces only).
+Fix: extend the override to MultiMeshInstance3D (material_override) in the next APK build before trusting these two.
+
+## Probe 4 continued (in-place shader family overrides, APK 03:07 + 03:18; baseline 21.42 ms)
+| run | override | surfaces | App ms | delta |
+|---|---|---|---|---|
+| s9_ggpu2_ovr_0d6b | 0d681e766388 (MultiMesh now covered) | 1436 | 21.41 | 0.00 |
+| s9_ggpu2_ovr_cb | lwlwlwswlclclc (all generated "cb" families) | 3197 | 18.31 | **-3.11** |
+| s9_ggpu2_ovr_std | StandardMaterial3D (BaseMaterial3D) | 322 | 21.38 | -0.04 |
+| s9_ggpu2_ovr_all | .gdshader (ALL ShaderMaterial surfaces, post kept) | 5486 | 14.64 | **-6.78** |
+Also: s9_ggpu2_hSMA2 (--debug-hide-node=StaticMeshActor with TMW_DBG_NODEFAM): the -3.4 ms StaticMeshActor group
+(1247 inst) is fragmented over many small generated families: S_MossMolgrimCave 107, Ground_Green* 142, S_BlobRock 51,
+S_RedPaperRoad 49, S_Mushroom 46, S_grass 40, S_Tree_M 63, Stalactite 26, WhiteClayRock 26, WallBlueBook 25 ... (all
+"..._lw*.gdshader::tmw_cb_NN" generated materials, mostly LOD1..LOD5 meshes).
+
+Revised decomposition at sp100+fov2 (in-place numbers):
+| part | ms |
+|---|---|
+| floor (no geometry, no post) | 2.73 |
+| post (pp-bypass 2.3 incl VRS tonemap 1.0) | ~2.0 |
+| geometry fixed (748k tris, 1360 dc) | ~3.5 |
+| geometry raster unshaded at sp100 | ~4.3 |
+| material fragment shading (all -> flat: -6.78) | ~6.8: lwlwlwswlclclc families 3.1, m_double_normal_core 0.56, StandardMaterial3D 0.04, rest ~3.1 (other generated families, Niagara/decals/groundfog, Ground/TreeSway) |
+| fog / misc remaining | ~2.0 |
+| total | 21.4 |
+
+## Probe 6: --debug-geo-census at sp100 (TMW_GEO lines, captures/quest/s9_ggpu2_census)
+- In frustum: 6,255,486 LOD0 tris / 13991 inst / 1810 surfaces; frustum-culled 4.92M. By kind: hism 5,201,540 (12908
+  chunks), mesh 970,514, landscape 83,432. Per-instance frustum-outside (inside multimesh frusta): 4803 inst 174k LOD0 tris
+  (3.3%). Actual drawn tris in TMW_QUEST_PERF = 747,864 -> the LOD selection cuts 6.26M -> 0.75M (~12%).
+- Biggest: hism S_ShellHill_01 2,803,788 LOD0 tris / 702 inst / 280 surf; S_EdgyRockD_01 1,547,700 / 350; Ground_Green_6K_Half
+  370,448 / 104; ShellHill_GR_LOD2 123,024; S_Mushroom_01_LOD1 78,936 / 132 inst (also S_Mushroom_01 LOD0 43,056 / 36);
+  T_CoffeDrawer_01 63,288 / 12; S_SpikeyMountain_02 60,320; TreeSway-003_LOD4 56,445 / 71; S_MatchBox_B 46,404 / 3 inst.
+- Census written to /data/data/com.local.tmwhybrid/files/tmw_geo_ids.txt (3322 ids).
+- Open: compare ue_lod.gd decisions against UE PCVR PreviousLODLevel (advisor probe 6); check the huge per-instance LOD0
+  lists above (S_ShellHill_01 702 inst at LOD0 4k tris each? - drawn 748k total says LODs are usually picked).
+- Remaining advisor probes: depth-prepass A/B (no hook yet; Godot default unknown from project.godot - would need a
+  code toggle + APK rebuild), VRAM-by-format dump (texture formats/mips), render-pass table (RenderDoc Quest fork /
+  in-engine pass timestamps - not attempted yet).
+
+## Static shader audit (first cut, agents/reference/GDSHADER_AUDIT.csv; join of TMW_DBG_SHADERS listing counts and gdshader sources)
+- Instances by texture() sample count: 10 samples 3218 inst, 0 samples 2005, 9 -> 242, 6 -> 213, 5 -> 125, 4 -> 99,
+  11 -> 30, 12 -> 16, 13 -> 7, 14 -> 4.
+- The generated families (~560-820 lines, 7 sampler uniforms, 10 texture() calls, constants/uniforms, no loops):
+  0d681e766388 1436, 0f84e9c0e07a 525, 33f9f9cf482a 240, 389ad4f33e8f 214, 5cfb61471ccc 204, 5601d18d0a61 143,
+  c29fdccb5adc 109, e89b2ae25ea3 106, 86e3ead47dda 70, 335802bd2945 41 ... -> these are the -3.1 ms in-place group.
+  m_double_normal_core 1781 inst: 67 lines, 0 texture() -> only -0.56 ms. StandardMaterial3D 1876 inst: -0.04 ms.
+  ue_mobile_decal_box 205: 6 samples + hint_screen_texture? (1 hint flag) + discard; M_Groundfog 37: 5 samples + hint;
+  ue_niagara_sprite 113: 0 samples, 2 discard, cull_disabled.
+- Note: hint_screen_texture/hint_depth_texture appear in 26 gdshader files (decal box, M_Groundfog, easy_fog, postprocess
+  shaders, some gen sprites) - the advisor's "render-pass break" check candidate list.
+
+## Probe 5b: VRAM-by-format (offline dump of godot_hybrid/project/.godot/imported/*.ctex headers; GST2 -> w/h/datfmt/mips/fmt)
+All format variants exist in the import cache; the device PCK uses the ETC2 set (sum 1.76 GB ~= vram_mb 1704 in the perf line):
+| format | files | MB | note |
+|---|---|---|---|
+| ETC2_RGB8 | 1307 | 896 | base colour (4 bpp) |
+| ETC2_RGB8A1? / ETC2_RGBA8 | 100 | 114 | |
+| ETC2_RG11 (normal maps) | 650 | 753 | 8 bpp normals - biggest single chunk after colour |
+| RGB8 / RGBA8 (uncompressed) | 88 / 1131 | 363 / 1337 | desktop/fallback variants in the cache (not the device set) |
+| ASTC_4x4 (142 files) | 142 | 1308 | variant exists in the cache (not used by the device PCK unless flagged) |
+| BPTC_RGBA / DXT1 / DXT5 / RGTC_RG (desktop variants) | same counts as ETC2 | | |
+Sizes: 1024^2 x3740, 4096^2 x177, 2048^2 x181, 512^2 x414 ...; 280 files without mipmaps.
+Notes: device textures are ETC2 (not ASTC); 650 RG11 normal maps = 753 MB (candidate: repack normals, but lossy); 177 4096^2
+textures exist (>=4096 in cache: RGBA8 1000 MB, ASTC 868, RGB8 239) - check whether any are on the device path.
+
+Swarm task specs (offline audits T1-T4 + CI gate): agents/reference/SWARM_TASKS_GPU.md
+
+## Render-pass table (code + measurement view; NOT a GPU capture - RenderDoc Quest fork still to do)
+Known from ue5_postprocess_compositor.gd / render_forward_mobile.cpp / measurements:
+- Scene: Godot mobile renderer (Vulkan, multiview stereo 1680x1760x2, RGBA16F HDR scene buffer). No depth prepass exists in
+  the fork's mobile renderer (render_forward_mobile.cpp has no depth_pre_pass path; only Forward+ uses the setting).
+  Opaque geometry drawn in forward pass; PRE_OPAQUE scissored full-screen light-function (ue_light_function.gd) and
+  DBuffer decal pass (ue_dbuffer.gd) exist as separate steps after the depth prepass comment (mobile: after opaque
+  depth is there). Transparent pass after opaque.
+- CompositorEffect (ue5_postprocess_compositor.gd, _render_callback ~1515-1993): bloom chain (half-res prefilter frag +
+  down/up blur levels, per-eye or multiview MRT), optional TAA, fused post (tonemap + vignette blur + encode) written to
+  the swapchain RT through _fused_post/_direct_rt_view; multiview VRS/FDM tonemap pass (1.0 ms measured with
+  --no-vrs-tonemap) rendered directly into the OpenXR swapchain image (direct-RT, "Surface 4 foveated" comment);
+  mobile_bridge paths (_mobile_copy_in/_mobile_blit_out) used when direct RT is not available.
+- Measured costs: post total ~2.0-2.3 ms (pp-bypass 19.12 vs 21.42; no-vrs-tonemap 20.35 = -1.0); fog flags 0;
+  shadows+decals off 0; foveation 0 vs 2: 25.01 vs 21.42 (FDM on main pass).
+Not yet known (needs a GPU capture / in-engine timestamps): loadOp/storeOp per attachment, whether the HDR scene buffer
+is resolved to LPDDR5 between passes (GMEM subpass question), exact per-pass ms for bloom/TAA/tonemap/light-function.
+
+## Own timestamps (Godot GPU profiler + RenderingDevice.capture_timestamp labels; no RenderDoc needed)
+The app is exported with `--gpu-profile` (Godot's built-in GPU profiler prints "GPU PROFILE (total X ms)" every ~1 s with
+per-scope GPU ms). Labels added in ue5_postprocess_compositor.gd _render_callback (godot_hybrid f9939d4 + f20f35a):
+TMW_post_begin (start of the compositor effect), TMW_after_mvbloom (before the per-view loop), TMW_after_views (before
+the mv VRS tonemap block), TMW_after_half (after the half-res tonemap draw), TMW_after_vb (after the two separable vb
+draws), TMW_post_end (end of the effect). Time between two consecutive timestamps is reported under the first name.
+Measured at sp100+fov2 (s9_prof1/prof2, App 21.4 ms unchanged):
+| stage (GPU PROFILE) | ms |
+|---|---|
+| Prepare Render Frame | 0.03 |
+| Setup 3D Scene | 0.03 |
+| Render Opaque + Transparent (engine mobile renderer scene: all geometry/materials/lights/decals) | **19.98** |
+| TMW_post_begin (compositor setup + mv bloom chain + half-res bloom/fused pre-things) | 0.70 |
+| TMW_after_views (half-res tonemap draw) | 0.05 |
+| TMW_after_half (2 separable vignette-blur draws) | 0.05 |
+| TMW_after_vb -> TMW_post_end (fused multiview VRS/FDM tonemap draw: scene HDR + bloom + vb + depth + hfog -> swapchain) | **3.03** |
+| total (GPU PROFILE) | 24.4 |
+So the post chain is ~3.8 ms, not ~2 ms: the fused VRS tonemap draw alone is 3.03 ms (the earlier --no-vrs-tonemap delta of
+1.0 ms was only the VRS-vs-non-VRS difference because the non-VRS path does an equivalent tonemap in the per-view loop).
+"Render Opaque + Transparent" (19.98 ms) has no finer engine timestamps (mobile renderer has only the RT-level scope);
+splitting it needs engine-side labels (C++ fork change / rebuild) or the A/B experiments already done.
+
+## Fused mv VRS tonemap draw decomposition (3.03 ms at sp100+fov2; compile-time A/B defines in ue5_tonemap_hdr.glslfrag)
+A/B flags added in ue5_postprocess_compositor.gd (godot_hybrid 19de0e2, 3324c61, 36da0ed, 3f1efb5, + mediump/vbpow/fix):
+| variant | TMW_after_vb (fused tonemap draw) ms | delta | VrApi App ms |
+|---|---:|---:|---:|
+| base | 3.03 | | 21.42 |
+| --tm-nohfog (hfog block removed) | 1.92 | -1.11 | 20.43 |
+| --tm-hfog-fast (always bilinear hfog; slow branch dead) | 1.99 | -1.04 | 20.54 |
+| --tm-hfog-gather (1 textureGather instead of 4 texelFetch for the depth test) | 3.06 | 0 | 21.46 |
+| --tm-hfog-nodepth (slow branch uses dmax instead of fetching full-res depth) | 2.57 | -0.46 | 20.98 |
+| --tm-hfog-mp (mediump weight math in the slow branch) | 2.60 | -0.43 | 21.05 |
+| --tm-nolut (LUT sample -> lin*1.05) | 2.80 | -0.23 | 21.22 |
+| --tm-noblur (no periphery blur composite) | 2.79 | -0.24 | 21.23 |
+| --tm-nodither (tri=0) | 2.88 | -0.15 | 21.34 |
+| --tm-novbpow (skip display-linearization pow block) | 2.91 | -0.12 | 21.40 |
+Breakdown: hfog bilateral slow branch ~1.04 ms (full-res depth texelFetch ~0.46 + weight math/4 hfog fetches ~0.58; mediump
+saves 0.43), hfog fast bilinear sample 0.07, LUT 0.23, vb composite 0.24, vb pow 0.12, dither ~0.15, remainder ~1.2-1.4
+(scene R11G11B10F fetch 4B/px + bloom sample + tonemap math + RGBA8 write: bandwidth). textureGather gave nothing on Adreno.
+--tm-hfog-mp is a conservative-lossy candidate win (-0.43 ms tonemap, -0.37 ms App) that still needs a quest-snap pixel diff.
+
+### Tonemap result: hfog mediump weights (scaled depth) now Android default (godot_hybrid, APK 07:0x)
+- First --tm-hfog-mp version (raw mediump) broke precision: reversed-Z depth ~2e-6 (sky) is an fp16 denormal and
+  1/d ~ 4.5e5 overflows fp16 -> quest-snap diff vs base: meanabs 0.625, >8: 73,669 px, max 189 (worse than run-to-run noise).
+- Fix: scale depth by 4096 before the mediump weight math (s_hi = d_hi*4096, inv_d = 1/max(s_hi,1e-3), e = |d*4096 - s_hi|*inv_d;
+  d_hi kept highp for the 0.90/1.12 comparisons). After: quest-snap diff vs base: meanabs 0.094, >8: 4,126 px, max 128.
+- Noise control (two separate base runs, same flags): meanabs 0.222, >8: 14,642 px, max 163 -> the mediump change is closer
+  to base than the run-to-run scene animation noise (app-alone scene is not fully static between runs).
+- Default-on-Android with --no-tm-hfog-mp opt-out (godot_hybrid commit after 70d948f). Verified plain sp100+fov2 run:
+  App 21.42 -> 21.01 ms (min 20.90), fused tonemap draw 3.03 -> 2.60 ms, dc/tris unchanged, 0 shader parse errors.
+- Remaining tonemap cost (2.60): hfog slow branch ~0.61 (full-res depth fetch 0.46 + math 0.15), hfog fast 0.07, LUT 0.23,
+  vb composite 0.24, vb pow 0.12, dither 0.15, rest ~1.15 (scene fetch + bloom + math + write, bandwidth).
+
+### hfog-mp black-dot artifact and fix (godot_hybrid fix commit after the default switch; run s9_snap_mp3)
+- User spotted black spots on some edges in the mp2 capture. Cause: the rejection factor 1e-5 and the weight-sum floor
+  1e-6 are fp16 subnormals; when all four bilateral weights are rejected and wsum is flushed to 0, max(wsum, 1e-6) is 0
+  -> 0/0 -> NaN fog -> black pixel. Detector: base brightness > 8 and candidate < 3 -> 339 px in mp2, 0 in base-vs-base2
+  control, 0 in mp3.
+- Fix: fp16-normal 1e-4 in the MP path for both the rejection factor and the wsum floor. After fix (mp3 = default):
+  base vs mp3 meanabs 0.128, >8: 5,603 px, darker-by->15: 839, brighter-by->15: 784 (noise control base vs base2:
+  0.222, 14,642, 2,620 / 2,242). No black pixels remain; remaining diffs are small edge weight rounding (fp16 weights).
+- Pictures: .oak/tmp/temp9/vis/{montage,diff_base_vs_mp2_x8,diff_base_vs_mp3?,crop_mp2,crop_mp3}.png
+  (crop box x 630-840, y 660-880, 3x zoom: base | variant | control diff x8 | variant diff x8).
+- App time unchanged by the fix: s9_snap_mp3 App 20.98 ms, fused tonemap 2.58 ms.

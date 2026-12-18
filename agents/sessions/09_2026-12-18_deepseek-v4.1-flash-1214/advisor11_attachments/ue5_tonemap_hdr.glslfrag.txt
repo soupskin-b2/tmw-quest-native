@@ -1,0 +1,401 @@
+#version 450
+#extension GL_KHR_shader_subgroup_quad : enable
+#ifdef TMW_TM_MULTIVIEW
+#extension GL_EXT_multiview : enable
+#endif
+// TMW_POST_FP16 (--post-fp16, CONSERVATIVE LOSSY): colour math at relaxed precision (FP16 on Adreno); UVs, grain
+// coordinates and the dither hash stay highp. Off: MP is empty and the code is the exact FP32 tonemapper.
+#ifdef TMW_POST_FP16
+#define MP mediump
+#else
+#define MP
+#endif
+#ifdef TMW_HFOG_MP
+#define MPH mediump
+#else
+#define MPH
+#endif
+// Tile-friendly fragment UE 5.3.2 SDR tonemapper (Adreno GMEM + UBWC + UBO params + hardware 3D LUT).
+// Writes either fused dithered sRGB8 into UNORM8 _ldr_tex (pc.pad.x < -0.5) or display-linear HDR (else).
+layout(location = 0) in vec2 v_uv;
+layout(location = 0) out vec4 o_col;
+
+layout(set = 0, binding = 0, std140) uniform Params {
+	vec4 wb_row0;
+	vec4 wb_row1;
+	vec4 wb_row2;
+	vec4 exposure;         // x = exposure scale, y = VignetteIntensity, z = enable vignette, w = unused
+	vec4 film0;
+	vec4 film1;
+	vec4 cc_ranges;
+	vec4 scene_tint;       // SceneColorTint
+	vec4 g_sat; vec4 g_con; vec4 g_gam; vec4 g_gain; vec4 g_off;
+	vec4 s_sat; vec4 s_con; vec4 s_gam; vec4 s_gain; vec4 s_off;
+	vec4 m_sat; vec4 m_con; vec4 m_gam; vec4 m_gain; vec4 m_off;
+	vec4 h_sat; vec4 h_con; vec4 h_gam; vec4 h_gain; vec4 h_off;
+	vec4 sharpen;          // x = Sharpen / 6
+	vec4 grain0;           // FilmGrainIntensity x (Shadows, Midtones, Highlights), FilmGrainShadowsMax
+	vec4 grain1;           // FilmGrainHighlightsMin, FilmGrainHighlightsMax, 1 / (TexSize * FilmGrainTexelSize) (x, y)
+	vec4 grain2;           // FilmGrainTextureConstants decode multiply (rgb), enabled
+	vec4 grain3;           // grain UV offset (xy), optional captured UV scale (zw)
+} P;
+
+#ifdef TMW_TM_MULTIVIEW
+layout(set = 0, binding = 1) uniform sampler2DArray src_tex;
+layout(set = 0, binding = 2) uniform sampler2D film_grain_tex;
+layout(set = 0, binding = 3) uniform sampler2D bloom_tex0;
+layout(set = 0, binding = 4) uniform sampler3D grading_lut_tex;
+layout(set = 0, binding = 5) uniform sampler2D blur_tex0;
+layout(set = 0, binding = 6) uniform sampler2D bloom_tex1;
+layout(set = 0, binding = 7) uniform sampler2D blur_tex1;
+layout(set = 0, binding = 8) uniform sampler2DArray hfog_tex;
+#ifndef TMW_TM_HALF
+layout(set = 0, binding = 9) uniform sampler2DArray full_depth_tex;
+layout(set = 0, binding = 10) uniform sampler2DArray hfog_depth_tex;
+#define TMW_HFOG_BILATERAL
+#endif
+#define TMW_FETCH_SRC(p) texelFetch(src_tex, ivec3(p, gl_ViewIndex), 0)
+#define TMW_SAMPLE_BLOOM(uv) (gl_ViewIndex == 0 ? textureLod(bloom_tex0, uv, 0.0).rgb : textureLod(bloom_tex1, uv, 0.0).rgb)
+#define TMW_SAMPLE_BLUR(uv) (gl_ViewIndex == 0 ? textureLod(blur_tex0, uv, 0.0).rgb : textureLod(blur_tex1, uv, 0.0).rgb)
+#define TMW_SAMPLE_HFOG(uv) textureLod(hfog_tex, vec3((uv), float(gl_ViewIndex)), 0.0)
+#else
+layout(set = 0, binding = 1) uniform sampler2D src_tex;
+layout(set = 0, binding = 2) uniform sampler2D film_grain_tex;
+layout(set = 0, binding = 3) uniform sampler2D bloom_texture;
+layout(set = 0, binding = 4) uniform sampler3D grading_lut_tex;
+#ifdef TMW_TM_FUSED
+// LOSSY (--vblur-half, fused post): the half-resolution vignette blur (computed from TMW_TM_HALF) is composited
+// here, so the full-resolution LDR image is never written / read back and there is no separate composite pass.
+layout(set = 0, binding = 5) uniform sampler2D blur_tex;
+#endif
+layout(set = 0, binding = 6) uniform sampler2D hfog_tex;
+#define TMW_FETCH_SRC(p) texelFetch(src_tex, p, 0)
+#define TMW_SAMPLE_BLOOM(uv) textureLod(bloom_texture, uv, 0.0).rgb
+#define TMW_SAMPLE_BLUR(uv) textureLod(blur_tex, uv, 0.0).rgb
+#define TMW_SAMPLE_HFOG(uv) textureLod(hfog_tex, (uv), 0.0)
+#endif
+
+layout(push_constant, std430) uniform Push {
+	vec2 raster_size;
+	vec2 pad;  // pad.x: <-0.5 = dithered sRGB8 UNORM8 output, else display-linear; pad.y = bloom scale
+	vec4 ext;  // ext.x: scene source scale (Godot mobile luminance multiplier, UNORM scene buffer read directly); 0 = 1
+#ifdef TMW_TM_FUSED
+	vec4 vb;   // vignette blur: inv_mask_radius, inv_hardness, output scale (display-linear target), > 0.5 = display-encoded target
+#endif
+} pc;
+
+const int LUT_SIZE = 32;
+const float LOG_BLACK = 0.002667719;
+const float LOG_MIDGRAY = 0.61072697;
+
+// TMW_R11_UNBIAS (--r11-unbias): the scene buffer is R11G11B10F and the GPU stores it rounding toward zero, so a
+// stored value s stands for a true value spread over [s, s + ulp(s)): read it back as its expectation s + ulp / 2
+// (6 mantissa bits in R and G, 5 in B; below the smallest normal 2^-14 the ulp is the denormal step).
+MP vec3 tmw_scene(MP vec3 s) {
+#ifdef TMW_R11_UNBIAS
+	MP vec3 e = floor(log2(max(s, vec3(6.103515625e-05))));
+	return s + 0.5 * exp2(e - vec3(6.0, 6.0, 5.0));
+#else
+	return s;
+#endif
+}
+
+float vignette_mask(vec2 uv) {
+	vec2 ndc = uv * 2.0 - 1.0;
+	// ZERO-LOSS: precomputed vig_scale = vec2(1, ar) * sqrt(2/(1+ar^2)) * VignetteIntensity in pc.ext.zw when > 0
+	vec2 p;
+	if (pc.ext.z > 0.0) {
+		p = ndc * pc.ext.zw;
+	} else {
+		float ar = pc.raster_size.y / max(pc.raster_size.x, 1.0);
+		p = ndc * vec2(1.0, ar) * (1.4142135381698608 / sqrt(1.0 + ar * ar)) * P.exposure.y;
+	}
+	float c = 1.0 / (dot(p, p) + 1.0);
+	return c * c;
+}
+
+MP vec3 lut_sample(MP vec3 lin) {
+	MP vec3 p = clamp(log2(max(lin + LOG_BLACK, vec3(1e-20))) * (1.0 / 14.0) + LOG_MIDGRAY, 0.0, 1.0);
+	MP vec3 uvw = (p * float(LUT_SIZE - 1) + 0.5) * (1.0 / float(LUT_SIZE));
+	MP vec3 l = textureLod(grading_lut_tex, uvw, 0.0).rgb;
+	return 1.05 * l;
+}
+
+void main() {
+	ivec2 uv = ivec2(gl_FragCoord.xy);
+	ivec2 size = ivec2(pc.raster_size);
+	MP float src_k = pc.ext.x > 0.0 ? pc.ext.x : 1.0;
+	MP float k_exp = P.exposure.x;
+	MP float k_sharp = P.sharpen.x;
+	MP vec3 k_tint = P.scene_tint.rgb;
+	MP float k_bloom = pc.pad.y;
+#ifdef TMW_TM_HALF
+	// LOSSY (--vblur-half, fused post): half-resolution tonemap that only feeds the vignette blur; the bilinear read at
+	// the half-res texel centre is the 2x2 box of the scene, and the sharpen (a 1-texel filter the blur erases) is skipped.
+	// ZERO-LOSS early-out: skip sharp centre texels that the vignette blur never samples (pc.ext.z = inner skip radius).
+	if (pc.ext.z > 0.0 && length(vec2(0.5) - v_uv) < pc.ext.z) {
+		o_col = vec4(0.0);
+		return;
+	}
+#ifdef TMW_TM_MULTIVIEW
+	vec4 src = textureLod(src_tex, vec3(v_uv, float(gl_ViewIndex)), 0.0);
+	if (pc.ext.y > 0.5) {
+		vec2 o = 1.0 / pc.raster_size;
+		float vl = float(gl_ViewIndex);
+		src = 0.25 * (textureLod(src_tex, vec3(v_uv + vec2(-o.x, -o.y), vl), 0.0) + textureLod(src_tex, vec3(v_uv + vec2(o.x, -o.y), vl), 0.0)
+				+ textureLod(src_tex, vec3(v_uv + vec2(-o.x, o.y), vl), 0.0) + textureLod(src_tex, vec3(v_uv + vec2(o.x, o.y), vl), 0.0));
+	}
+#else
+	vec4 src = textureLod(src_tex, v_uv, 0.0);
+	if (pc.ext.y > 0.5) {
+		// LOSSY --vblur-quarter: quarter-resolution grid; four bilinear taps on full-res texel corners = the 4x4 box
+		vec2 o = 1.0 / pc.raster_size;
+		src = 0.25 * (textureLod(src_tex, v_uv + vec2(-o.x, -o.y), 0.0) + textureLod(src_tex, v_uv + vec2(o.x, -o.y), 0.0)
+				+ textureLod(src_tex, v_uv + vec2(-o.x, o.y), 0.0) + textureLod(src_tex, v_uv + vec2(o.x, o.y), 0.0));
+	}
+#endif
+	src.rgb = tmw_scene(src.rgb) * src_k;
+	MP vec3 c = src.rgb;
+	MP vec3 sharpened = c;
+#else
+#if defined(TMW_TM_FUSED) && !defined(TMW_NO_QUAD_SHARPEN) && !defined(TMW_NO_SHARPEN)
+	// clamped centre (= uv on every covered pixel): helper lanes outside the target then hold the clamped texel the
+	// sharpen's edge neighbours need, so the quad swaps below replace those fetches exactly
+	vec4 src = TMW_FETCH_SRC(clamp(uv, ivec2(0), size - 1));
+#else
+	vec4 src = TMW_FETCH_SRC(uv);
+#endif
+	src.rgb = tmw_scene(src.rgb) * src_k;
+	MP vec3 c = src.rgb;
+	MP vec3 sharpened = c;
+#ifndef TMW_NO_SHARPEN
+#ifdef TMW_TM_MULTIVIEW
+	// Under hardware Fragment Density Map (foveation), 1x1 fovea has dFdx(gl_FragCoord.x) == 1.0 (full quad-swap sharpen);
+	// 2x2 peripheral blocks already have 2x2-constant scene radiance (dFdx == 2.0), so skip sharpen there.
+	if (P.sharpen.x > 0.0 && abs(dFdx(gl_FragCoord.x)) < 1.5) {
+#else
+	if (P.sharpen.x > 0.0) {
+#endif
+		ivec2 mx = size - 1;
+#if defined(TMW_TM_FUSED) && !defined(TMW_NO_QUAD_SHARPEN)
+		// ZERO-LOSS (bit-exact): of the 4 cross neighbours, the one inside this pixel's 2x2 quad on each axis is that
+		// lane's own (clamped) centre texel, read with a quad swap instead of a fetch: 3 scene fetches per pixel, not 5 (centre + one per axis).
+		// Every lane fetches its ONE outside neighbour per axis unconditionally (non-divergent: 2 fetches/warp instead of 4).
+		MP vec3 cq = c;  // the clamped centre fetch above
+		MP vec3 sh = subgroupQuadSwapHorizontal(cq);
+		MP vec3 sv = subgroupQuadSwapVertical(cq);
+		bool xe = (uv.x & 1) == 0;
+		bool ye = (uv.y & 1) == 0;
+		MP vec3 cx = tmw_scene(TMW_FETCH_SRC(clamp(uv + ivec2(xe ? -1 : 1, 0), ivec2(0), mx)).rgb) * src_k;
+		MP vec3 cy = tmw_scene(TMW_FETCH_SRC(clamp(uv + ivec2(0, ye ? -1 : 1), ivec2(0), mx)).rgb) * src_k;
+		MP vec3 cl = xe ? cx : sh;
+		MP vec3 cr = xe ? sh : cx;
+		MP vec3 cu = ye ? cy : sv;
+		MP vec3 cd = ye ? sv : cy;
+		const MP vec3 SL = vec3(0.3, 0.59, 0.11);
+		MP float l0 = dot(c, SL);
+		MP float lh = subgroupQuadSwapHorizontal(l0);
+		MP float lv = subgroupQuadSwapVertical(l0);
+		MP float md = max(max(abs(l0 - dot(cx, SL)), abs(l0 - lh)), max(abs(l0 - dot(cy, SL)), abs(l0 - lv)));
+#else
+		MP vec3 cl = tmw_scene(TMW_FETCH_SRC(clamp(uv + ivec2(-1, 0), ivec2(0), mx)).rgb) * src_k;
+		MP vec3 cr = tmw_scene(TMW_FETCH_SRC(clamp(uv + ivec2(1, 0), ivec2(0), mx)).rgb) * src_k;
+		MP vec3 cu = tmw_scene(TMW_FETCH_SRC(clamp(uv + ivec2(0, -1), ivec2(0), mx)).rgb) * src_k;
+		MP vec3 cd = tmw_scene(TMW_FETCH_SRC(clamp(uv + ivec2(0, 1), ivec2(0), mx)).rgb) * src_k;
+		const MP vec3 SL = vec3(0.3, 0.59, 0.11);
+		MP float l0 = dot(c, SL);
+		MP float md = max(max(abs(l0 - dot(cl, SL)), abs(l0 - dot(cr, SL))), max(abs(l0 - dot(cu, SL)), abs(l0 - dot(cd, SL))));
+#endif
+		MP float w = -clamp(1.0 - k_exp * md, 0.0, 1.0) * k_sharp;
+		sharpened += (cl + cr + cu + cd - 4.0 * c) * w;
+	}
+#endif
+#endif
+	// CONSERVATIVE LOSSY (Proposal A, offscreen translucent fog): composite premultiplied fog with
+	// scale-invariant checkerboard min/max bilateral depth upsampling so silhouettes (mountains, trees,
+	// thin lantern hooks) stay razor-sharp at native 1680x1760 instead of stair-stepping in 4x4 blocks.
+#ifdef TMW_NO_HFOG
+	MP vec4 hfog = vec4(0.0);
+#elif defined(TMW_HFOG_BILATERAL)
+	MP vec4 hfog = vec4(0.0);
+	ivec2 hsz = textureSize(hfog_tex, 0).xy;
+	if (hsz.x > 1) {
+		int vl = gl_ViewIndex;
+		ivec2 dsz = textureSize(hfog_depth_tex, 0).xy;
+		// Full-FOV L2-cached bilateral depth upsampling (NO peripheral cutoff!).
+		// Fast early-out skips full_depth_tex on ~92% of pixels (smooth sky/ground/walls);
+		// depth discontinuities (trees, mountains, tower silhouettes) resolve at native 1680x1760!
+		if (dsz.x > 1) {
+			vec2 fcoord = v_uv * vec2(hsz) - 0.5;
+			ivec2 i0 = clamp(ivec2(floor(fcoord)), ivec2(0), hsz - 1);
+			ivec2 i1 = min(i0 + ivec2(1), hsz - 1);
+			// 4 L2-cached texelFetches on the quarter-res full-footprint checkerboard min/max depth map.
+#ifdef TMW_HFOG_GATHER
+			// 1 textureGather instead of 4 texelFetch for the smooth-block test (min/max are order-invariant); the 4
+			// texelFetch are only redone in the asymmetric edge branch below.
+			vec4 gd = textureGather(hfog_depth_tex, vec3((vec2(i0) + 1.0) / vec2(textureSize(hfog_depth_tex, 0).xy), float(vl)), 0);
+			float dmin = min(min(gd.x, gd.y), min(gd.z, gd.w));
+			float dmax = max(max(gd.x, gd.y), max(gd.z, gd.w));
+			float d00 = 0.0; float d10 = 0.0; float d01 = 0.0; float d11 = 0.0;
+#else
+			float d00 = texelFetch(hfog_depth_tex, ivec3(i0.x, i0.y, vl), 0).r;
+			float d10 = texelFetch(hfog_depth_tex, ivec3(i1.x, i0.y, vl), 0).r;
+			float d01 = texelFetch(hfog_depth_tex, ivec3(i0.x, i1.y, vl), 0).r;
+			float d11 = texelFetch(hfog_depth_tex, ivec3(i1.x, i1.y, vl), 0).r;
+			float dmin = min(min(d00, d10), min(d01, d11));
+			float dmax = max(max(d00, d10), max(d01, d11));
+#endif
+			// Uses 1e-7 floor so distant skyline peaks (e.g. 4.5km Moon Mountain, d ~ 2.2e-6) trigger exact bilateral edges,
+			// while 0.14 relative threshold catches foreground tree trunks/branches cleanly at native 1680x1760
+			// without triggering on smooth sloping ground or sky.
+#ifdef TMW_HFOG_FAST
+			if (true) {
+#else
+			if (dmax - dmin <= 0.14 * max(dmax, 1e-7)) {
+#endif
+				hfog = textureLod(hfog_tex, vec3(v_uv, float(vl)), 0.0);
+			} else {
+#ifdef TMW_HFOG_GATHER
+				d00 = texelFetch(hfog_depth_tex, ivec3(i0.x, i0.y, vl), 0).r;
+				d10 = texelFetch(hfog_depth_tex, ivec3(i1.x, i0.y, vl), 0).r;
+				d01 = texelFetch(hfog_depth_tex, ivec3(i0.x, i1.y, vl), 0).r;
+				d11 = texelFetch(hfog_depth_tex, ivec3(i1.x, i1.y, vl), 0).r;
+#endif
+				MPH vec2 f = clamp(fcoord - vec2(i0), vec2(0.0), vec2(1.0));
+#ifdef TMW_HFOG_NODEPTH
+				float d_hi = dmax;
+#else
+				float d_hi = texelFetch(full_depth_tex, ivec3(clamp(uv, ivec2(0), size - 1), vl), 0).r;
+#endif
+#ifdef TMW_HFOG_MP
+				// reversed-Z depth: sky ~2e-6, 1/d ~ 4.5e5 would overflow fp16; scale by 4096 so mediump stays normal
+				MPH float s_hi = d_hi * 4096.0;
+				MPH float inv_d = 1.0 / max(s_hi, 1e-3);
+				MPH float e00 = abs(d00 * 4096.0 - s_hi) * inv_d;
+				MPH float e10 = abs(d10 * 4096.0 - s_hi) * inv_d;
+				MPH float e01 = abs(d01 * 4096.0 - s_hi) * inv_d;
+				MPH float e11 = abs(d11 * 4096.0 - s_hi) * inv_d;
+#else
+				MPH float inv_d = 1.0 / max(d_hi, 1e-7);
+				MPH float e00 = abs(d00 - d_hi) * inv_d;
+				MPH float e10 = abs(d10 - d_hi) * inv_d;
+				MPH float e01 = abs(d01 - d_hi) * inv_d;
+				MPH float e11 = abs(d11 - d_hi) * inv_d;
+#endif
+				MPH float w00 = (1.0 - f.x) * (1.0 - f.y) / (1e-4 + e00 * e00 * 144.0);
+				MPH float w10 = f.x * (1.0 - f.y) / (1e-4 + e10 * e10 * 144.0);
+				MPH float w01 = (1.0 - f.x) * f.y / (1e-4 + e01 * e01 * 144.0);
+				MPH float w11 = f.x * f.y / (1e-4 + e11 * e11 * 144.0);
+				// Tight symmetric depth-discontinuity rejection: eliminates foreground tree-edge halos and background sky cutouts.
+#ifdef TMW_HFOG_MP
+				// fp16-normal values: 1e-5 / 1e-6 are fp16 subnormals; if wsum is flushed to 0 the max() below is 0 -> 0/0 NaN -> black dots
+				if (d00 < d_hi * 0.90 || d00 > d_hi * 1.12) w00 *= 1e-4;
+				if (d10 < d_hi * 0.90 || d10 > d_hi * 1.12) w10 *= 1e-4;
+				if (d01 < d_hi * 0.90 || d01 > d_hi * 1.12) w01 *= 1e-4;
+				if (d11 < d_hi * 0.90 || d11 > d_hi * 1.12) w11 *= 1e-4;
+#else
+				if (d00 < d_hi * 0.90 || d00 > d_hi * 1.12) w00 *= 1e-5;
+				if (d10 < d_hi * 0.90 || d10 > d_hi * 1.12) w10 *= 1e-5;
+				if (d01 < d_hi * 0.90 || d01 > d_hi * 1.12) w01 *= 1e-5;
+				if (d11 < d_hi * 0.90 || d11 > d_hi * 1.12) w11 *= 1e-5;
+#endif
+				float wsum = w00 + w10 + w01 + w11;
+				MP vec4 c00 = texelFetch(hfog_tex, ivec3(i0.x, i0.y, vl), 0);
+				MP vec4 c10 = texelFetch(hfog_tex, ivec3(i1.x, i0.y, vl), 0);
+				MP vec4 c01 = texelFetch(hfog_tex, ivec3(i0.x, i1.y, vl), 0);
+				MP vec4 c11 = texelFetch(hfog_tex, ivec3(i1.x, i1.y, vl), 0);
+#ifdef TMW_HFOG_MP
+				hfog = (c00 * w00 + c10 * w10 + c01 * w01 + c11 * w11) / max(wsum, 1e-4);
+#else
+				hfog = (c00 * w00 + c10 * w10 + c01 * w01 + c11 * w11) / max(wsum, 1e-6);
+#endif
+			}
+		} else {
+			hfog = textureLod(hfog_tex, vec3(v_uv, float(vl)), 0.0);
+		}
+	}
+#else
+	MP vec4 hfog = TMW_SAMPLE_HFOG(v_uv);
+#endif
+
+	sharpened = hfog.rgb * src_k + sharpened * (1.0 - hfog.a);
+	MP vec3 bloom = vec3(0.0);
+	if (k_bloom > 0.0) {
+		MP vec3 bt = TMW_SAMPLE_BLOOM(v_uv);
+		bloom = bt * k_bloom;
+	}
+	MP vec3 lin = (sharpened * k_tint + bloom) * k_exp;
+	if (P.exposure.z > 0.5) {
+		MP float vm = vignette_mask(v_uv);
+		lin *= vm;
+	}
+#ifndef TMW_NO_GRAIN
+	if (P.grain2.w > 0.5) {
+		MP float gl = dot(lin, vec3(0.04055498540401459, 0.7329698204994202, -0.03156751021742821));
+		MP vec4 k_g0 = P.grain0;
+		MP vec2 k_g1 = P.grain1.xy;
+		MP float ts = clamp(gl / k_g0.w, 0.0, 1.0);
+		MP float ws = 1.0 - ts * ts * (3.0 - 2.0 * ts);
+		MP float th = clamp((gl - k_g1.x) / (k_g1.y - k_g1.x), 0.0, 1.0);
+		MP float wh = th * th * (3.0 - 2.0 * th);
+		MP float wm = 1.0 - ws - wh;
+		MP float gi = k_g0.y * wm + k_g0.x * ws + k_g0.z * wh;
+		vec2 grain_extent = vec2(1920.0, 1920.0 * pc.raster_size.y / pc.raster_size.x) * P.grain1.zw;
+		vec2 grain_scale = P.grain3.z > 0.0 ? P.grain3.zw : grain_extent;
+		vec2 guv = v_uv * grain_scale + P.grain3.xy;
+		MP vec3 g = textureLod(film_grain_tex, guv, 0.0).rgb;
+		MP vec3 k_g2 = P.grain2.rgb;
+		lin *= 1.0 + gi * (g * k_g2 - 1.0);
+	}
+#endif
+#ifdef TMW_NO_LUT
+	MP vec3 srgb = clamp(lin * 1.05, 0.0, 1.0);
+#else
+	MP vec3 srgb = lut_sample(lin);
+#endif
+#ifdef TMW_TM_HALF
+	o_col = vec4(clamp(srgb, 0.0, 1.0), 1.0);
+	return;
+#endif
+	if (pc.pad.x < -0.5) {
+#ifdef TMW_NO_DITHER
+		MP float tri = 0.0;
+#elif defined(TMW_FAST_DITHER)
+		// CONSERVATIVE LOSSY (--fast-dither, default on Mobile/fused): fast 4-ALU triangular IGN dither (replaces sin+sqrt)
+		float h1 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+		MP float tri = (h1 + fract(h1 * 7.319 + 0.371) - 1.0);
+#else
+		float n = fract(sin(float(uv.y) * 543.31 + float(uv.x)) * 493013.0) * 2.0 - 1.0;
+		MP float tri = sign(n) * (1.0 - sqrt(1.0 - abs(n)));
+#endif
+		MP vec3 e = clamp(clamp(srgb, 0.0, 1.0) + tri / 255.0, 0.0, 1.0);
+#ifdef TMW_TM_FUSED
+		// = ue5_pp_vignette_blur_comp.glslfrag on the unquantized LDR value
+		float vd = length(vec2(0.5) - v_uv);
+		MP float vmask = clamp((1.0 - vd * pc.vb.x) * pc.vb.y, 0.0, 1.0);
+		MP vec3 outc = e;
+#ifdef TMW_NO_VB
+		if (false) {
+#else
+		if (vmask < 1.0) {
+#endif
+			MP vec3 bl = TMW_SAMPLE_BLUR(v_uv);
+			outc = max(mix(bl, e, vmask), vec3(0.0));
+		}
+#ifdef TMW_NO_VBPOW
+		if (false) {
+#else
+		if (pc.vb.w < 0.5) {
+#endif
+			MP float k_out = pc.vb.z > 0.0 ? pc.vb.z : 1.0;
+			outc = mix(outc / 12.92, pow((outc + 0.055) / 1.055, vec3(2.4)), greaterThan(outc, vec3(0.04045))) * k_out;
+		}
+		o_col = vec4(outc, 1.0);
+		return;
+#endif
+		o_col = vec4(e, 1.0);
+	} else {
+		vec3 display_linear = mix(pow((srgb + 0.055) / 1.055, vec3(2.4)), srgb / 12.92, lessThanEqual(srgb, vec3(0.04045)));
+		o_col = vec4(display_linear, src.a);
+	}
+}
