@@ -413,3 +413,12 @@ crash recovery, keep-awake for unattended device tests (stay_on_while_plugged_in
   validators; swe git sync action green on commit 85457ecb.
 - Issue: https://github.com/soupskin-b2/swe-main/issues/24 (Swarm: yes, Repository: swe-tmw-gpu-audit, Branch: main,
   Effort: high). When it closes: `git pull` in the scratch repo (branch main) for the results.
+
+### Native-heap work: TMW_MEM one-shot print (godot_hybrid 43b693c, APK 03:40, run s9_mem3 sp25 app alone)
+- TMW_MEM: static=744.7 MB peak=749.9 vram=1581.6 tex=1187.5 buf=244.7 video=1581.6; OS.get_memory_info() returns -1 on
+  Android (physical/free/available). perf line mem_static_mb=744.7.
+- So of the 1.36 GB Native Heap: 745 MB Godot static heap (OS.get_static_memory_usage), ~600 MB non-Godot libc (driver,
+  wine-free app: Vulkan/Adreno allocations); Graphics 1.86 GB (dumpsys) vs RD-tracked video 1.58 GB (tex 1187 + buf 245).
+- Next bisect: where the 745 MB static sits (engine resources: meshes/textures/shaders/materials/nodes). Ideas: print
+  resource counts + static memory at stages (before/after spot load); check whether ArrayMesh CPU copies are kept; check
+  textures (CompressedTexture2D image data); shader/material uniform arrays (ue_cb3[54] x 633 materials?).
