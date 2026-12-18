@@ -200,3 +200,5 @@ All format variants exist in the import cache; the device PCK uses the ETC2 set 
 Sizes: 1024^2 x3740, 4096^2 x177, 2048^2 x181, 512^2 x414 ...; 280 files without mipmaps.
 Notes: device textures are ETC2 (not ASTC); 650 RG11 normal maps = 753 MB (candidate: repack normals, but lossy); 177 4096^2
 textures exist (>=4096 in cache: RGBA8 1000 MB, ASTC 868, RGB8 239) - check whether any are on the device path.
+
+Swarm task specs (offline audits T1-T4 + CI gate): agents/reference/SWARM_TASKS_GPU.md
