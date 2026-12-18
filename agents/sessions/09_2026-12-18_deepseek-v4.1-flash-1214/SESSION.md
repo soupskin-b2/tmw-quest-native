@@ -203,3 +203,24 @@ a full plan to the final goal and to consult the advisor.
   (same).  vr37 (matchbox) the UE start stalled (hook installed, no ticks; also happened vr15/vr32 - flaky start, need retry).
 - Still open: whether the candle simply is not interactable at this stage (decorative; "TorchPoi" suggests lighting with the
   torch, not owned yet) or the hand/aim needs to be closer / oriented; the matchbox test is pending.
+
+### INTERACTION + HAPTICS VERIFIED (s9_vr38): matchbox
+- goto waypoints (-8800,28650) -> (-9020,28690) orbit 70, then-interact with the right hand world-anchored at the matchbox
+  interactable component (-9078,28696,-1796): hand landed at (-9079,28696,-1796) (logged via right-hand component transforms).
+- Result: **haptics fired end to end**: export.log `xr bridge: haptic hand=1 amp=0.98 freq=1.0 dur=0.02` /
+  `hand=1 amp=0.34 freq=0.3 dur=0.13` / `hand=1 amp=0.00 freq=160.0 dur=0.01`; tmwxr.log `haptic: hand=1 amp=0.98 freq=1.0
+  dur=0.020 (action='right-controller-vibration')` at 22:54:52.370, .499, .532. That is OpenXRInput
+  SetHapticFeedbackValues -> xrApplyHapticFeedback -> tmwxr x_ApplyHapticFeedback -> bridge haptic_seq -> exporter
+  xrb_poll_haptics (log + TmwHaptics snapshot section) -> app. Right hand (hand=1) as expected.
+- And the game reacted: BP_Matchbox_C_2 (BPC_Interactable_Matchbox) spawned matches: new entities BP_Match_New_C with
+  GrabInteractable / ReloadTrigger / FlammableCollider / NS_MatchFlameFX / NS_MatchSparkFX / vr_socket_r/l / HeadTransform
+  (13 new comps at t=12.5 = hand arriving at the box in the "reach" phase, before any button; 12 more at t=18.1 in "grip").
+  Hover/select haptic + spawn happened on hand proximity (LightMatch overlap in MW_Matchbox.as), so the trigger/grip button
+  itself was not needed for this one; buttons are verified earlier (sticks drive locomotion / snap turn).
+- Note: the candle (vr34-36) did not react: decorative candles are TorchPoi-type, not a pickup; the matchbox is the right
+  target.  Interactables are reachable with the goto controller: pawn blocked only by meshes, the 2-waypoint route
+  (-8800,28650) -> target works.
+- B4 gate items now: poses (head/hands) verified vr6-vr12; buttons: sticks verified (analog + snap turn), triggers/A/grip
+  press not tested against an interactable yet (the matchbox acted on proximity) - optional; haptics verified vr38;
+  interaction verified vr38 (matches spawned).
+- vr37: UE start stalled (hook installed, no ticks) - flaky VR start seen at vr15/vr32/vr37; retry works.
