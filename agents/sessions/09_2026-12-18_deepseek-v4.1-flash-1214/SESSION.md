@@ -466,3 +466,14 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
   LOD0 2803788/702 -> ~3994 tris/inst?; EdgyRockD LOD1 664), trhide split, StaticMeshActor group (1247 inst/168 keys),
   mergeable draw-call signals.
 - Note: interrupted APK export from the Oak close left project/builds/TMWHybrid_FastDev.apk at 283 KB (corrupt) -> rebuild.
+
+### HEAP: +240 MB source FOUND = _ue_gen_registry() parsing ue_gen_materials.json (godot_hybrid 51e538f, run s9_mem9)
+- TMW_MEMSTEP around it: pre_read 192.1 -> post_read 291.8 (jtxt length=26,154,208 chars!) -> post_parse 531.6 ->
+  bg_pre_loop 431.9 (jtxt freed). So the DEVICE pck's res://assets/materials/ue_gen_materials.json is 26 MB (the repo
+  copy is 54 KB!), and the parsed Dictionary stays in _ue_gen for the process life: ~240 MB static heap (plus 100 MB temp
+  text). allow_exact_batch=true even in QUEST3_LIVE (is_exact true in this profile path?) -> _ue_gen_registry() called at
+  start of bg sublevel build and parsed.
+- Cut candidate: do not keep the parsed JSON: lean-load only the fields the runtime needs (or binary cache), drop 'asm'/temp
+  strings; expected -240 MB static (745 -> ~505). Check what fields the 26 MB device json holds (extract file from
+  /sdcard/Android/data/com.local.tmwhybrid/files/tmw_assets.pck or compare with repo copy).
+- Also: interrupted APK export (Oak close) left a 283 KB corrupt apk; rebuilt 04:29 190 MB OK.
