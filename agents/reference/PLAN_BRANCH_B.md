@@ -108,6 +108,17 @@ section 4) is the fallback when G2 fails.
   discrepancy is either fixed or gets an explicit user sign-off card.
 
 ### Phase B - VR-mode path live (first)
+**Progress (session 09)**: B1 root cause found and fixed for dev: the VR launch is its own Amphora prefix
+(10b7b3cacdbb) without the flat prefix's `GameDefaultMap` override and `Slot01.sav`; copying both in makes the VR
+process boot the Spark gameplay world (alive=4163 levels=9). B2 probe works: `TMW_VR_NORENDER=1` (exporter) keeps
+`FViewport::bIsGameRenderingEnabled` 0 in VR mode -> 66-68 ticks/s (was ~6), 0 xrEndFrame. With the bridge: every tick
+`xrLocateSpace` x7 (UpdateDeviceLocations <- bridge poses), `xrSyncActions` x2 (input plugin), `xrPollEvent` x1;
+`xrWaitFrame`/`xrLocateViews` only the initial pair because `bShouldWait` stays false without `OnBeginRendering_GameThread`
+(no render) - so poses/actions are live, no tmwxr pacing yet. B3 first light: app (hybrid, foreground) + UE VR norender
+app-first: TCP connected, state ~8 Hz, feedback flowing, app 72 fps proc 11.5-11.9 ms, `xr bridge: attached tracking=7`.
+Memory is tight: the full port app (`com.local.themidnightwalk`) gets the wine session LMK-killed at startup; the hybrid
+app coexists (MemFree 0.3-0.5 GB). Next: verify UE camera/hand rigs follow the bridge poses, input drives gameplay
+(controller press or synthetic feedback), haptics, then B5 pacing (`bShouldWait`/FrameTick) and B6 lifecycle.
 The shipping form is VR mode: Godot owns the real OpenXR session; UE runs VR with our headless runtime tmwxr as its
 pose/action source. Flat mode (`-nohmd` + patched save + launcher patches) is only the test harness. Today: the UE VR
 process boots into the `MainMenu` world and renders for real under Turnip, so with Godot rendering too it starves; the

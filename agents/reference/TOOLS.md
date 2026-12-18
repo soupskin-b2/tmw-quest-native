@@ -128,12 +128,26 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
     loads `..\tmw_export.dll` from a helper thread. `TMWXR_RES=320x336` + `TMWXR_UNTHROTTLED=1` keep the UE VR render
     cheap (see below). Game args / config are files, not env: on the device `XR_*` from wine.env do not reach the
     game, `TMW_*` do.
+  - VR prefix (session 09): the VR launch is its own Amphora target (settings id 10b7b3cacdbb -> prefix
+    `files/amphora/prefixes/10b7b3cacdbb`) and originally had no Slot01.sav and no Engine.ini GameDefaultMap, so VR booted
+    `MainMenu`. Fixed by putting the flat prefix's `[/Script/EngineSettings.GameMapsSettings] GameDefaultMap=/Game/Levels/
+    TMW_TheSpark_Persistent.TMW_TheSpark_Persistent` section and `SaveGames/Slot01.sav` into the VR prefix -> VR boots
+    the Spark world (export.log `world ... (TMW_TheSpark_Persistent) found`, alive=4163 levels=9).
+  - VR + Godot app coexistence (session 09, s9_co_vr2/3): `PKG=com.local.tmwhybrid APP_ARGS="--hybrid --spot=0 ..."
+    VR=1 TMWXR_RES=320x336 LINGER_S=70 SNAP_MS=100 UE_EXTRA="TMW_VR_NORENDER=1" bash scripts/h1_coexist.sh <tag> 25 1 170`
+    (app first): app 72 fps, state ~8 Hz, tmwxr bridge attached tracking=7. Memory is tight: with the old full port app
+    (com.local.themidnightwalk) the Amphora launch died / the wine session was LMK-killed at startup (free ~280 MB); use
+    the hybrid app and expect MemFree 0.3-0.5 GB. `UE_EXTRA` (env) passes extra TMW_* args through h1_coexist.sh.
   - Ordering: the Godot app takes 55-90 s to load and starves the UE while loading; the UE VR path needs ~15 s alone
     to reach `xrBeginSession`, but if the Godot app is already rendering at 72 fps the UE can take minutes (q24
     stalled, q23 reached it after ~70 s). q20/q22/q23: app first works if the UE gets enough time.
 - `tmwxr.dll` (`xr/tmwxr.c`, `xr/build.sh`): headless OpenXR runtime (Quest 3 HMD 1680x1760/eye, 72 Hz default, D3D11
   swapchains) + live bridge: `Local\TMWXRBridge` shm (`TmwXrBridgeState` in `tmw_contract.h`). `TMWXR_LOG`,
   `TMWXR_RES=WxH`, `TMWXR_HZ`, `TMWXR_FOV`, `TMWXR_IPD`, `TMWXR_HEIGHT`, `TMWXR_UNTHROTTLED`, `TMWXR_STATS_EVERY`.
+  `tmwxr.log` `FRAMELOOP:` line every 72 ticks (++ in xrWaitFrame and xrSyncActions): ticks/wait/locviews/
+  locspace/sync/poll/end counts + rate (session 09) -> which OpenXR calls the game makes per tick (norender VR:
+  locspace 7/tick, sync 2/tick, poll 1/tick, wait 1, locviews 2, end 0). Once-only `first xrSyncActions call` /
+  `first xrLocateViews call cap=` lines.
   With the exporter present in-process, `xrLocateViews`/`xrLocateSpace` serve the feedback XR poses (head +-IPD,
   hand aim/grip), `xrGetCurrentInteractionProfile` returns `/interaction_profiles/oculus/touch_controller`, action
   state maps UE's action names (`oculustouch_left_trigger_axis`, `_thumbstick_x/y`, `_x_click`, `_menu_click`, ...),
@@ -144,6 +158,10 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
 - `tmw_export.cfg` (NAME=VALUE lines next to `tmw_export.dll`): the exporter reads it at init for any variable not
   already set (`TMW_EXPORT_LOG`, `TMW_TCP_PORT`, `TMW_SNAP_MS`, `TMW_SNAP_PATH`, ...). `TMW_EXPORT_NO_VEH=1` skips
   the VEH. Unpatched (VR) mode: world search every `TMW_WORLD_EVERY` ticks (default 5), `world_usable` validated.
+  `TMW_VR_NORENDER=1` (unpatched/VR mode, session 09): pretick runs the patched-mode helpers (keeps
+  `FViewport::bIsGameRenderingEnabled` 0 -> no scene draw / no xrEndFrame, UpdateLevelStreaming, viewloc fill) while the
+  real D3D11 RHI + OpenXR session stay up: UE ticks ~66-68/s instead of ~6/s. Logs `vr norender: bIsGameRenderingEnabled
+  was 1, clearing (hit N)` when the engine re-sets it.
 - Godot-side (Godot repo `tools/state_parity.py` + `project/rendering/tmw_state_scene.gd`): `--state-file=`,
   `--state-slot=`, `--state-tcp=<port>`, `--state-feedback`, `--state-log`; `state_parity.py <slug> --port --truth
   [--snap-file=|--slot=|--tcp-port=N]`; Quest app args in `/sdcard/Android/data/com.local.themidnightwalk/files/
