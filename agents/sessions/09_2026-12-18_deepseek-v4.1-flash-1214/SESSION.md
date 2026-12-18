@@ -275,3 +275,27 @@ are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md)
   => B6 territory (sleep/power lifecycle): unattended runs need the device kept awake.
 - Fix for retries: `adb shell settings put global stay_on_while_plugged_in 7; input keyevent KEYCODE_WAKEUP` ->
   mWakefulness=Awake, mStayOn=true (restore to 0 afterwards - the user's original value). Retry: s9_soak2.
+
+### 10-min soak attempt 2 (s9_soak2, after stay_on_while_plugged_in=7 + WAKEUP): UE side died again, app script error
+- App: steady 72 fps the whole 10.5 min (23:54:43-00:05:58): App 8.9 ms, GPU% 0.79, Stale 0 after warmup, proc_ms 10.9-11.6,
+  rcpu 3.7-4.0, dc 1199 (state applied: fewer draws than the 1360 of state-less), 0 disconnects.
+- State stream worked only briefly: TCP connected 23:55:15, 6 snapshots (frame 1 KEYFRAME 985,712 B; frame 2 delta 14,872 B;
+  frame 3 delta 693,768 B; frames 4-6 small) 23:56:03-23:56:32 (`xr bridge: haptic hand=1 amp=1.00 freq=1.0 dur=0.13`
+  x3 in VR mode - the game's own gameplay haptics reached the bridge).
+- At 23:56:24 the wine/Amphora processes died again: WIN DEATH SessionActivity/RunActivity -> "Process app.amphora:wine
+  (pid 14955) has died: fg +1 TOP" + "app.amphora (pid 14905) has died: fg +1 TOP". This time the device did NOT sleep:
+  `dumpsys vrpowermanager` event log shows HEADSET_MOUNTED from 23:53:55 (WAKEUP keyevent) and the prox_close broadcast
+  23:54:58 until the script's automation_disable at 00:05:58 (setVirtualProxState(DISABLED) -> DOFF -> goToSleep).
+  Instead logcat 23:56:10-24 shows a system-wide die-off wave: backuptransportservice, com.mantasylum.keepalive,
+  ocms, metacam, systemui ("com.meta.systemui has died: vis IMPF"), qgo, location proxy ... all "has died" without a
+  "Killing" line; binder error -32 to frozen apps. Same kind of wave as soak1 (there 23:40:36-37 + 23:41:16-17).
+  So: the UE side survives ~45 s (soak1) / ~2.5 min (soak2) in this coex setup before the system reaps a batch of
+  processes; the foreground Godot app survives both times. Needs a full-tag logcat capture next time (lmkd/psimon) to
+  tell OOM vs systemui crash cascade.
+- App bug found: after frame 6 `SCRIPT ERROR: Trying to assign invalid previously freed instance` at
+  tmw_state_scene.gd:203 (`var tn: Node3D = nodes[eid]`) in _sync <- _tcp_poll <- update (x4, 23:56:32.7). `nodes[eid]`
+  holds a freed node: _despawn() calls queue_free() on the node, and a bound node can be shared by several eids via
+  node_by_actor_comp/_pick_bound_node (or is a child of a node freed elsewhere) -> the dict entry is not cleared.
+  After that _sync aborts on every frame. Fix candidate: before using nodes[eid] check is_instance_valid and re-ensure /
+  erase; and make _despawn only free nodes it owns (not shared bound nodes). Needs an APK rebuild to test.
+- Device state after: mWakefulness=Asleep, stay_on_while_plugged_in=7 still set (restore to 0 when done).
