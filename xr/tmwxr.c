@@ -451,6 +451,7 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_GetReferenceSpaceBoundsRect(XrSession h,
     return XR_SUCCESS;
 }
 
+static long long g_n_wait, g_n_locview, g_n_sync, g_n_end, g_nf_t0;
 static XRAPI_ATTR XrResult XRAPI_CALL x_LocateSpace(XrSpace sp, XrSpace base, XrTime t, XrSpaceLocation *loc) {
     (void)t;
     const Space *s = (const Space *)sp, *b = (const Space *)base;
@@ -485,6 +486,8 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_LocateSpace(XrSpace sp, XrSpace base, Xr
 
 static XRAPI_ATTR XrResult XRAPI_CALL x_LocateViews(XrSession h, const XrViewLocateInfo *li, XrViewState *vs, uint32_t cap, uint32_t *cnt, XrView *v) {
     (void)h;
+    ++g_n_locview;
+    { static int lg; if (!lg) { lg = 1; xlog("first xrLocateViews call cap=%u", cap); } }
     const Space *b = (const Space *)li->space;
     *cnt = 2;
     vs->viewStateFlags = XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT |
@@ -627,9 +630,14 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_WaitSwapchainImage(XrSwapchain h, const 
 static XRAPI_ATTR XrResult XRAPI_CALL x_ReleaseSwapchainImage(XrSwapchain h, const XrSwapchainImageReleaseInfo *ri) { (void)h; (void)ri; return XR_SUCCESS; }
 
 /* ------------------------------------------------------------------ frame loop */
+/* FRAMELOOP counters (B2 probe / B5): how often the game's XR frame loop calls wait/locate/views/sync/end per 72 waits. */
 static XRAPI_ATTR XrResult XRAPI_CALL x_WaitFrame(XrSession h, const XrFrameWaitInfo *wi, XrFrameState *fs) {
     (void)wi;
     Session *s = (Session *)h;
+    { long long n = ++g_n_wait; if ((n % 72) == 1) { long long t1 = now_ns();
+        if (g_nf_t0 > 0) xlog("FRAMELOOP: wait=%lld locviews=%lld sync=%lld end=%lld in %.0f ms (wait %.1f/s)", n, g_n_locview, g_n_sync, g_n_end,
+                              (double)(t1 - g_nf_t0) / 1e6, 72000.0 * 1e6 / (double)(t1 - g_nf_t0));
+        g_nf_t0 = t1; } }
     XrTime period = (XrTime)(1e9 / cfg.hz);
     XrTime t = now_ns();
     XrTime wake = t;
@@ -758,6 +766,7 @@ static void gpu_timing(Session *s) {
 }
 
 static XRAPI_ATTR XrResult XRAPI_CALL x_EndFrame(XrSession h, const XrFrameEndInfo *ei) {
+    ++g_n_end;
     Session *s = (Session *)h;
     if (s->frame == 0 || s->frame == 1) {
         xlog("xrEndFrame #%lld: %u layers, blend %d", (long long)s->frame, ei->layerCount, (int)ei->environmentBlendMode);
@@ -907,6 +916,8 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_GetCurrentInteractionProfile(XrSession h
     return XR_SUCCESS;
 }
 static XRAPI_ATTR XrResult XRAPI_CALL x_SyncActions(XrSession h, const XrActionsSyncInfo *i) {
+    { static int lg; if (!lg) { lg = 1; xlog("first xrSyncActions call"); } }
+    ++g_n_sync;
     (void)h;
     (void)i;
     return XR_SUCCESS;

@@ -338,9 +338,18 @@ static int world_usable(uint64_t w) {
 }
 static void dump_cvar_objs(void);
 static void set_tickflush_cvars(void);
+/* VR probe (phase B2, advisor 9): TMW_VR_NORENDER=1 in unpatched (VR) mode keeps FViewport::bIsGameRenderingEnabled = 0
+ * every tick so UGameViewportClient::Draw / FDeferredShadingSceneRenderer are skipped while the real D3D11 RHI + the
+ * OpenXR session (tmwxr) keep running; patched_pretick()'s UpdateLevelStreaming / ViewLocationsRenderedLastFrame fixes
+ * apply as in flat mode. Niagara tick-flush cvars and the GPU stub stay patched-mode-only (real RHI renders normally). */
+static int g_vr_nr = -1, g_vr_nr_logged, g_vr_nr_hits;
+static int vr_norender(void) {
+    if (g_vr_nr < 0) { wchar_t e[8]; g_vr_nr = (GetEnvironmentVariableW(L"TMW_VR_NORENDER", e, 8) > 0 && e[0] == L'1') ? 1 : 0; }
+    return g_vr_nr;
+}
 static void patched_pretick(void) {
     *(volatile uint8_t *)(g_base + RVA_FVIEWPORT_IS_GAME_RENDERING) = 0;   /* keep FViewport::Draw on its headless branch */
-    { wchar_t de[8]; if (GetEnvironmentVariableW(L"TMW_DEBUG_CVARS", de, 8) > 0 && de[0] == L'1') dump_cvar_objs(); else set_tickflush_cvars(); }
+    { wchar_t de[8]; if (GetEnvironmentVariableW(L"TMW_DEBUG_CVARS", de, 8) > 0 && de[0] == L'1') dump_cvar_objs(); else if (g_patched) set_tickflush_cvars(); }
     if (g_world && !world_usable(g_world)) {
         logf_("world %llx (%s) is loading / gone, re-resolving", (unsigned long long)g_world, obj_name(g_world));
         g_world = 0; g_cam = 0; g_snap_world = 0;
@@ -450,6 +459,12 @@ static uint32_t world_every(void) { static uint32_t v; if (!v) { wchar_t b[32]; 
 static void pretick(uint64_t n) {
     feedback_poll(); feedback_wait_ack(); feedback_apply();   /* feedback + xr bridge in both modes (VR path runs unpatched) */
     if (g_patched) { patched_pretick(); }
+    else if (vr_norender()) {
+        uint8_t *fv = (uint8_t *)(g_base + RVA_FVIEWPORT_IS_GAME_RENDERING);
+        if (*fv) { if (g_vr_nr_hits < 12) logf_("vr norender: bIsGameRenderingEnabled was %u, clearing (hit %d)", (unsigned)*fv, g_vr_nr_hits); g_vr_nr_hits++; }
+        if (!g_vr_nr_logged) { g_vr_nr_logged = 1; logf_("vr norender mode (TMW_VR_NORENDER=1): bIsGameRenderingEnabled kept 0 + UpdateLevelStreaming every tick, unpatched"); }
+        patched_pretick();
+    }
     else {
         if (!g_world && (n % world_every()) == 0) {
             uint64_t nw = find_game_world();
