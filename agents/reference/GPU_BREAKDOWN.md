@@ -461,3 +461,21 @@ hide-node (`--debug-hide-node=`) with occlusion ON (default 16.55):
 
 Other: `--tm-hfog-nodepth` 16.48 (0); `--occ-exact --occ-max-tris=1000000` 17.11 (dc 604, tris 385k, mem static 699.1
 vs 737.4 = -38 MB: cap applies per sublevel and the view regressed) -> not useful.
+
+### Simplified occluders (--occ-simp-tris, Android default 400) -> memory win (session 09, 12-18 ~14:45-15:05)
+
+Occlusion culling cost RAM: at sp100 the app PSS was 4.26 GB with exact occluders vs 3.61 GB without; smaps showed a
+540 MB [anon] region (Embree RaycastOcclusionCull BVH over 8.6M occluder tris in modules/raycast) + static 737 MB.
+`--occ-simp-tris=N`: the exact occluders are built from the mesh's own LOD index buffers (finest LOD <= N tris), with
+the referenced vertices compacted. A/B (app alone, sp100+fov2, PV):
+| run | occ tris PV / Monster | App | dc | tris drawn | PSS | [anon] | static |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| exact (default before) | 4.57M / 3.84M | 16.55 | 472 | 367,689 | 4.26 GB | 540 MB | 737 MB |
+| --occ-simp-tris=1000 | 1.07M / n.a. | 16.52 | 474 | 367,649 | 3.90 GB | - | - |
+| --occ-simp-tris=400 | 458k / 502k | 16.52 | 472 | 367,620 | 3.81 GB | 62 MB | 738 MB |
+| --occ-simp-tris=150 | 287k / n.a. | 16.52 | 484 | 369,807 | 3.79 GB | - | - |
+Shipped: Android default 400 (non-Android 0), vertices compacted too (s9_simp_def: App 16.50, dc 468, tris 367,367,
+static 685.2 (-53), [anon] 61.6 MB, PSS 3.78 GB = -0.48 GB). Parity snap simp-400 vs exact: meanabs 0.829, px>15
+61,092, px>30 4,825 (control exact-vs-exact 0.387 / 18,297 / 1,346; worst cells = the same fog/silhouette noise cells +
+one structure edge speckle; no missing geometry seen). `--debug-no-bloom`: App 16.0 (-0.5; bloom chain = 0.65-0.75
+post_begin + vram -37 MB) - not adopted (visual feature).
