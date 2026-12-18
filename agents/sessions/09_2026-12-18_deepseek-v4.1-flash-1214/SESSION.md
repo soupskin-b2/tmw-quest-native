@@ -534,3 +534,28 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
 - Wrote agents/reference/LOSSY_CHANGES.md (consolidated pending-review list of all conservative-lossy defaults).
 - Advisor check-in blocked: user's Brave is running without CDP 9333 (checked twice).
 - Not yet committed at time of writing: godot_hybrid export12 build (ambvs default) installed on device.
+
+### GPU stretch 4 (11:30-14:15): light flags, occlusion back ON (16.5 ms), lossy audit
+- Gen-shader light/fog flags (base 19.67): strip-ue-light 21.81 (SLOWER +2.1), strip-indirect 22.70 (SLOWER +3.0),
+  strip-fog 19.88, light-simple 19.65, light-nospec 19.63, light-prefetch 19.63 -> removing gen-shader code is
+  non-monotonic on Adreno 740; light math is not the lever.
+- TMW_LRZ_SORT 19.55 (noise), --godot-lod-px=4 20.52 (no gain), --no-godot-lod 32.95 (tris 3.78M vs 748k).
+- OCCLUSION: --occ-exact (1024 rays) App 16.34 / 55-56 fps / dc 452 / tris 363k / rcpu 6.51 (vs 19.67 / 45-46 / 1360 /
+  748k / 3.49) => -3.3 ms GPU. Rays 512: 16.51 / rcpu 4.21; 256: 16.57 / 5.48; 128: 16.51 / 4.18. Simplified-only
+  occluder (--no-occ-exact --occ-max-tris=5M, 1024 rays): fps 48, dc 1149, tris 618k.
+  SHIPPED: `UEGlobals.occ_culling_off()` -> ON for --hybrid on Android (opt-out --no-occlusion-culling); occ rays
+  default 1024 -> 512. Default build s9_occ_def: App 16.58 / 54 fps / dc 472 / tris 367,689 / rcpu 5.03; def2 16.52/55.
+  Parity snap occ-on vs pre-occ: meanabs 0.770/>15 36,890/>30 2,679 vs same-build control 0.387/18,297/1,346 (same
+  fog-silhouette cells). Memory: app PSS at sp100 4.26 GB (native 1.25, graphics 2.12); TMW_MEM static 737.4 (was
+  571.7: occluder ArrayOccluder3Ds +166 MB) vram 1704.2.
+- Coexist at sp100: 2 attempts crashed the VR system ~10 s after the UE exporter connected (ocms/horizon/systemui/
+  keepalive/app.amphora + the app all died within 1 s; VrApi Free 683-708 MB before) = OOM-class failure: coexists
+  need RAM headroom (see memory workstream).
+- Audit of default-on lossy flags (occ base 16.55): --no-light-fp16 16.95 (+0.40, still useful); --no-fp16-varyings
+  16.69 (+0.13 weak); --no-gdf-vertex 16.55 (0); --no-post-fp16 16.58 (0); --no-fast-sphere-spec 16.60 (0);
+  --no-fast-easyfog 16.52 (0) -> L-05/06/09/15 are drop candidates (re-test in Monster Encounter).
+- Tools: QuestQueue (~/questqueue, daemon owns adb; wren shares the device): scripts .oak/tmp/temp9/{qrun,qpull,qco}.sh,
+  runseq.sh; snapshot pull must use bare names (MSYS path-converts /sdcard args given to bash.exe).
+  h1_coexist.sh: KEYCODE_HOME before start; on 90 s no-output dismisses a blocking OS permission dialog (BACK +
+  force-stop com.android.permissioncontroller) and retries am start; timeout 60 on am start -W.
+- Pending batch s9_o_*: --tm-hfog-nodepth, hide-node DecalActor / BP_EasyFog / Niagara with occlusion ON.
