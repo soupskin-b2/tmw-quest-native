@@ -174,3 +174,15 @@ Revised decomposition at sp100+fov2 (in-place numbers):
 - Remaining advisor probes: depth-prepass A/B (no hook yet; Godot default unknown from project.godot - would need a
   code toggle + APK rebuild), VRAM-by-format dump (texture formats/mips), render-pass table (RenderDoc Quest fork /
   in-engine pass timestamps - not attempted yet).
+
+## Static shader audit (first cut, agents/reference/GDSHADER_AUDIT.csv; join of TMW_DBG_SHADERS listing counts and gdshader sources)
+- Instances by texture() sample count: 10 samples 3218 inst, 0 samples 2005, 9 -> 242, 6 -> 213, 5 -> 125, 4 -> 99,
+  11 -> 30, 12 -> 16, 13 -> 7, 14 -> 4.
+- The generated families (~560-820 lines, 7 sampler uniforms, 10 texture() calls, constants/uniforms, no loops):
+  0d681e766388 1436, 0f84e9c0e07a 525, 33f9f9cf482a 240, 389ad4f33e8f 214, 5cfb61471ccc 204, 5601d18d0a61 143,
+  c29fdccb5adc 109, e89b2ae25ea3 106, 86e3ead47dda 70, 335802bd2945 41 ... -> these are the -3.1 ms in-place group.
+  m_double_normal_core 1781 inst: 67 lines, 0 texture() -> only -0.56 ms. StandardMaterial3D 1876 inst: -0.04 ms.
+  ue_mobile_decal_box 205: 6 samples + hint_screen_texture? (1 hint flag) + discard; M_Groundfog 37: 5 samples + hint;
+  ue_niagara_sprite 113: 0 samples, 2 discard, cull_disabled.
+- Note: hint_screen_texture/hint_depth_texture appear in 26 gdshader files (decal box, M_Groundfog, easy_fog, postprocess
+  shaders, some gen sprites) - the advisor's "render-pass break" check candidate list.
