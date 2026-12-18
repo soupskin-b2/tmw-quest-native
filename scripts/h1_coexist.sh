@@ -20,6 +20,9 @@ Q shell "am force-stop $PKG; rm -f $AF/tmw_extra_args.txt"
 ARGS="${APP_ARGS:---spot=0 --hide-companions --no-msaa --ue-screen-percentage=$sp --state-log --state-tcp=47100 --state-feedback}"
 Q shell "echo '$ARGS' > $AF/tmw_extra_args.txt; chmod 644 $AF/tmw_extra_args.txt"
 Q shell "setprop debug.oculus.guardian_pause 1; input keyevent KEYCODE_WAKEUP; am broadcast -a com.oculus.vrpowermanager.prox_close >/dev/null"
+# Leave any other foreground VR app (shared headset: another agent's game can be frontmost -> am start is ignored/hangs).
+Q shell "input keyevent KEYCODE_HOME" >/dev/null 2>&1
+sleep 2
 Q logcat -c
 timeout $((secs+240)) adb -s "$S" logcat -b all -v time -s godot:V VrApi:V AndroidRuntime:E ActivityManager:I lmkd:V DEBUG:V libc:V tombstoned:V WindowManager:I > "$WO/logcat.txt" 2>&1 &
 LC=$!
@@ -30,7 +33,11 @@ up=0
 for i in $(seq 1 45); do sleep 2; if grep -aq -e "TMW_QUEST_PERF" -e "TMW_STATE: hooked" "$O/logcat.txt"; then up=1; break; fi; done
 if [ "$up" = "0" ]; then
   # am start -W / the first launch can hang or die silently (seen once in ~120 runs): retry once without -W.
-  echo "no app output after 90 s - retrying am start" >> "$O/samples.txt"
+  # A leftover "Reprojected OS dialog" (e.g. a permission dialog from another app) also blocks every launch:
+  # vrshell logs "Launch is blocked because: a Reprojected OS dialog is currently showing". Dismiss it first.
+  echo "no app output after 90 s - dismissing possible OS dialog and retrying am start" >> "$O/samples.txt"
+  Q shell "input keyevent KEYCODE_BACK; sleep 1; am force-stop com.android.permissioncontroller" >/dev/null 2>&1
+  sleep 1
   timeout 60 adb -s "$S" shell "am start -n $PKG/com.godot.game.GodotAppLauncher" >> "$O/start_app.txt" 2>&1
   for i in $(seq 1 45); do sleep 2; if grep -aq -e "TMW_QUEST_PERF" -e "TMW_STATE: hooked" "$O/logcat.txt"; then up=1; break; fi; done
 fi

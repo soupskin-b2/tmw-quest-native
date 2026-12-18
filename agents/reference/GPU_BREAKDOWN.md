@@ -372,3 +372,27 @@ SH diffuse.
   limit; first attempt with an extra varying failed to parse: "29 used, maximum supported is 28").
 - TMW_HALFRES_FOG_Q6 cannot be tested via flag file: tmw_asset_mount.gd deletes it at startup (legacy Q6 removed:
   it caused 6x6 foliage fog halos).
+
+### Light/fog/indirect flags, LOD, sort, occlusion (session 09, 11:40-12:40, sp100+fov2 app alone)
+
+Gen-shader DIAG flags (base 19.67 = s9_e_def3 default build):
+| flag | App med | note |
+|---|---:|---|
+| --debug-strip-ue-light | 21.81 | +2.1 SLOWER (removing code shifts Adreno scheduling) |
+| --debug-strip-indirect | 22.70 | +3.0 SLOWER |
+| --debug-strip-fog | 19.88 | +0.2 |
+| --debug-light-simple | 19.65 | 0 |
+| --debug-light-nospec | 19.63 | 0 |
+| --debug-light-prefetch | 19.63 | 0 |
+=> gen-shader light/fog/indirect math is not a cost lever and code removal is non-monotonic on Adreno 740.
+
+Other flags: TMW_LRZ_SORT (user:// file; sort_by_lrz_and_key: non-discard first + 2 m near-depth buckets) 19.55
+(-0.12, noise level). --godot-lod-px=4 20.52 (no gain; tris 851k vs 748k). --no-godot-lod 32.95 (tris 3.78M vs 748k:
+the Godot index-only LODs already cut 80% of triangles).
+
+Occlusion culling (`--occ-exact`, Godot HZB culler + ArrayOccluder3D occluders): App med 16.34 (56 fps), dc 452
+(vs 1360), tris 363,385 (vs 747,864): **-3.33 ms GPU**; rcpu_ms 3.49 -> 6.51 (+3.0 ms render CPU). Occluder sets:
+Persistent 4 inst/30k tris (13 ms build), Spark 19/164k (39 ms), Potboy Valley 1111 inst/4.57M tris (618 ms),
+Monster Encounter 773/3.84M (681 ms). Setup: rays per thread 1024 x 6 threads (viewport_set_occlusion_rays_per_thread).
+Godot's culler builds an HZ buffer sized from rays*threads, renders the occluder meshes into it depth-only and tests
+every instance AABB against the HZ mips (fork renderer_scene_occlusion_cull.cpp: tmw slab test, 512-sample limit).
