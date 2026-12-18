@@ -577,3 +577,6 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
   Parity simp vs exact snapshot: meanabs 0.829, >15 61,092, >30 4,825 (control 0.387/18,297/1,346; same noise cells).
 - Coexist retry s9_co_simp300: UE reached "hook installed at tick 0" in 323 s but 0 ticks; app 48 fps during UE
   load (proc 37.9), Free 695 MB, Swap PSS 1.46 GB -> RAM/CPU headroom needed at sp100.
+- Coexist retry s9_co_simp600 (600 s window): UE got to patched mode / vr norender but died at 15:23:34 (amphora+wine
+  'has died: fg +1 TOP', then another round of system-service deaths = VR system restart); 0 state frames; app 46-47
+  fps during UE load (proc max 143 ms), 51 after. Coexist at sp100 blocked on RAM (Free ~0.7 GB, Swap PSS 1.5 GB).

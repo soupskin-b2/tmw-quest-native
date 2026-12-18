@@ -491,3 +491,9 @@ Swap PSS 1.46 GB (heavy swap-in/out). No crash this time (the previous 2 attempt
 GPU is still the primary gap (16.5 ms vs 13.2-13.4 needed).
 Terrain/rock hide probes (names did not match the PV terrain tiles): Ground_ 16.60 (no match), Cliff_ 16.48 (no
 match), Rock_ 16.41 (-0.15, dc 467).
+Follow-up s9_co_simp600 (window 600 s): UE exporter reached "hook installed at tick 0 ... patched mode" + "vr norender mode"
+within ~4 min, but at 15:23:34 both app.amphora:wine and app.amphora died ("has died: fg +1 TOP") followed ~25 s later
+by another round of system-service deaths (deviceauthserver, backuptransportservice, horionmediaplayer, guidebook) -
+a second VR-system restart; 0 state frames. App fps 46-47 while the UE loaded (proc max 143 ms), back to 51 after.
+=> coexist at sp100 is not achievable in the current memory situation (Free ~0.7 GB / Swap PSS ~1.5 GB while the UE
+loads; the earlier sp25 coexists had ~1.4 GB more free RAM because the app's graphics memory is smaller).
