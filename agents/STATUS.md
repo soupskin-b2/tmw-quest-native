@@ -26,13 +26,19 @@ Godot owns no game state. (The older standalone port is the "Godot remake" = rep
 | Per-component parity + review cards | NOT built | user requirement (see DECISIONS D-011) |
 | Dynamic actors in hybrid app | broken by strip | `bridge_bound=0`: need a snapshot-fed registry |
 
-## Next (priority order; details in `sessions/08_*/SESSION.md`)
-1. App to 72 fps next to UE: confirm the hybrid default (occlusion culling off, s8_co2c: 71-72 fps, stream 23.5 Hz) in a
-   default-args coexistence run; keyframe apply hitch (~65-95 ms for a 1 MB keyframe at world transitions); native heap
-   bisect (mem_static 821 MB of the 1.37 GB libc heap); build sublevels from SEC_LEVELS instead of boot-spot groups.
-2. Cold tier default decision (currently opt-in; 0 would-miss on 3 PC scenes incl. moving ones).
-3. Remaining Branch B items (XR loop live, VR boot, RHI-less XR session, dynamic-state driver features).
-4. Per-component parity framework + human review cards (swe-main swarm is available for bulk work).
+## Next (user-approved order 2026-12-18; full roadmap in `reference/PLAN_BRANCH_B.md`)
+1. **Phase B - VR-mode path first**: B1 why the VR process boots to `MainMenu` and how to reach the checkpoint world;
+   B2 UE's VR path with no real RHI (or zero render cost); B3 XR feedback loop live on Quest; B4 input drives gameplay;
+   B5 frame-loop contract (`XR_FB_space_warp` off, layer pose == rendered pose, 72 fps numbers).
+2. **Phase C - UE GameThread cost / Gate G2** (fexprof.sh + simpleperf, cgroup/cpufreq with the Godot app foreground;
+   game tick vs exporter split; Branch C levers if the game tick alone is > ~11 ms).
+3. **Phase A - rendering gaps**: keyframe apply hitch (~340 ms / ~160 ms), SEC_LEVELS-driven sublevel build, drive the
+   remaining state sections (skeletons, MID/MPC, env, FX+age, decals, ISM, widgets, captures), dynamic-actor registry,
+   audio listener, UMG, native heap bisect (mem_static 727-821 MB of 1.37-1.44 GB libc heap), sp100 re-test, state rate.
+4. **Phase P - parity framework v0.2** (`reference/PARITY_FRAMEWORK.md`): L1 per-section checkers, L2 shader probes,
+   L3 isolated renders (R-geo/R-lit/R-lod/R-vfx/R-post), L4 frame gate, review cards. Build started session 09.
+Decided 12-18 (D-014): cold tier stays opt-in (lossless default); foveation level 2 approved; one-tick-behind accepted.
+Open user actions: review cards (occlusion culling off default in `--hybrid`, half-res vignette blur, occ rays, occ cap).
 
 ## Hard rules
 Never modify the game install; never `adb reboot`; never touch `com.mantasylum.keepalive`; do not push; commit tag

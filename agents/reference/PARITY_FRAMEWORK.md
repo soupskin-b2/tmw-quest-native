@@ -1,71 +1,152 @@
-# Per-component parity framework + review cards (spec, v0.1, session 08)
+# Per-component parity framework + review cards (spec v0.2, session 09)
 
-Requirement (user, DECISIONS D-011): parity is checked **per component with numbers**, and every lossy change gets a
-**human review card** the user approves. Full-screenshot SSIM alone is not accepted as the check (it stays as an extra
-gate for the rendered frame). Bulk work can go to the swe-main swarm (D-010).
+Requirement (user, D-011 and 12-18): parity is checked **per component with numbers**; full-frame SSIM is too broad to be
+the measure ("a nice way to shoot ourselves in the foot"); VFX are non-deterministic and smear image metrics. Numeric
+checks on every item, numeric checks for the shaders, and **isolated renders** wherever possible (the thing under test is
+the only thing rendered). The full frame stays as one aggregate regression gate. Every lossy change gets a review card
+the user approves. v0.1 (session 08) had T1/T2/T3 only; this version adds the isolation layers.
 
-## 1. What is compared
-Two "truth" levels, strongest first; the exporter's own stream is the object of the first check and the input of the
-second.
+## 1. Layers
 
-| | truth | produced by | used for |
+| layer | what | compares | mechanism |
 |---|---|---|---|
-| T1 | `.tmwsnap` frames (keyframe + deltas) | `scripts/pc/exp_bench.py <tag> <s> <scene> TMW_SNAP_FILES=1` (PC, `nullrhi_render`), `scripts/quest_hybrid.sh ... TMW_SNAP_FILES=1` + `TMW_SNAP_MS=1000` (Quest, 1 frame/s) | stream self-consistency (delta vs recomputation: `TMW_CHECK_CACHE=1`, `TMW_COLD_CHECK=1`) and the decoder/app check |
-| T2 | per-component live dumps `scene_a.json` / `scene_b.json` of the normal renderer | `scripts/pc/statediff.py <tag> normal --scene <slug>` (and `nullrhi_render` for the same scene) | exporter-vs-game comparison per component type (what the real renderer has, what the exporter reports) |
-| T3 | the rendered frame | normal exe stereo PNG vs Godot rendering the same `.tmwsnap` | final gate: masked SSIM / flip, per-eye; not a substitute for T1/T2 |
+| **L0** self-consistency | exporter and stream maths | optimised path vs slow path; delta stream vs keyframe recomputation | `TMW_CHECK_CACHE=1`, `TMW_COLD_CHECK=1` (0 bad, 0 would-miss); replay a `.tmwsnap` tape through the decoder twice (streamed vs keyframe-only) |
+| **L1** per-section numeric | contract items | T1: PC truth tape vs Quest tape at the same checkpoint; app state after `apply_blob`+`_sync` vs the decoded tape. T2: exporter tape vs the normal renderer's own state (`statediff.py` dumps) | tables in section 2, one row per item, tolerances |
+| **L2** shader probes | the port's shaders vs the exe's shading | known material inputs on probe geometry rendered by both engines; parameter sweep; per-pixel linear-space error | section 3 |
+| **L3** isolated renders | one subsystem at a time | stripped-scene screenshots + numeric image metrics: geometry+textures unlit (`R-geo`), lighting-only (`R-lit`), post/vignette alone (`R-post`), one FX system alone (`R-vfx`), LOD distance sweep (`R-lod`) | section 4 |
+| **L4** full frame | the game frame, stereo, fixed camera | masked SSIM / FLIP / per-tile error map; regression gate only, never the sole acceptance measure | existing `tools/state_parity.py` + `statediff` truth PNGs |
 
-The expected initial FAIL list of T2 is already known and listed in `STATE_CONTRACT.md` section 8 (potboy_valley:
-3923 vs 3964 components, 400 vs 405 MIDs, 74 Niagara comps inactive, UI), so the framework's first job is to turn
-that paragraph into a measured report with one row per mismatch.
+Pass rule: a change is acceptable when L0 clean, every affected L1 item PASS, the affected L2/L3 probes PASS, and the L4
+score did not drop more than its noise band (VFX-active frames are excluded or masked). A lossy change needs its card.
 
-## 2. Checks per section (metrics, tolerances)
-One row per (scene, section, component or asset); a check is PASS when the metric <= tolerance and the identity sets
-match (by normalised object path: `_C_<6+ digits>` -> `_C_#`, `_<6+ digits>` -> `_#`).
+## 2. L1 checks per section (identity, metric, tolerance)
+
+Identity is the normalised object path (`_C_<6+ digits>` -> `_C_#`, `_<6+ digits>` -> `_#`) or the asset id resolved
+to its path; game-generated numeric suffixes are normalised the same way on both sides.
 
 | section | identity | numeric metric | tolerance |
 |---|---|---|---|
-| SEC_SPAWN | object path + kind | missing / extra / duplicate lists; `flags` equal | set equality; 0 missing/extra |
-| SEC_TRANSFORMS | eid | position error (cm) = abs(stream - truth); angle error (deg) between quaternions; scale rel err | p95 <= 0.01 cm, 0.01 deg, 1e-4 rel; max <= 0.1 cm |
-| SEC_LIGHTS | eid | colour rel err per channel; intensity W rel err; attenuation radius cm abs; cone angles deg abs; source radius/length cm abs; temperature K abs; flags equal | exact for integers/flags; rel 1e-3 for floats; 0.01 deg for angles |
-| SEC_DECALS | eid | asset id equal; decal size 3-vector abs (cm); fade screen size; sort order | exact / 1e-3 rel |
-| SEC_SKELETON | eid | bone count equal; per-bone component-space TRS: position cm, angle deg, scale rel | same as SEC_TRANSFORMS |
-| SEC_FX | eid | active flag, asset id, age (s) abs, loop flag | age p95 <= 0.05 s; flags equal |
+| SEC_ENTITY_SPAWN | object path + kind | missing / extra / duplicate; `flags` equal | set equality; 0 missing/extra |
+| SEC_TRANSFORMS | eid | abs position (cm); quaternion angle (deg); scale rel err | p95 <= 0.01 cm, 0.01 deg, 1e-4; max <= 0.1 cm |
+| SEC_LIGHTS | eid | colour rel err per channel; intensity W rel; attenuation radius cm abs; cone angles deg abs; source radius/length cm abs; temperature K abs; flags equal | ints/flags exact; floats rel 1e-3; angles 0.01 deg |
+| SEC_DECALS | eid | asset id equal; size 3-vector abs (cm); fade screen size; sort order | exact / 1e-3 rel |
+| SEC_SKELETONS | eid | bone count equal; per-bone component-space TRS: position cm, angle deg, scale rel | same as SEC_TRANSFORMS |
+| SEC_MIDS / SEC_MPCS / SEC_MAT_SLOTS | material id + param index | per-scalar abs (float), rel (colour), int/flag equality; table lengths equal | 1e-4 abs, 1e-3 rel |
+| SEC_ENV_STATE | eid / field | fog, sky, ambient, star scalars abs; colour rel | 1e-3 rel, 0.01 abs |
+| SEC_NIAGARA_CPU | eid | active flag, asset id, age (s) abs, loop; particle payload counts | age p95 <= 0.05 s; counts exact where exported |
+| SEC_WIDGETS | eid / widget | visibility/disabling flags, text, quad transform, vb ratio | flags/text exact, 1e-3 |
 | SEC_ISM_INSTANCES | eid | instance count equal; per-instance matrix max abs element error | 1e-4 |
-| SEC_MID_PARAMS / SEC_MID / SEC_MPC | MID asset id + param index | per-scalar abs err (float), rel err (colour), int/flag equality; table length equality | 1e-4 abs, 1e-3 rel |
-| SEC_WIDGETS | eid / widget id | visibility/disabling flags equal; text equality; quad transform/vb ratio | flags/text equal, 1e-3 |
+| SEC_SCENE_CAPTURES / SEC_CUSTOM_PRIM_DATA | eid | ids, transforms, params | as SEC_TRANSFORMS / SEC_MIDS |
 | SEC_LEVELS | level name | flags equal (loaded/visible/should_be_*) | exact |
-| SEC_ENV | eid | fog/sky/ambient/star scalars: abs err; colour rel err | 1e-3 rel, 0.01 abs |
-| SEC_VIEWS | eye 0/1 | pose: position cm, angle deg; fov/ipd | 0.01 cm, 0.01 deg |
+| SEC_VIEWS | eye 0/1 | position cm, angle deg, fov/ipd | 0.01 cm, 0.01 deg |
 
-T1's recomputation checks (`TMW_CHECK_CACHE=1`, `TMW_COLD_CHECK=1`) stay mandatory on every exporter change: the
-optimised path must equal the slow path bit-for-bit (0 bad, 0 would-miss), which is what makes D-008 "lossless by
-construction" testable.
+T1 stream-to-stream: PC tape (`exp_bench.py ... TMW_SNAP_FILES=1`, `nullrhi_render`) vs Quest tape
+(`quest_hybrid.sh ... TMW_SNAP_FILES=1 TMW_SNAP_MS=1000`), same checkpoint, same frame age: every item above must match
+(normalised paths, ids resolved by path; eids differ and are not compared directly). T2 exporter-vs-game: the normal
+exe (`statediff.py <tag> normal`) vs `nullrhi_render` + exporter at the same checkpoint; the known historical FAIL rows
+(potboy 3923 vs 3964 components, 400 vs 405 MIDs, 74 Niagara inactive -> fixed) are the first regression set.
+Exporter blind spots (GPU Niagara particles, UMG primitive geometry) are reported as `N/A (blind spot)`, never passed.
 
-## 3. Output
-- `captures/parity/<tag>/report.json` (all rows) + `report.md` (summary table by section, worst 10 per section,
-  missing/extra lists). Exit code 1 if any FAIL.
-- App-side check (Quest or PC): after `model.apply_blob` + `_sync`, for a sampled set of entities compare the Godot
-  node state (`global_transform`, light properties, mesh visibility) against the decoded snapshot (T1). Sampling:
-  100% on keyframes, 5% of deltas; failures print `PARITY ...` lines and are counted in `stats`.
-- Radio: anything the exporter cannot observe (GPU-only Niagara, UMG primitive geometry) is marked `N/A (exporter
-  blind spot)` in the report, never silently passed, and listed under the section's "known blind spots".
+## 3. L2 shader numeric probes
 
-## 4. Review cards (lossy changes)
-Every change labelled LOSSY in code/docs gets one card `agents/reference/review_cards/<id>.md`:
-- id/title, date, commit(s), the single change in one sentence, affected section(s), affected scenes.
-- before/after: fixed-camera stereo PNGs (PC truth render or the Quest capture), crops of the affected region, the
-  numeric loss over the affected pixels (SSIM / MAE), and the measured gains (GPU ms, CPU ms, MB) that justify it.
-- the switch that turns it off (exact CLI flag / env / config line), verified present in the build.
-- status: `pending user approval` / `approved (date)` / `rejected (date)`; only the user approves (DECISIONS).
-Existing lossy items to card first: xr foveation level 2 (`--xr-foveation=0`), half-resolution vignette blur
-(`--no-vblur-half`), occlusion culling off in `--hybrid` (D-013, `--occ-exact`), occ rays 1024 (`--occ-rays=`),
-occluder cap (session 08: cap 1M halves occluder memory with the same CPU; only relevant with `--occ-exact`).
+Goal: the port reimplements UE5 material graphs and the forward-lighting/fog/post shaders in Godot shader language
+(`shaders/ue/ue_forward_lighting.gdshaderinc`, other `ue_*.gdshader*`); each shader feature is validated numerically,
+not only inside the whole frame.
 
-## 5. Build order (swarm-friendly)
-1. `scripts/pc/parity_truth.py`: statediff-compatible T2 loader + T1 `.tmwsnap` decoder (reuse `tmwsnap_dump.py`),
-   normalised ids, report writer. (bulk)
-2. One checker function per section, same signature `(truth, got) -> rows`; each is one swarm issue with a golden
-   snapshot pair and the expected report hash. (bulk, parallel)
-3. App-side sampler in `tmw_state_scene.gd` behind `--parity` (small, not swarm).
-4. Review-card template + the four cards above (needs screenshots from a Quest/PC capture run).
-5. Wire into the checklists: any exporter change -> T1 checks; any app change -> T1+T3; any lossy change -> card.
+- **Probe geometry**: a UV plane, a normal-mapped sphere and a vertex-colour cube at fixed camera, orthographic when
+  possible; a fixed light rig (1 directional + 1 point + 1 spot with known world transforms; environment black).
+- **Inputs under test**: albedo texture (or constant), normal map, roughness, metallic, specular, emissive, opacity,
+  UV transforms, vertex colour, MID scalar/vector params, and the light parameters. A parameter grid (e.g. 3 albedos x
+  3 roughness x 2 metal x 4 light directions x 5 pixels-across-NdotL) with deterministic inputs, no stochastic inputs.
+- **Both sides render the same probe**: Godot: the probe scene in the hybrid project (`--probe=<name>`), rendering
+  linear output (disable tonemap / use a raw viewport); exe: the probe actor + material spawned into the UE world by
+  the exporter module (reflection: `StaticLoadObject` + `SpawnActor` / a test map) with the same camera and light rig,
+  viewmode/full shading as required; `r.PostProcess` off or a linear output where possible.
+- **Metric**: linear RGB difference per probe pixel: delta-E2000 (or max-channel rel err), reported as mean / p95 / max
+  per probe; plus feature-specific analytic checks where the model is known (Lambert NdotL curve, GGX roughness lobe
+  shape, Fresnel, fog exp-falloff): fit the measured curve and compare the parameters (e.g. lobe peak, half-width),
+  with tolerance. Target: mean dE <= 2, p95 <= 4, no cluster > 8 (calibrate on the first probe; write the number
+  down and keep it).
+- **Coverage list**: every shader file and lighting/fog/post branch gets a probe row: forward lighting (opaque,
+  translucent, two-sided), normal maps / tangents, specular/roughness, fog (height + exp), sky/atmosphere, decals,
+  emissive, unlit, outline/hair if present in the game, post chain (tone map, bloom, vignette, blur, foveated shading
+  excluded). The list is enumerated from the port's shader folder and the remake's material dump; gaps = missing probes.
+- Static check as a cheaper first line: a shader-source map (which GLSL file implements which UE shader family) so a
+  shader change names the probes it must re-run.
+
+## 4. L3 isolated renders
+
+All L3 captures are at fixed cameras (a list of named camera poses per checkpoint: "potboy_wide", "fireplace_close",
+"monster_mid", ...), stereo where it matters, PNG + linear EXR where the engine allows it.
+
+- **R-geo (geometry + textures only, no lighting)**: lighting off on both sides. Godot: unlit/albedo debug pass
+  (override shading mode, no lights, tonemap off). Exe: `viewmode unlit` (or an unlit material override) through the
+  injected module's `GEngine->Exec`, or ShowFlags/PP override via reflection. Compare per tile (64x64): SSIM, mean
+  abs error; silhouette/edge masks (coverage IoU); numeric geometry counters (triangle count rendered, LOD index) from
+  both sides. This layer carries the LOD/texture/UV/colour-space checks.
+- **R-lit (lighting only)**: clay/lighting-only view both sides (exe `viewmode lightingonly`; Godot unlit-off, albedo
+  constant): per-tile error, shadow coverage IoU, light falloff profiles at sampled lines. Catches light transforms,
+  intensities, shadows, lightmaps.
+- **R-lod**: one mesh asset (or a scene strip) rendered from the same camera at a distance sweep (e.g. 5/10/20/40/80 m):
+  per distance the exe's chosen LOD index and triangle count (exporter reads the component's forced LOD), Godot's
+  `ue_lod.gd` choice and triangle count must be equal; R-geo tile SSIM at each distance; the transition distance is
+  reported for both and must match within one step.
+- **R-vfx (one FX system at a time)**: the FX alone on a black or flat background, everything else hidden
+  (`R-geo`-style hide of all other actors; Godot: hide all but the FX entity), same camera, world paused at named ages
+  (e.g. 0.1 / 0.3 / 0.6 / 1.0 s after Activate, or age fractions of the system lifetime; the exporter hooks
+  Activate/ResetSystem or exports age; pause through feedback PAUSE / world dilation). Non-deterministic systems: run
+  N captures (suggest 12-20 seeds) and compare distributions, not pixels: coverage mask IoU between time-aligned
+  captures with a band, colour histogram distance (per channel), centroid and bbox of the coverage, radial luminance
+  profile in 8 rings, active-particle count if exported. Deterministic systems (ribbons, fixed-seed): per-pixel dE as
+  L2. Inputs are the ones the game uses (same activation parameters / same MID params from the snapshot), or the FX
+  rendered in a normal scene with the snapshot state.
+- **R-post (post effects alone, e.g. the vignette blur)**: the effect captured as in the game with everything else
+  removed: feed a known flat/checker input through the post chain with the game's parameters (Godot viewport with a
+  constant-colour backdrop and no geometry; exe: hide all geometry + sky, or viewmode with post only), compare the
+  attenuation profile: sampled luminance/colour along radial lines from the screen centre (e.g. 16 rays x 32 radii),
+  fit the falloff and report max deviation; plus per-pixel dE on the flat input. Blink/eyelid and other full-screen
+  effects the same way (on/off states).
+
+Exe-side mechanisms to validate first (marked as probes, not assumed): `GEngine->Exec(World, L"viewmode ...")` from
+the injected module; ShowFlag / post-process override via reflected properties; actor hiding via `SetActorHiddenInGame`
+on all actors but the probe; spawning probe actors/materials. If a console command is unavailable in the shipping
+build, the fallback is to patch the view's flags/PP settings in memory (same reflection) — verify with one probe run
+on the PC (`scripts/pc/isolated_capture.py` to be written).
+
+## 5. L4 full frame (aggregate gate only)
+
+Fixed-camera stereo frames at the named cameras, masked SSIM / FLIP / per-tile error map; VFX-active frames excluded
+or masked when comparing. Used as a regression gate and as the headline number in reports; never the sole measure.
+
+## 6. Report and artifacts
+
+- `captures/parity/<tag>/report.json` (every row: layer, section, item, metric, truth, got, error, tol, PASS/FAIL/N-A)
+  and `report.md`: summary per layer/section, worst 10 per section, missing/extra lists, blind spots. Exit code 1 on FAIL.
+- L3/L2 images under `captures/parity/<tag>/<layer>/<probe>/`.
+- In-app sampler (`--parity`): after `apply_blob` + `_sync`, compare Godot node state (global_transform, light
+  properties, visibility, mesh) against the decoded snapshot: 100% on keyframes, 5% of deltas; `PARITY ...` log lines.
+
+## 7. Review cards (lossy changes)
+
+`agents/reference/review_cards/<id>.md`: id/title, date, commits, the single change in one sentence, affected sections,
+before/after captures at the named cameras (L3/L4), the numeric loss (dE / SSIM per tile / profile deviation), the
+measured gain (GPU ms, CPU ms, MB), the switch that turns it off (verified in the build), status (pending / approved /
+rejected, only the user approves).
+Status: **foveation level 2 approved by the user 2026-12-18**. Cards to write: occlusion culling off in `--hybrid`
+(D-013; expected pixel-identical in L3/L4 because culling never hides visible geometry — prove it with a frame diff),
+half-resolution vignette blur (`--no-vblur-half`), occ rays 1024 (`--occ-rays=`), occluder cap 1M (only meaningful
+with `--occ-exact`).
+
+## 8. Build order
+
+1. `scripts/pc/parity_truth.py`: tape loader (reuse `tmwsnap_dump.parse`), path normalisation, section checkers for L1
+   (table section 2), report writer, self-test (identical file PASS, perturbed FAIL). T2 adapter reads
+   `statediff` JSON dumps.
+2. L3 exe-side probe: prove `viewmode unlit` / actor hiding / spawn-probe through the injected module on the PC; then
+   `isolated_capture.py` for R-geo / R-lit at the named cameras (both sides).
+3. L2 probe scene + first shader probes (forward lighting, fog, normal map).
+4. R-lod, R-vfx, R-post.
+5. Review cards, wire checklists: L0+L1 on every exporter change; affected L2/L3 on shader/renderer changes; L4 gate
+   on both; cards on lossy.
+
+Swarm-sized chunks (D-010): L1 section checkers, probe scenes' image metrics, R-vfx distribution metrics.

@@ -101,6 +101,11 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
   vectored handler, skipped, and the next snapshot is forced to be a keyframe (log line `guard: snapshot N aborted ...`).
 - `python scripts/pc/tmwsnap_dump.py <file.tmwsnap>`: dumps header/sections/levels of a snapshot. Continuous runs with a
   shm/TCP transport write no snapshot files unless `TMW_SNAP_FILES=1`.
+- `python scripts/pc/parity_truth.py <truth.tmwsnap> <got.tmwsnap> [--tag T] [--out DIR] [--max-list N]` (or
+  `--selftest`): parity framework L1 (reference/PARITY_FRAMEWORK.md): numeric per-component comparison of two keyframe
+  snapshots (spawn set, flags/kinds, transforms, lights, levels, views, env) matched by normalised object path; writes
+  `captures/parity/<tag>/{report.json,report.md}`; exit 1 on any FAIL. First checkers only (skeletons, MIDs, decals,
+  ISM, widgets, captures, custom prim still to add).
 - `scripts/h1_coexist.sh <tag> <secs> ...` (app and UE together; `PKG`, `APP_ARGS` env), `scripts/ue_mem.sh <tag> <secs>` (UE
   alone + memory samples), `scripts/probe_amph.sh` (per-process memory of Amphora/Wine), `scripts/smaps_app.sh` (smaps of
   the app by mapping; pushed to `/data/local/tmp`), `scripts/make_hybrid_copy.sh` (robocopy of the remake into `godot_hybrid/`).

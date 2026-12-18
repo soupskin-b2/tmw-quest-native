@@ -48,6 +48,9 @@ Reserved for per-component parity checks and dynamic-state driver features; mech
 
 **D-011 - Parity is checked per component with maths, plus human review of lossy changes** (user, 12-17)
 Full-screenshot parity alone is rejected ("stupid in design at its core"). Framework and review cards are NOT built. Status: open requirement.
+- Update (session 08): spec v0.1 written (`reference/PARITY_FRAMEWORK.md`). Update (session 09, user 12-18): v0.2 = primary
+  per-item numeric checks, numeric shader probes, isolated renders (geometry+textures unlit, lighting-only, LOD sweep,
+  one FX system at a time, post/vignette alone), full-frame SSIM only an aggregate gate. Building started (session 09).
 
 **D-012 - Exporter snapshots are guarded; the readable-range table is rebuilt on cache refresh** (12-17) The exporter
 reads game memory that can be freed underneath it (level streaming, async loading). `rd_ok()`'s cached readable-range
@@ -64,6 +67,28 @@ UE ticked slower; without them the app holds 71-72 fps, the UE stream runs 23.5 
 proc_ms 10.9 -> 9.8, rcpu 5.9 -> 3.2, dc 450 -> 1360, mem_static -94 MB. Lossy in cost only (more drawn, never wrong culling).
 Also `_apply_levels` now hides every non-persistent sublevel root not listed visible in SEC_LEVELS. Evidence: godot_hybrid
 commits `8294de6`, `ec4a702`; s8_app26/26cap/27, s8_co2b/c/d. Status: active.
+
+**D-014 - User decisions 2026-12-18: lossless default, foveation 2 approved, tick-behind accepted, order B -> C -> A,
+parity isolation** (user, 12-18) (1) Cold tier stays opt-in, lossless is the default (confirms D-008). (2) Foveation
+level 2 is APPROVED (lossy; other lossy items still need review cards). (3) "World is one UE tick behind the live head
+pose, no interpolation" is accepted as inherent (`STATE_CONTRACT.md` section 7 sign-off; D-003). (4) Work order: first
+the VR-mode path (B: MainMenu -> gameplay in the VR process, UE's VR path without a real RHI, XR feedback loop live,
+input drives gameplay), then the UE GameThread cost / Gate G2 assessment on Quest (C, Branch C levers if G2 fails),
+then the flat-mode rendering gaps (A: keyframe hitch, SEC_LEVELS sublevel build, remaining state sections,
+dynamic-actor registry, audio, UI, heap). (5) Parity framework: full-frame SSIM is too broad to be the measure ("shoot
+ourselves in the foot"), VFX are non-deterministic; numeric checks on every item plus shader checks and isolated views
+(VFX alone, vignette alone, LOD/comparison shots of a scene stripped to geometry+textures, with or without lighting vs
+the original exe); the full frame stays as one gate. Start the framework now. Evidence: this conversation; roadmap in
+`reference/PLAN_BRANCH_B.md`. Status: active.
+
+**D-015 - Parity framework v0.2 = layers L0-L4** (session 09) `reference/PARITY_FRAMEWORK.md`: L0 self-consistency
+(`TMW_CHECK_CACHE`, `TMW_COLD_CHECK`, tape replay); L1 per-section numeric tables (T1 tape-to-tape PC vs Quest, T2
+exporter vs normal-renderer statediff); L2 shader numeric probes (probe geometry, fixed light rig, parameter grid,
+linear output, dE per pixel + analytic curve checks); L3 isolated renders (R-geo unlit geometry+textures, R-lit,
+R-lod distance sweep, R-vfx one system at a time with distribution metrics over N seeds, R-post/vignette alone);
+L4 full frame (masked SSIM/FLIP, regression gate only); review cards for lossy items (foveation 2 = approved).
+Exe-side isolation mechanism to validate first: `GEngine->Exec` viewmode / reflection PP or ShowFlag overrides from
+the injected module. Status: spec active, build started.
 
 ## Retractions (kept so nobody repeats them)
 - R-1 "Memory wall: app + UE do not fit in RAM": wrong. UE is ~0.93 GB PSS; the earlier 2.9 GB was a system delta.
