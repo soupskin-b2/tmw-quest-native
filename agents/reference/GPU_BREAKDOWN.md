@@ -202,3 +202,20 @@ Notes: device textures are ETC2 (not ASTC); 650 RG11 normal maps = 753 MB (candi
 textures exist (>=4096 in cache: RGBA8 1000 MB, ASTC 868, RGB8 239) - check whether any are on the device path.
 
 Swarm task specs (offline audits T1-T4 + CI gate): agents/reference/SWARM_TASKS_GPU.md
+
+## Render-pass table (code + measurement view; NOT a GPU capture - RenderDoc Quest fork still to do)
+Known from ue5_postprocess_compositor.gd / render_forward_mobile.cpp / measurements:
+- Scene: Godot mobile renderer (Vulkan, multiview stereo 1680x1760x2, RGBA16F HDR scene buffer). No depth prepass exists in
+  the fork's mobile renderer (render_forward_mobile.cpp has no depth_pre_pass path; only Forward+ uses the setting).
+  Opaque geometry drawn in forward pass; PRE_OPAQUE scissored full-screen light-function (ue_light_function.gd) and
+  DBuffer decal pass (ue_dbuffer.gd) exist as separate steps after the depth prepass comment (mobile: after opaque
+  depth is there). Transparent pass after opaque.
+- CompositorEffect (ue5_postprocess_compositor.gd, _render_callback ~1515-1993): bloom chain (half-res prefilter frag +
+  down/up blur levels, per-eye or multiview MRT), optional TAA, fused post (tonemap + vignette blur + encode) written to
+  the swapchain RT through _fused_post/_direct_rt_view; multiview VRS/FDM tonemap pass (1.0 ms measured with
+  --no-vrs-tonemap) rendered directly into the OpenXR swapchain image (direct-RT, "Surface 4 foveated" comment);
+  mobile_bridge paths (_mobile_copy_in/_mobile_blit_out) used when direct RT is not available.
+- Measured costs: post total ~2.0-2.3 ms (pp-bypass 19.12 vs 21.42; no-vrs-tonemap 20.35 = -1.0); fog flags 0;
+  shadows+decals off 0; foveation 0 vs 2: 25.01 vs 21.42 (FDM on main pass).
+Not yet known (needs a GPU capture / in-engine timestamps): loadOp/storeOp per attachment, whether the HDR scene buffer
+is resolved to LPDDR5 between passes (GMEM subpass question), exact per-pass ms for bloom/TAA/tonemap/light-function.
