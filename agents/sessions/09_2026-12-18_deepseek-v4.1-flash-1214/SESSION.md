@@ -242,3 +242,19 @@ Verdict vs G-GPU gate (stop if sp100 > 16-18 ms with no credible lossless+approv
 21.4 ms. 12.5 ms would need sp~40-45 (sp50 is 13.5) or cutting ~9 ms: PP 2.2 + a breakdown of the fixed ~11 ms
 (geometry 748k tris / 1360 dc vs post passes - needs a GPU capture or a live breakdown hook; the snap-path hide flags
 are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md).
+
+### B5 pacing - notes for the next step (not implemented yet)
+- UE 5.3.2 OpenXR HMD flow (OpenXRHMD.cpp): FOpenXRHMD::OnStartGameFrame (runs every tick in VR norender: it produced
+  UpdateDeviceLocations / xrLocateSpace x7 per tick) -> OnBeginSimulation_GameThread: `if (!bShouldWait || !RenderBridge)
+  return;` -> xrWaitFrame(...) -> EnumerateViews -> bShouldWait=false. Only FOpenXRHMD::OnBeginRendering_GameThread (called
+  from the render pipeline when a frame starts rendering; virtual on IXRTrackingSystem, IXRTrackingSystem.h:416) sets
+  bShouldWait=true. In norender mode nothing calls it -> no wait -> ticks run at 66-68/s (the game's Engine.ini
+  [SystemSettings] t.MaxFPS=72 limiter is what roughly holds the pace today).
+- xrEndFrame is called from the pipelined RHI-thread path (OpenXRHMD.cpp:3407) after xrBeginFrame (3248); none of that
+  runs without rendering.
+- B5 options: (a) exporter calls IXRTrackingSystem::OnBeginRendering_GameThread each tick (needs the XRSystem object:
+  GEngine field / vtable scan) -> UE calls tmwxr xrWaitFrame each tick -> tmwxr blocks until the app's frame token
+  advances in the bridge state (needs a frame counter from the app feedback; today feedback ~ state rate); (b) pace in
+  the exporter's pretick directly (block until a frame token from the app, timeout ~10 ms to keep the game alive
+  without the app); (c) leave t.MaxFPS=72 and only measure. Also to verify: XR_FB_space_warp/ASW inactive (no
+  space-warp references in the project or scripts; check the runtime side), layer pose == rendered pose.

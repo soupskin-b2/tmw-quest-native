@@ -123,12 +123,28 @@ GripMotionControllerComponent got no pose). `scripts/pc/xr_inject.py` (PC synthe
 via `adb forward`) verified in the VR mode process (s9_vr12): head yaw +-35 deg -> POV yaw -175 - injected (exact,
 peaks +-35); head position (0.50,0.30,0.40) m -> POV (41.9,51.8,30.0) cm (dX=-z, dY=+x, dZ=+y); hand actor comps move in
 70-91 of 81 hands-phase snapshots only; left stick X=-1 -> strafe 350 cm/s; right stick X=1 -> 30 deg snap turn
-(-175 -> -145, MW_PlayerVR::Turn Snap30). Open: 0.5 s stick pulses keep the player walking ~4.5 s after release (game
-locomotion design vs action-state zero handling); triggers/A/RG had no visible effect in this spot; haptics not tested yet.
+(-175 -> -145, MW_PlayerVR::Turn Snap30).
 App (hybrid Godot) + UE VR norender app-first coexist also works: TCP connected, state ~8 Hz, feedback, app 72 fps proc
 11.5-11.9 ms, bridge tracking=7 (memory tight: full port app gets the wine session LMK-killed at startup; hybrid app
-coexists with MemFree 0.3-0.5 GB). Next: input stick-release question, haptics, then B5 pacing (bShouldWait/FrameTick),
-B6 lifecycle.
+coexists with MemFree 0.3-0.5 GB).
+**B4 DONE (session 09, later same day)**: (a) stick zero: analog magnitude works per tick (deadzone 0.2: -0.5 -> analog
+0.375 -> ~115-125 cm/s; +1 reverses at once) but after the stick returns to 0 the VR pawn's CharacterMovement keeps the
+last nonzero input (TMW_PROBE=2: mode=Walking, accel 2048 / analog 1.00 or 0.38 while no input is sent; CMC settings are
+stock: MaxWalkSpeed 350, MaxAccel 2048, GroundFriction 8, BrakingDecelWalking 2048, VRCharacterMovementComponent) -> the
+game keeps AddMovementInput alive (Enhanced Input value/trigger state never seen as 0 by the BP - UE 5.3.2 source says
+value 0 -> state None -> Completed; game-side cause still open, no toggle setting in exe/scripts). (b) Interaction +
+haptics VERIFIED end to end (s9_vr38): harness `--mode goto --waypoints ... --then-interact --rhand-world X,Y,Z` (closed
+loop stick controller from POV pose/yaw, hand placed at the matchbox interactable (-9078,28696,-1796)) -> matchbox
+spawned BP_Match_New_C matches (13 comps GrabInteractable/FlammableCollider/NS_MatchFlameFX...) and 3 OpenXR haptics
+(`xr bridge: haptic hand=1 amp=0.98/0.34/0.00`, tmwxr `haptic: hand=1 ... action='right-controller-vibration'`) through
+OpenXRInput -> xrApplyHapticFeedback -> tmwxr -> bridge -> exporter log + snapshot -> app. (c) TMW_PROBE=3 lists actors and
+Interactable components with owners/locations (nearest: BP_DecorativeCandle_C_5 at 6.4 m (TorchPoi, not pickable),
+BP_Matchbox_C_2 at 9.5 m; BP_MatchRespawner_C = Match enemy spawners).
+**G-GPU probe DONE**: app alone, Potboy Valley, foveation 2: sp25 10.83 ms / sp50 13.49 ms / **sp100 21.36 ms** (43 fps,
+GPU% 1.0); sp100 pp-bypass 19.12 (-2.2), no-vrs-tonemap 20.35 (-1.0), fog/sky 0. Model: ~10.9 ms fixed + 10.5 ms per-pixel
+at sp100. STOP condition of the gate met (>16-18 ms); escalate before Phase A polish (see STATUS.md).
+Next: user decision on G-GPU / sp100; B5 pacing (bShouldWait re-arm + xrWaitFrame token), B6 lifecycle, 10-min soak;
+stick-zero game-side cause.
 ### Phase C - UE GameThread cost on Quest / Gate G2
 - Run in **VR mode once B2 works** (BP_PlayerVR ticks hand rigs, XR polling and interaction rays that BP_PlayerFS
   does not); flat-mode numbers only as a baseline delta.
