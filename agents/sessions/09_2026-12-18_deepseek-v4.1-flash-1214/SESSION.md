@@ -477,3 +477,15 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
   strings; expected -240 MB static (745 -> ~505). Check what fields the 26 MB device json holds (extract file from
   /sdcard/Android/data/com.local.tmwhybrid/files/tmw_assets.pck or compare with repo copy).
 - Also: interrupted APK export (Oak close) left a 283 KB corrupt apk; rebuilt 04:29 190 MB OK.
+
+### ue_gen_materials.json on device: same counts as repo copy (maps 575, mis 1903, rvt 2) but 26 MB vs 54 KB (run s9_mem10, godot_hybrid 1a29db6)
+- Device entries: biggest mis ~14.8 KB each: fields map/shader/values(11 KB!)/textures(311)/vt/blend/tex_params/cb3(3 KB)/missing;
+  maps ~13 KB: status/used_prim/cb3_size/asm(52)/pre(13 KB preshader blob). 1903 mis x ~14 KB = 26 MB text -> parsed
+  Dictionary ~240 MB static (floats/dicts expand ~9x). values (param dict per MI, 11 KB) dominates the text; cb3 (precomputed
+  const buffer, ~200 floats) is 3 KB text.
+- Cut options: (a) after parse, convert to compact binary (PackedFloat32Array cb3, drop values where no MID ever overrides)
+  and free the dicts; (b) binary cache file written once; (c) lazy per-MI parse from raw text slices. Expect 745 -> ~505 MB
+  static if the parsed dict is not kept; the 100 MB temp text also goes away.
+- Note: the repo copy godot_hybrid/project/assets/materials/ue_gen_materials.json (54 KB) is NOT what the device pck has
+  (26 MB) - the device pck was built from a fuller data set; keep that in mind for any tool that reads the repo copy.
+- PCK dirs on device are encrypted (flags 0x2 PACK_DIR_ENCRYPTED) - cannot extract files from the pck by parsing.
