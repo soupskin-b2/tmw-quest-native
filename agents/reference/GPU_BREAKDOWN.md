@@ -336,3 +336,39 @@ weights, no 3 extra RGBA16F fetches). d_hi stays the full-res depth so silhouett
   +inf on near-foreground vs sky edges; and the fp16-normal 1e-4 rejection/floor constants were already in.
 - Variants of the slow branch for reference: base 4-tap bilateral + full-res depth; --tm-hfog-nodepth (-0.46, lossy,
   snaps edges to dmax); --tm-hfog-mp (-0.43, shipped); --tm-hfog-fast (-1.04, always bilinear, lossy).
+
+### Transparent-pass attribution and decal / EasyFog wins (session 09, 09:30-11:30, sp100+fov2 app alone)
+
+Baseline 20.87-21.03 ms App; `--debug-hide-node=` family hides (dc/tris from the perf line):
+
+| hidden | App med | delta | dc / tris drop |
+|---|---:|---:|---:|
+| DecalActor (204 nodes, ~9 dc in view) | 19.12 | -1.85 | -9 dc, -108 tris |
+| BP_EasyFog (78 nodes, 53 dc, 6.7k tris; quarter-res halfres-fog layer 1<<7) | 19.96 | -1.0 | -53, -6676 |
+| Batch_StaticMeshActor (exact-mode MultiMesh batches) | 20.55 | -0.4 | -46, -15038 |
+| Niagara emitters | 20.61 | -0.35 | -3, -19200 |
+| BP_Groundfog planes (full-res ADI transparent subpass) | 20.79 | -0.2 | -14, -28 |
+| BP_FakeVolumetricSphere | 20.77 | -0.2 | -15, -406 |
+| FlameHalo | 20.84 | -0.1 | 0, 0 |
+
+Decal box shader (`ue_mobile_decal_box.gdshader`) cost split (`--decal-diag=`, base s9_d_base 20.87):
+nolights 20.23 (-0.64); nosh 20.37 (-0.50, reproduced); noskyspec 20.81 (-0.06); nospec 20.90 (0); nofog 20.74 (-0.13);
+bare 19.55 (-1.32); hide 19.12 (-1.75).
+- Shipped: per-decal SkyLight SH ambient (level_fx.gd `_decal_sh_ambient`, instance uniform `decal_amb`,
+  `TMW_DEC_FAST_AMB`, Android default, opt-out `--no-decal-fast-amb`): 20.87 -> 20.40 (-0.47). quest-snap vs old
+  shader: meanabs 0.259, px>15 7,444, 0 black px.
+- Shipped: dynamic light-loop trip count (`TMW_DEC_DYN_LOOP`, `decal_amb.w` = light count of the decal; opt-out
+  `--no-decal-dynloop`), identical math: 20.40 -> 19.98 (-0.42). `--decal-max-lights=2/1` gave nothing (20.43/20.43):
+  the loop's cost is code size / register pressure from the constant 4x unroll, not the iteration count.
+- Not adopted: skylight cubemap specular skip (-0.06), decal height fog skip (-0.13).
+
+EasyFog (`--easyfog-diag=`, base 20.40): nolight 20.38 (0); nononoise 20.43 (0); nonormal 20.40 (0); noind 19.99
+(-0.41); diffonly 20.36 (0 - TMW_NO_SKY_SPEC is already defined for EasyFog, so indirect == SH diffuse only);
+bare 19.95 (-0.45); hide 19.96 (-1.0). Bulk of the EasyFog cost is fill/blending of the stacked cards + the per-pixel
+SH diffuse.
+- Shipped: per-vertex SkyLight SH ambient for the one-sided EasyFog shader (`TMW_EF_AMB_VS`, Android default, opt-out
+  `--no-easyfog-ambvs`): 19.94 -> 19.67 (-0.27). quest-snap vs default: meanabs 0.237, px>15 8,454 (control 0.296 /
+  14,687). `v_model_det_sign` varying moved from the shared inc to the two-sided shader (OneSided is at the 28-varying
+  limit; first attempt with an extra varying failed to parse: "29 used, maximum supported is 28").
+- TMW_HALFRES_FOG_Q6 cannot be tested via flag file: tmw_asset_mount.gd deletes it at startup (legacy Q6 removed:
+  it caused 6x6 foliage fog halos).

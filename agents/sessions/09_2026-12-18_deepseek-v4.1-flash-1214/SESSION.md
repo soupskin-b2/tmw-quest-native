@@ -519,3 +519,18 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
   754, same worst tile 280,400). Default verify run s9_tm_1tap_def: 20.87, tonemap 2.37-2.43, 0 parse errors.
   Also added e = min(e, 16.0) clamp in the TMW_HFOG_MP path (safety, advisor item 4).
 - Docs: D-017 written (DECISIONS.md), GPU_BREAKDOWN.md section "Session 09 (12-18 ~07:40-08:40)".
+
+### GPU stretch 3 (09:30-11:30): transparent pass attribution, decal + EasyFog wins -> 19.67 ms
+- hide-node attribution of the transparent set (see GPU_BREAKDOWN.md): DecalActor -1.85, BP_EasyFog -1.0,
+  Batch_StaticMeshActor -0.4, Niagara -0.35, Groundfog -0.2, VolSphere -0.2, FlameHalo -0.1.
+- Decal shader diag (--decal-diag=): nolights -0.64, nosh -0.50, nofog -0.13, noskyspec -0.06, bare -1.32, hide -1.75.
+- Shipped decal fast-amb (-0.47, lossy Android default --no-decal-fast-amb) + decal dynloop (-0.42, lossless default
+  --no-decal-dynloop); --decal-max-lights=2/1 no gain. 20.87 -> 19.98.
+- EasyFog diag (--easyfog-diag=): noind -0.41 (per-pixel SH diffuse), rest 0; hide -1.0. Shipped EasyFog per-vertex
+  SH ambient (ambvs, -0.27, lossy Android default --no-easyfog-ambvs); moved v_model_det_sign varying to TwoSided
+  (OneSided was at 28 varying limit -> first ambvs attempt failed parse with 29). 19.98 -> 19.67 (def3 snap diff vs
+  prev default meanabs 0.237, >15 8,454; control 0.296/14,687).
+- TMW_HALFRES_FOG_Q6 is deleted at startup by tmw_asset_mount.gd (legacy) -> cannot A/B; quarter-res stays.
+- Wrote agents/reference/LOSSY_CHANGES.md (consolidated pending-review list of all conservative-lossy defaults).
+- Advisor check-in blocked: user's Brave is running without CDP 9333 (checked twice).
+- Not yet committed at time of writing: godot_hybrid export12 build (ambvs default) installed on device.
