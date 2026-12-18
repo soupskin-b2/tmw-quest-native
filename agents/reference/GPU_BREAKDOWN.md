@@ -260,3 +260,15 @@ Breakdown: hfog bilateral slow branch ~1.04 ms (full-res depth texelFetch ~0.46 
 saves 0.43), hfog fast bilinear sample 0.07, LUT 0.23, vb composite 0.24, vb pow 0.12, dither ~0.15, remainder ~1.2-1.4
 (scene R11G11B10F fetch 4B/px + bloom sample + tonemap math + RGBA8 write: bandwidth). textureGather gave nothing on Adreno.
 --tm-hfog-mp is a conservative-lossy candidate win (-0.43 ms tonemap, -0.37 ms App) that still needs a quest-snap pixel diff.
+
+### Tonemap result: hfog mediump weights (scaled depth) now Android default (godot_hybrid, APK 07:0x)
+- First --tm-hfog-mp version (raw mediump) broke precision: reversed-Z depth ~2e-6 (sky) is an fp16 denormal and
+  1/d ~ 4.5e5 overflows fp16 -> quest-snap diff vs base: meanabs 0.625, >8: 73,669 px, max 189 (worse than run-to-run noise).
+- Fix: scale depth by 4096 before the mediump weight math (s_hi = d_hi*4096, inv_d = 1/max(s_hi,1e-3), e = |d*4096 - s_hi|*inv_d;
+  d_hi kept highp for the 0.90/1.12 comparisons). After: quest-snap diff vs base: meanabs 0.094, >8: 4,126 px, max 128.
+- Noise control (two separate base runs, same flags): meanabs 0.222, >8: 14,642 px, max 163 -> the mediump change is closer
+  to base than the run-to-run scene animation noise (app-alone scene is not fully static between runs).
+- Default-on-Android with --no-tm-hfog-mp opt-out (godot_hybrid commit after 70d948f). Verified plain sp100+fov2 run:
+  App 21.42 -> 21.01 ms (min 20.90), fused tonemap draw 3.03 -> 2.60 ms, dc/tris unchanged, 0 shader parse errors.
+- Remaining tonemap cost (2.60): hfog slow branch ~0.61 (full-res depth fetch 0.46 + math 0.15), hfog fast 0.07, LUT 0.23,
+  vb composite 0.24, vb pow 0.12, dither 0.15, rest ~1.15 (scene fetch + bloom + math + write, bandwidth).
