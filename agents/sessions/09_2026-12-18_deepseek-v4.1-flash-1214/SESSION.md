@@ -380,3 +380,15 @@ Amphora+wine killed in 45 s-2.5 min while the foreground Godot app survives at 7
 WAKEUP the device stays mounted but the LMK batch kill (VrApi Free= ~390 MB) kills Amphora in the coexist stream.
 Items: BIND_IMPORTANT service binding for Amphora (cgroup/App Freezer), pause-on-sleep -> TMW_FLAG_PAUSED, UE session
 crash recovery, keep-awake for unattended device tests (stay_on_while_plugged_in=7 + KEYCODE_WAKEUP works; restore after).
+
+### GPU breakdown at sp100+fov2 (user: sp100 non-negotiable, "optimize like hell", lossless first; details in agents/reference/GPU_BREAKDOWN.md)
+- Enabled the app's breakdown hooks live (godot_hybrid ea32ba0, APK 01:15): flags via tmw_extra_args, _debug_hide_pass()
+  once ~2 s after scene up. Runs s9_ggpu2_* (captures/quest).
+- Numbers: baseline 21.4 ms (stable across runs, no thermal drift); all meshes hidden 4.68; shadows+decals off 21.37 (0);
+  transparent-heuristic hide (1693 inst: HISM 1080, decals 204, BP 156, Niagara 113, Batch 70, StaticMesh 59) 16.18
+  (-5.2 ms, dc 785, tris 569k); hide m_double_normal_core 1781 inst -> 22.53 SLOWER (non-additive, occlusion/overdraw);
+  id-render (unshaded, no post) 10.56; id-render+no geometry 2.73; id-render sp25 6.50.
+- Decomposition: floor 2.73 + post ~1.95 (VRS tonemap 1.0) + geometry fixed ~3.5 (748k tris, 1360 dc) + geometry
+  raster ~4.3 + material fragment shading ~8.9 = 21.4 ms. Target <= 12.5 -> ~9 ms to cut.
+- User decisions (this message): sp100 non-negotiable (1680x1760/eye, 72 Hz, no reprojection); cut the app native heap
+  first for the soak blocker; stick-zero = known issue for now; use the swarm for bulk work after design/structure.
