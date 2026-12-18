@@ -479,3 +479,13 @@ static 685.2 (-53), [anon] 61.6 MB, PSS 3.78 GB = -0.48 GB). Parity snap simp-40
 61,092, px>30 4,825 (control exact-vs-exact 0.387 / 18,297 / 1,346; worst cells = the same fog/silhouette noise cells +
 one structure edge speckle; no missing geometry seen). `--debug-no-bloom`: App 16.0 (-0.5; bloom chain = 0.65-0.75
 post_begin + vram -37 MB) - not adopted (visual feature).
+
+### Coexist at sp100 after the occluder memory cut (s9_co_simp300, 15:04-15:12)
+
+h1_coexist app (sp100+fov2, simplified occluders default) + UE VR norender (tmwxr 320x336), wait window 300 s:
+app up 55 s, hooked + tcp connected; the UE reached "hook installed at tick 0 (waiting for ticks)" this time (earlier
+runs died before that) but produced 0 state frames within 323 s: the game had not started ticking yet.
+While the UE was loading: app fps 48 (proc_ms 37.9 vs 21.5 before UE), Free RAM 695 MB, app PSS 3.69 GB with
+Swap PSS 1.46 GB (heavy swap-in/out). No crash this time (the previous 2 attempts ended in a VR-system restart).
+=> at sp100 the coexist needs both more RAM headroom (swap thrash) and CPU headroom for the UE startup; app-alone
+GPU is still the primary gap (16.5 ms vs 13.2-13.4 needed).

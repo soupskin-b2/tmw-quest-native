@@ -559,3 +559,21 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
   h1_coexist.sh: KEYCODE_HOME before start; on 90 s no-output dismisses a blocking OS permission dialog (BACK +
   force-stop com.android.permissioncontroller) and retries am start; timeout 60 on am start -W.
 - Pending batch s9_o_*: --tm-hfog-nodepth, hide-node DecalActor / BP_EasyFog / Niagara with occlusion ON.
+
+### GPU stretch 5 (14:15-15:20): occlusion-ON attribution, GPU profile, simplified occluders, coexist retry
+- Attribution with occlusion ON (default 16.55): hide StaticMeshActor 14.56 (-1.99), DecalActor 15.72 (-0.83),
+  HISM_BaseClass 15.98 (-0.57), BP_EasyFog 16.07 (-0.48), Batch_StaticMeshActor 16.07 (-0.48), Niagara 16.30 (-0.25),
+  FakeVolumetricSphere 16.46 (-0.09), Groundfog 16.48 (-0.07), FlameHalo 16.49 (-0.06). --tm-hfog-nodepth 16.48 (0).
+  --occ-max-tris=1000000 17.11 (dc 604, static -38 MB: bad trade).
+- Clean --gpu-profile (s9_prof): Render Opaque+Transparent 15.15-15.20, TMW_post_begin 0.66-0.75, after_views 0.05,
+  after_half 0.05, after_vb 2.37-2.42; total 18.5-19.7 profile-ms; App 16.50. --debug-no-bloom: App 16.0 (-0.5, vram
+  -37 MB) -> bloom chain 0.65-0.75 ms, not adopted.
+- Occluder RAM: PSS with exact occluders 4.26 GB vs 3.61 GB pre-occlusion; smaps: 540 MB [anon] = Embree BVH of
+  modules/raycast/raycast_occlusion_cull.cpp over 8.6M occluder tris.
+- NEW `--occ-simp-tris=N` (level_occluders.gd _make_exact_occ): occluders from the mesh's own LOD index buffers
+  (finest <= N tris) + compact referenced vertices. Android default 400 (non-Android 0), opt-out --occ-simp-tris=0.
+  simp400: App 16.52, dc 472, tris 367,620, [anon] 62 MB, PSS 3.81 GB; simp150: 16.52, dc 484, PSS 3.79; simp1000:
+  16.52, dc 474, PSS 3.90. Shipped default run s9_simp_def: App 16.50, dc 468, static 685.2 (-53 vs 738), PSS 3.78 GB.
+  Parity simp vs exact snapshot: meanabs 0.829, >15 61,092, >30 4,825 (control 0.387/18,297/1,346; same noise cells).
+- Coexist retry s9_co_simp300: UE reached "hook installed at tick 0" in 323 s but 0 ticks; app 48 fps during UE
+  load (proc 37.9), Free 695 MB, Swap PSS 1.46 GB -> RAM/CPU headroom needed at sp100.
