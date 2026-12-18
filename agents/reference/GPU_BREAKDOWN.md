@@ -440,3 +440,24 @@ Encounter (keep for now). All six opt-out flags verified present in the code.
 Coexist note: the sp100 + UE attempts died in a VR system restart at 13:18:30 (ocms/horizon/systemui/keepalive/
 app.amphora and the Godot app all "has died" within 1 s, VrApi Free=683-708 MB just before) - memory/VR-shell
 instability when UE loads next to the sp100 app; coexist re-test needs memory headroom.
+
+### Attribution with occlusion ON + clean GPU profile (session 09, 12-18 14:05-14:45; default App 16.5-16.6, dc 472)
+
+`--gpu-profile` (s9_prof, app alone default build): GPU PROFILE (total 18.5-19.7): Render Opaque + Transparent
+15.15-15.20, TMW_post_begin 0.66-0.75, TMW_after_views 0.05, TMW_after_half 0.05, TMW_after_vb 2.37-2.42; App 16.50.
+
+hide-node (`--debug-hide-node=`) with occlusion ON (default 16.55):
+| hidden | App med | delta | dc |
+|---|---:|---:|---:|
+| StaticMeshActor | 14.56 | -1.99 | 395 |
+| DecalActor | 15.72 | -0.83 | 463 |
+| HISM_BaseClass | 15.98 | -0.57 | 381 |
+| BP_EasyFog | 16.07 | -0.48 | 429 |
+| Batch_StaticMeshActor | 16.07 | -0.48 | 458 |
+| Niagara | 16.30 | -0.25 | 469 |
+| BP_FakeVolumetricSphere | 16.46 | -0.09 | 462 |
+| BP_Groundfog | 16.48 | -0.07 | 472 |
+| FlameHalo | 16.49 | -0.06 | 468 |
+
+Other: `--tm-hfog-nodepth` 16.48 (0); `--occ-exact --occ-max-tris=1000000` 17.11 (dc 604, tris 385k, mem static 699.1
+vs 737.4 = -38 MB: cap applies per sublevel and the view regressed) -> not useful.
