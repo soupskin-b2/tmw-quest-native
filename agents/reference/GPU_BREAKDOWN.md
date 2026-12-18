@@ -396,3 +396,27 @@ Persistent 4 inst/30k tris (13 ms build), Spark 19/164k (39 ms), Potboy Valley 1
 Monster Encounter 773/3.84M (681 ms). Setup: rays per thread 1024 x 6 threads (viewport_set_occlusion_rays_per_thread).
 Godot's culler builds an HZ buffer sized from rays*threads, renders the occluder meshes into it depth-only and tests
 every instance AABB against the HZ mips (fork renderer_scene_occlusion_cull.cpp: tmw slab test, 512-sample limit).
+
+### Occlusion culling back ON by default (session 09, 12-18 ~13:00-13:45)
+
+Measured with exact occluders at sp100+fov2 (app alone, Potboy Valley):
+| run | rays/thread | App med | fps | dc | tris | rcpu_ms |
+|---|---:|---:|---:|---:|---:|---:|
+| default before (no culling) | - | 19.67 | 45-46 | 1360 | 747,864 | 3.49 |
+| --occ-exact | 1024 | 16.34 | 55-56 | 452 | 363,385 | 6.51 |
+| --occ-exact --occ-rays=512 | 512 | 16.51 | 54-55 | 472 | 367,689 | 4.21 |
+| --occ-exact --occ-rays=256 | 256 | 16.57 | 54 | 472 | 367,623 | 5.48 |
+| --occ-exact --occ-rays=128 | 128 | 16.51 | 55 | 471 | 367,563 | 4.18 |
+| --no-occ-exact --occ-max-tris=5M (simplified sublevel occluder only) | 1024 | (fps 48) | 48 | 1149 | 618,056 | 5.48 |
+
+Shipped: `UEGlobals.occ_culling_off()` now leaves culling ON for --hybrid on Android (opt-out `--no-occlusion-culling`),
+`s9_occ_def` default build: App med 16.58 / fps 54 / dc 472 / tris 367,689 / rcpu 5.03; `s9_occ_def2` 16.52 / 55.
+OCCTENE: occluder builds at load: Persistent 4 inst/30k tris 12 ms, Spark 19/164k 41 ms, Potboy Valley 1111 inst/4.57M
+tris 600 ms, Monster Encounter 773 inst/3.84M 656 ms; rays 512 x 6 threads printed as `TMW_OCC: rays per thread 512`.
+Parity: quest-snap occ-on vs pre-occlusion snapshot: meanabs 0.770, px>15 36,890, px>30 2,679; same-build run-to-run
+control: 0.387 / 18,297 / 1,346; the >30 differences sit in the same fog/tree-silhouette cells as the control noise
+(no coherent missing geometry). RC-01 needs a re-check in the L4 harness.
+Queues: coexist UE+app run attempts (s9_co_occ512/b) did not get UE state frames: the UE exporter stopped at
+"waiting for GameEngine: objs=29659" before the 171 s window ended (host app had a 200 s start due to a lingering
+permission dialog from another app; also learned that a /sdcard argv passed to bash.exe by QuestQueue gets MSYS
+path-converted, so qpull.sh takes bare names).
