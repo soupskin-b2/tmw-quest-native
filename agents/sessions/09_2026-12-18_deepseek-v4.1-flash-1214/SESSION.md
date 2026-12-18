@@ -402,3 +402,14 @@ crash recovery, keep-awake for unattended device tests (stay_on_while_plugged_in
   threshold -> FDM is on the main pass; not the missing-3-4ms case the advisor warned about).
 - Next probes from advisor 10: render-pass table/timestamps, 4-way split of the transparent set, in-place shader-family
   cost table (needs --override-shader-family / hide-by-node hooks), depth prepass A/B + VRAM format dump, ue_lod.gd audit.
+
+### Swarm job dispatched: swe-tmw-gpu-audit (issue soupskin-b2/swe-main#24, 2026-12-18 ~04:50)
+- Scratch repo created from swe-template: github.com/soupskin-b2/swe-tmw-gpu-audit (private), local copy in
+  .oak/tmp/temp9/swe-tmw-gpu-audit. Inputs: inputs/shaders (687 files: gdshader + gdshaderinc + compute glsl),
+  inputs/audit (listing_tmw_dbg_shaders.txt, geo_census_tmw_geo.txt, trhide_tmw_trhide.txt, nodefam_staticmeshactor.txt,
+  ctex_headers.csv 5628 rows, GPU_BREAKDOWN.md, gdshader_audit_first_cut.csv). JOB.md defines T01 (gdshader static audit
+  CSV + top-30), T02 (candidate list with file:line: duplicate fetches, constant branches, dead code, unused uniform
+  slots), T03 (texture/VRAM audit from ctex_headers.csv), T04 (geo census/LOD/draw-call audit). tools/check_task.py
+  validators; swe git sync action green on commit 85457ecb.
+- Issue: https://github.com/soupskin-b2/swe-main/issues/24 (Swarm: yes, Repository: swe-tmw-gpu-audit, Branch: main,
+  Effort: high). When it closes: `git pull` in the scratch repo (branch main) for the results.
