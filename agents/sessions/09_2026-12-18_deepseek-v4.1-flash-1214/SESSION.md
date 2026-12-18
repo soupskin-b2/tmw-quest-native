@@ -448,3 +448,21 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
   nodes) -> 623.5 step4? -> 645.0 steady (+21 after step6).
 - 02_Monster_Encounter: 645.0 -> 680.5 step2 (+35) -> 690.1 step3 (+10) -> 707.5 step6 (+17) -> 727.9 steady.
 - So: landscapes ~124 MB total, StaticMeshes steps ~370 MB (bg +260 of it), HISM ~28, candles/fog/etc small.
+
+### SWARM RESULTS BACK (issue soupskin-b2/swe-main#24 closed, commit 113d31d in swe-tmw-gpu-audit; copied to agents/reference/swarm_gpu_audit/)
+- T01: out/T01/audit.csv 678 rows (633 gdshader + 15 inc + 30 compute), top-30 table in reports/T01.md. Instances: gen families
+  18 expanded texture calls (0d681e766388 1436 inst x18, 0f84e9c0e07a 525x18, 33f9f9cf482a 240x17, 389ad4f33e8f 214x18,
+  5cfb61471ccc 204x18, f422ac4def71 178x17, 5601d18d0a61 143x17, c29fdccb5adc 109x18, e89b2ae25ea3 106x18 ...);
+  m_double_normal_core 1781 inst x6 calls (not 0!); ue_mobile_decal_box 205x7; M_BP_EasyFog_OneSided 70x9; M_Groundfog 37x6;
+  totals: texture_call_count 7611, dynamic branches?, render_mode tokens blend_mix 601 / depth_draw_opaque 580 /
+  ambient_light_disabled 577 / cull_back 564 / cull_disabled 65 / depth_draw_never 48 / unshaded 47; 474 never-referenced uniforms.
+- T02: out/T02/candidates.md (127 KB): 336 duplicate texture-fetch signatures in 325 files; 1775 constant-if lines; 9271
+  constant-ternary lines; 24 uniform mix selectors; 3153 preprocessor conditional lines in 393 files; 22936 ue_cb3 vec4 slots
+  declared across 598 generated shaders, 17212 referenced, **5724 never referenced** (25%). No literal #if 0 / if(false).
+- T03: out/T03/vram.md: all formats 7901 MB; ETC2 subset 2057 files 1763.9 MB (RGB8 1307/896.33, RGBA8 100/114.20, RG11
+  650/753.37); 280 mipmaps==0 rows (only 3 ETC2, 4.19 MB); 187 rows >=4096 (2985 MB, 0 ETC2); 17 ETC2 duplicate-candidate
+  groups (2043 files, max 1744 MB if all true duplicates - need content hash); 5 lossy-suggestion upper bounds.
+- T04: out/T04/lod_dc.md (15.7 KB): census totals, ShellHill/EdgyRockD top, HISM LOD levels (LOD1 200 tris for ShellHill vs
+  LOD0 2803788/702 -> ~3994 tris/inst?; EdgyRockD LOD1 664), trhide split, StaticMeshActor group (1247 inst/168 keys),
+  mergeable draw-call signals.
+- Note: interrupted APK export from the Oak close left project/builds/TMWHybrid_FastDev.apk at 283 KB (corrupt) -> rebuild.
