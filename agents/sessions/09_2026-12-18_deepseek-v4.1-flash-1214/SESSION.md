@@ -333,3 +333,20 @@ are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md)
   at 72 fps; the full app+UE state stream only survives while MemFree > ~0.4-0.5 GB. Plan gate needs MemAvailable >= 600 MB
   without ZRAM thrash. Next levers: app mem_static 735 MB / native heap 1.4 GB bisect, UE+wine RSS, and/or streaming state
   at lower node counts (frame 1 keyframe = 4156 comps, 1336 nodes built in the app).
+
+### G2 pre-measurement (Phase C gate): UE VR norender alone, snapshot work off (TMW_SNAP_MS=0)
+- Runs s9_g2 (00:26-00:29) and s9_g2b (00:31-00:35): `TMW_SNAP_MS=0 VR=1 TMWXR_RES=320x336 LINGER_S=160..190 bash scripts/quest_hybrid.sh <tag> tick:0 210..240 TMW_TCP_PORT=47100 TMW_VR_NORENDER=1` (cfg: TMW_SNAP_MS must be passed as env, the cfg loader only sets vars not already set). Per-thread CPU via `scripts/threads.sh 20`; tick rate from tmwxr.log FRAMELOOP: each line = 72 fl_ticks = 72 UE ticks (1 xrSyncActions + 1 xrPollEvent + 7 xrLocateSpace per tick; the g_n_sync counter is incremented twice in tmwxr.c:923-924 so ignore the sync column; FRAMELOOP "%.1f/s" = ticks/s directly; the old B2 note "sync x2/tick" was that artifact).
+- s9_g2b: ticks start 00:32:58, steady 70-72 ticks/s 00:33:00-00:34:48 (t.MaxFPS=72 limiter holds it; tick period ~14.0 ms).
+  cpuLevel 4 window 00:34:24-00:34:48 (71 ticks/s): GameThread 86.8% of one core, total 1.88 cores / 66 threads;
+  AudioMixerRende 21.2%, RenderThread_0 14.6%, Foreground_Work 13.5+12.5%, Background_Work 8.0+7.3+7.1%, dxvk-cs 4.2%,
+  dxvk-submit 3.2%, dxvk-queue 2.4%.  -> **GameThread = 0.868*1000/71 = 12.2 ms/tick**.
+  cpuLevel 6: setprop debug.oculus.cpuLevel 6 at 00:34:48 -> tick rate fell to 47/s within 4 s and stayed there (46-47/s;
+  same drop in s9_g2: 70 -> 47 right at the setprop; big-core freqs read 2.36 GHz before, 2.2 GHz after). Window
+  00:34:53-00:35:17: GameThread 54.2%, total 1.24 cores -> **11.5 ms/tick** (cpuLevel > 4 is probably out of range on
+  Quest 3 / mapped low; GT ms/tick unchanged).
+- s9_g2 (first run, lvl4 window overlapped startup): lvl4 GT 79.5% at ~70 ticks/s = 11.4 ms/tick; lvl6 55.2% at 47 = 11.7.
+- Verdict vs G2 (advisor 9: FAILED if UE GT alone > 12.5 ms; good <= 10 ms alone / <= 12 ms combined): GT alone is
+  **11.4-12.2 ms/tick** -> passes the 12.5 ms fail line by a hair, above the 10 ms good line; at 72 Hz (13.9 ms) the GT
+  already uses ~87% of the tick, so the <= 2.0 ms exporter budget cannot come out of the GameThread tick - Phase C must
+  take the snapshot work off the GameThread (or the tick budget fails).  Caveats: GT includes the pretick hook work
+  (UpdateLevelStreaming + viewloc) and the game's own t.MaxFPS=72 limiter; no Godot app running (not cgroup-throttled).
