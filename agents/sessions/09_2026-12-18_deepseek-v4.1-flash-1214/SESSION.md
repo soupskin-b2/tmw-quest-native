@@ -436,3 +436,15 @@ crash recovery, keep-awake for unattended device tests (stay_on_while_plugged_in
 metadata only) and CompressedTexture2D keeps no Image -> the static heap must be something else in the loader (glb
 PackedScenes cached? mesh_cache ArrayMeshes with per-surface data? textures as ImageTexture/Image?). Next: look at how
 level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> mesh extraction), what stays referenced.
+
+### Heap bisect step 2: per-step TMW_MEMSTEP inside _ensure_sublevel_built (godot_hybrid 4baa8cd, APK 04:0x, run s9_mem5)
+- Persistent_Background_Objects: 122.1 -> 192.1 (step1 landscapes +70 MB) -> 451.7 after step2 StaticMeshes (+260 MB,
+  nodes 53->64, resources 106->139) -> steps 3-6 ~0 -> 451.2 steady. JSON has only 4 bg mesh entries (S_CoffeBroom_01,
+  InvertedSphere-r100 (skipped unless is_exact), S_ClothMountain_01 x2) and their local .scn files are 0.15-0.77 MB -> the
+  +260 MB must come from something those loads pull in (textures/materials of those glb? a different device-side asset?
+  the InvertedSphere sky? or the hybrid bundle differs from chapter01_full.json). Open.
+- TMW_TheSpark_Persistent: 451.2 -> 460.3 step2 (+9), step6 +3 -> 463.4.
+- 03_Potboy_Valley: 463.4 -> 517.3 step1 (+54 landscapes) -> 591.4 step2 (+74, 1201 nodes) -> 609.6 step3 HISM (+18, 3033
+  nodes) -> 623.5 step4? -> 645.0 steady (+21 after step6).
+- 02_Monster_Encounter: 645.0 -> 680.5 step2 (+35) -> 690.1 step3 (+10) -> 707.5 step6 (+17) -> 727.9 steady.
+- So: landscapes ~124 MB total, StaticMeshes steps ~370 MB (bg +260 of it), HISM ~28, candles/fog/etc small.
