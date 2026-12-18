@@ -258,3 +258,20 @@ are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md)
   the exporter's pretick directly (block until a frame token from the app, timeout ~10 ms to keep the game alive
   without the app); (c) leave t.MaxFPS=72 and only measure. Also to verify: XR_FB_space_warp/ASW inactive (no
   space-warp references in the project or scripts; check the runtime side), layer pose == rendered pose.
+
+### 10-min soak attempt 1 (s9_soak1, app sp25 + UE VR norender, h1_coexist 25 1 620): FAILED on device sleep
+- App (Godot hybrid, pid 2035): alive and steady the whole 10.5 min (23:40:17-23:51:31): VrApi FPS 72-73 (per-segment
+  min 68-70), App 11.2 ms, GPU% 0.94, Stale 0 after warmup, proc_ms 11.3-11.8, rcpu 3.8, dc 1360, tris 748k; no errors
+  in logcat (only the 2 startup godot warnings).
+- UE side died at 23:41:17, ~45 s after start: tmwxr.log ends 23:40:59 (session created state 1->2, reference spaces;
+  never reached running), export.log last write 23:41 ("world found"); device ls shows the wine processes gone at t=42 s.
+- Cause: the headset was asleep (not worn, user away): dumpsys power mWakefulness=Asleep, mIsPowered=true, mStayOn=false,
+  stay_on_while_plugged_in=0. Logcat: 23:40:30.207 broadcast com.oculus.vrpowermanager.prox_close (the script's own prep)
+  -> 23:40:36-37 wave of "Process ... has died: cch+... CEM" (identitymanagement, permissioncontroller, settings,
+  socialplatform, deviceauthserver, acore, horizonos.openxr.runtimebroker) -> 23:40:42 "Test idle passed" -> 23:41:16
+  WIN DEATH app.amphora RunActivity/SessionActivity -> 23:41:17 "Process app.amphora (pid 3014) has died: fg +1 TOP" +
+  "app.amphora:wine (pid 3073) has died" (also com.mantasylum.keepalive died: prcp FGS, com.oculus.ocms/horizon/metacam).
+  The foreground godot app survived the sleep (kept rendering at 72 fps) - only the backgrounded Amphora/wine session died.
+  => B6 territory (sleep/power lifecycle): unattended runs need the device kept awake.
+- Fix for retries: `adb shell settings put global stay_on_while_plugged_in 7; input keyevent KEYCODE_WAKEUP` ->
+  mWakefulness=Awake, mStayOn=true (restore to 0 afterwards - the user's original value). Retry: s9_soak2.
