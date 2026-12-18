@@ -160,3 +160,17 @@ Revised decomposition at sp100+fov2 (in-place numbers):
 | material fragment shading (all -> flat: -6.78) | ~6.8: lwlwlwswlclclc families 3.1, m_double_normal_core 0.56, StandardMaterial3D 0.04, rest ~3.1 (other generated families, Niagara/decals/groundfog, Ground/TreeSway) |
 | fog / misc remaining | ~2.0 |
 | total | 21.4 |
+
+## Probe 6: --debug-geo-census at sp100 (TMW_GEO lines, captures/quest/s9_ggpu2_census)
+- In frustum: 6,255,486 LOD0 tris / 13991 inst / 1810 surfaces; frustum-culled 4.92M. By kind: hism 5,201,540 (12908
+  chunks), mesh 970,514, landscape 83,432. Per-instance frustum-outside (inside multimesh frusta): 4803 inst 174k LOD0 tris
+  (3.3%). Actual drawn tris in TMW_QUEST_PERF = 747,864 -> the LOD selection cuts 6.26M -> 0.75M (~12%).
+- Biggest: hism S_ShellHill_01 2,803,788 LOD0 tris / 702 inst / 280 surf; S_EdgyRockD_01 1,547,700 / 350; Ground_Green_6K_Half
+  370,448 / 104; ShellHill_GR_LOD2 123,024; S_Mushroom_01_LOD1 78,936 / 132 inst (also S_Mushroom_01 LOD0 43,056 / 36);
+  T_CoffeDrawer_01 63,288 / 12; S_SpikeyMountain_02 60,320; TreeSway-003_LOD4 56,445 / 71; S_MatchBox_B 46,404 / 3 inst.
+- Census written to /data/data/com.local.tmwhybrid/files/tmw_geo_ids.txt (3322 ids).
+- Open: compare ue_lod.gd decisions against UE PCVR PreviousLODLevel (advisor probe 6); check the huge per-instance LOD0
+  lists above (S_ShellHill_01 702 inst at LOD0 4k tris each? - drawn 748k total says LODs are usually picked).
+- Remaining advisor probes: depth-prepass A/B (no hook yet; Godot default unknown from project.godot - would need a
+  code toggle + APK rebuild), VRAM-by-format dump (texture formats/mips), render-pass table (RenderDoc Quest fork /
+  in-engine pass timestamps - not attempted yet).
