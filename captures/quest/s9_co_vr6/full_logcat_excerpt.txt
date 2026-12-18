@@ -1,0 +1,331 @@
+12-18 00:23:26.998 W/GameThread(17472): type=1400 audit(0.0:841407): avc:  denied  { ioctl } for  path=2F73746F726167652F656D756C617465642F302F47616D65732F546865204D69646E696768742057616C6B2F456E67696E65 dev="fuse" ino=27199505 ioctlcmd=0x7201 scontext=u:r:untrusted_app:s0:c199,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=dir permissive=0 app=app.amphora
+12-18 00:23:27.008 W/GameThread(17472): type=1400 audit(0.0:841408): avc:  denied  { ioctl } for  path=2F73746F726167652F656D756C617465642F302F47616D65732F546865204D69646E696768742057616C6B2F456E67696E65 dev="fuse" ino=27199505 ioctlcmd=0x7201 scontext=u:r:untrusted_app:s0:c199,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=dir permissive=0 app=app.amphora
+12-18 00:23:27.011 W/GameThread(17472): type=1400 audit(0.0:841409): avc:  denied  { ioctl } for  path=2F73746F726167652F656D756C617465642F302F47616D65732F546865204D69646E696768742057616C6B2F456E67696E65 dev="fuse" ino=27199505 ioctlcmd=0x7201 scontext=u:r:untrusted_app:s0:c199,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=dir permissive=0 app=app.amphora
+12-18 00:23:27.035 W/GameThread(17472): type=1400 audit(0.0:841410): avc:  denied  { ioctl } for  path=2F73746F726167652F656D756C617465642F302F47616D65732F546865204D69646E696768742057616C6B2F5468654D69646E6967687457616C6B dev="fuse" ino=27255269 ioctlcmd=0x7201 scontext=u:r:untrusted_app:s0:c199,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=dir permissive=0 app=app.amphora
+12-18 00:23:27.045 W/GameThread(17472): type=1400 audit(0.0:841411): avc:  denied  { ioctl } for  path=2F73746F726167652F656D756C617465642F302F47616D65732F546865204D69646E696768742057616C6B2F5468654D69646E6967687457616C6B dev="fuse" ino=27255269 ioctlcmd=0x7201 scontext=u:r:untrusted_app:s0:c199,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=dir permissive=0 app=app.amphora
+12-18 00:23:27.056 W/audit   (    0): audit_lost=808378 audit_rate_limit=5 audit_backlog_limit=64
+12-18 00:23:27.056 E/audit   (    0): rate limit exceeded
+12-18 00:23:28.031 W/BatteryExternalStatsWorker( 1545): error reading modem stats:ERROR_PHONE_NOT_AVAILABLE
+12-18 00:23:28.096 E/system_server( 1545): Cannot obtain CPU frequency count
+12-18 00:23:28.099 E/system_server( 1545): Cannot obtain CPU frequency count
+12-18 00:23:28.099 E/system_server( 1545): Cannot obtain CPU frequency count
+12-18 00:23:28.099 E/system_server( 1545): Cannot read thread CPU times for PID 1545
+12-18 00:23:28.565 W/FrameSetDispatcher( 1033): [{WT:RAW10}] Slow client: pid=990, IOT parked in-flight on packetId=1953291 for 120ms (threshold=100ms)
+12-18 00:23:28.605 W/FrameSetDispatcher( 1033): [{WT:RAW10}] Slow client: pid=990, Hand parked in-flight on packetId=1953292 for 120ms (threshold=100ms)
+12-18 00:23:28.809 I/ActivityManager( 1545): Process com.facebook.wearable.system.location.proxy (pid 10230) has died: prcp TRNB
+12-18 00:23:28.825 W/orchestrator( 1284): orchestrator_common::policy_manager: Attempted to unenroll unknown observer: PolicyId { id: PerProcess { uid: 10201, pid: 12614 }, factory_name: "HeapTelemetryFactory" }
+12-18 00:23:28.830 W/HAS_HasAudioEngine( 1059): process: [1] Lock wait 5095us exceeded block budget 4000us — potential underrun
+12-18 00:23:28.902 W/ActivityManager( 1545): Scheduling restart of crashed service com.facebook.wearable.system.location.proxy/.providers.LocationProviderService in 1000ms for connection
+12-18 00:23:28.939 W/Looper  ( 1545): Slow dispatch took 122ms android.fg h=android.os.Handler c=android.app.LoadedApk$ServiceDispatcher$RunConnection@354221e m=0
+12-18 00:23:29.035 E/IPCThreadState( 4493): attemptIncStrongHandle(45): Not supported
+12-18 00:23:29.036 E/IPCThreadState( 2571): attemptIncStrongHandle(124): Not supported
+12-18 00:23:29.428 E/CaptureStateManager( 4636): Error updating state from: X.0PH@47cb9f to: X.0PH@47cb9f
+12-18 00:23:29.438 W/Looper  ( 1545): Slow dispatch took 514ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=32
+12-18 00:23:29.516 W/IPCDataChannelPipe [RUNTIMEIPC](  990): WaitForRequest: WaitForReadable failed (This is expected if the client or server is shutting down the connection.)
+12-18 00:23:29.518 W/RuntimeIPCNotificationThread [RUNTIMEIPC](  990): RuntimeIPCNotificationThread MainLoop: WaitForNotification FAILED: -1
+12-18 00:23:29.519 W/RipcClientConnection [RUNTIMEIPC](  990): IsConnectedSlow: IsConnected is false: friendlyName=Client: native_process.system:/odm/bin/trackingservice:990, Server: com.facebook.wearable.system.location.service:com.facebook.wearable.system.location.service:21439 (LocationServer)
+12-18 00:23:29.536 E/trackingservice(  990): unlinkToDeath: removed reference to death recipient but unlink failed: DEAD_OBJECT
+12-18 00:23:29.595 E/IPCThreadState(  929): attemptIncStrongHandle(110): Not supported
+12-18 00:23:29.608 E/IPCThreadState(  929): attemptIncStrongHandle(27): Not supported
+12-18 00:23:29.619 W/RipcClientConnection [RUNTIMEIPC](  990): IsConnectedSlow: IsConnected is false: friendlyName=Client: native_process.system:/odm/bin/trackingservice:990, Server: com.facebook.wearable.system.location.service:com.facebook.wearable.system.location.service:21439 (LocationServer)
+12-18 00:23:29.624 W/orchestrator( 1284): orchestrator_common::policy_manager: Attempted to unenroll unknown observer: PolicyId { id: PerProcess { uid: 10056, pid: 13104 }, factory_name: "HeapTelemetryFactory" }
+12-18 00:23:29.637 W/Looper  ( 1545): Slow dispatch took 149ms android.fg h=android.os.Handler c=com.android.server.power.hint.HintManagerService$MyUidObserver$$ExternalSyntheticLambda1@e6bdaff m=0
+12-18 00:23:29.649 W/OculusWindowMgr( 1545): Attempt to remove observer which doesn't exist.
+12-18 00:23:29.839 W/Looper  ( 1545): Slow dispatch took 191ms main h=android.os.Handler c=android.app.LoadedApk$ServiceDispatcher$RunConnection@e020cc m=0
+12-18 00:23:29.892 W/orchestrator( 1284): orchestrator_common::policy_manager: Attempted to unenroll unknown observer: PolicyId { id: PerProcess { uid: 10148, pid: 13164 }, factory_name: "HeapTelemetryFactory" }
+12-18 00:23:29.896 I/ActivityManager( 1545): Process com.mantasylum.keepalive (pid 12614) has died: prcp FGS 
+12-18 00:23:29.970 E/OculusUserManager( 2179): Remote service died
+12-18 00:23:29.975 W/ActivityManager( 1545): Scheduling restart of crashed service com.mantasylum.keepalive/.KeepService in 9927ms for start-requested
+12-18 00:23:29.988 W/Looper  ( 1545): Slow dispatch took 107ms android.fg h=android.os.Handler c=com.android.server.location.injector.SystemAppForegroundHelper$$ExternalSyntheticLambda0@3344f15 m=0
+12-18 00:23:29.995 W/Looper  ( 1545): Slow delivery took 528ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@e93390c m=0
+12-18 00:23:29.995 W/Looper  ( 1545): Slow dispatch took 556ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@e93390c m=0
+12-18 00:23:30.077 W/orchestrator( 1284): orchestrator_common::policy_manager: Attempted to unenroll unknown observer: PolicyId { id: PerProcess { uid: 10128, pid: 13189 }, factory_name: "HeapTelemetryFactory" }
+12-18 00:23:30.080 W/orchestrator( 1284): orchestrator_common::policy_manager: Attempted to unenroll unknown observer: PolicyId { id: PerProcess { uid: 10199, pid: 17321 }, factory_name: "HeapTelemetryFactory" }
+12-18 00:23:30.152 W/orchestrator( 1284): orchestrator_common::policy_manager: Attempted to unenroll unknown observer: PolicyId { id: PerProcess { uid: 10199, pid: 17264 }, factory_name: "HeapTelemetryFactory" }
+12-18 00:23:30.179 W/Looper  ( 1545): Slow dispatch took 180ms android.fg h=android.os.Handler c=com.android.server.location.provider.LocationProviderManager$$ExternalSyntheticLambda28@2547db8 m=0
+12-18 00:23:30.225 I/WindowManager( 1545): WIN DEATH: Window{c04922c u0 app.amphora/app.amphora.sdk.internal.session.SessionActivity}
+12-18 00:23:30.230 W/ShellHsr( 3323): Physics: Clamping physics deltaSeconds from 0.1 to 0.05 (effectiveMaxSteps=1 [maxStepsPerSimulationJob=20, simulationWallClockBudgetMs=2, predictedStepCostMsEma=1.5804684] * maxSimStep=0.05s) to prevent tunneling
+12-18 00:23:30.236 W/InputManager-JNI( 1545): Input channel object 'c04922c app.amphora/app.amphora.sdk.internal.session.SessionActivity (client)' was disposed without first being removed with the input manager!
+12-18 00:23:30.274 W/ActivityManager( 1545): pid 1545 system sent binder code 3 with flags 1 to frozen apps and got error -32
+12-18 00:23:30.300 W/CompositorVR( 2571): Skip dropped event rptr=20551 queuedId=95421 histMinId=95422
+12-18 00:23:30.331 W/WindowManager( 1545): Failed to deliver inset control state change
+12-18 00:23:30.331 W/WindowManager( 1545): android.os.DeadObjectException
+12-18 00:23:30.331 W/WindowManager( 1545): 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at android.view.IDisplayWindowInsetsController$Stub$Proxy.insetsControlChanged(IDisplayWindowInsetsController.java:238)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.DisplayContent$RemoteInsetsControlTarget.notifyInsetsControlChanged(DisplayContent.java:6966)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:838)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:783)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.WindowManagerService.postWindowRemoveCleanupLocked(WindowManagerService.java:2055)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.WindowState.removeImmediately(WindowState.java:2410)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.WindowState.removeIfPossible(WindowState.java:2528)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at com.android.server.wm.WindowState$DeathRecipient.binderDied(WindowState.java:2959)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+12-18 00:23:30.331 W/WindowManager( 1545): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+12-18 00:23:30.348 W/Looper  ( 1545): Drained
+12-18 00:23:30.349 I/WindowManager( 1545): WIN DEATH: Window{e396138 u0 app.amphora/app.amphora.debug.RunActivity}
+12-18 00:23:30.351 W/InputManager-JNI( 1545): Input channel object 'e396138 app.amphora/app.amphora.debug.RunActivity (client)' was disposed without first being removed with the input manager!
+12-18 00:23:30.363 E/BpTransactionCompletedListener( 1058): Failed to transact (-32)
+12-18 00:23:30.390 E/BpTransactionCompletedListener( 1058): Failed to transact (-32)
+12-18 00:23:30.395 I/ActivityManager( 1545): Process com.oculus.ocms (pid 9685) has died: vis BTOP
+12-18 00:23:30.407 W/ActivityManager( 1545): pid 1545 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-18 00:23:30.410 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.ocms/.am.service.AppManagerService in 19491ms for connection
+12-18 00:23:30.419 W/ActivityManager( 1545): pid 1545 system sent binder code 41 with flags 1 to frozen apps and got error -32
+12-18 00:23:30.447 I/ActivityManager( 1545): Test idle passed
+12-18 00:23:30.466 I/ActivityManager( 1545): Process com.oculus.horizon (pid 9773) has died: vis TRNB
+12-18 00:23:30.507 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.horizon/com.facebook.mobileconfigservice.service.MobileConfigService in 29393ms for connection
+12-18 00:23:30.519 W/WindowManager( 1545): Cannot find window which accessibility connection is added to
+12-18 00:23:30.519 W/WindowManager( 1545): Cannot find window which accessibility connection is added to
+12-18 00:23:30.526 I/ActivityManager( 1545): Process com.oculus.ovrmonitormetricsservice (pid 13125) has died: vis BTOP
+12-18 00:23:30.528 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.ovrmonitormetricsservice/.MetricsService in 39372ms for connection
+12-18 00:23:30.536 I/ActivityManager( 1545): Process com.oculus.metacam (pid 13068) has died: vis BTOP
+12-18 00:23:30.553 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.metacam/.capture.CaptureService in 49348ms for connection
+12-18 00:23:30.553 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.metacam/.casting.CastingService in 59347ms for connection
+12-18 00:23:30.554 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.metacam/.common.camera2.ipc.MultiviewCameraService in 69347ms for connection
+12-18 00:23:30.554 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.metacam/.livestreaming.LivestreamingService in 79347ms for connection
+12-18 00:23:30.567 I/ActivityManager( 1545): Process com.facebook.wearable.system.location.service (pid 13137) has died: vis FGS 
+12-18 00:23:30.568 W/ActivityManager( 1545): Scheduling restart of crashed service com.facebook.wearable.system.location.service/com.facebook.location.platform.transitdetection.transitmodeservice.TransitModeService in 89332ms for connection
+12-18 00:23:30.581 W/ActivityManager( 1545): Scheduling restart of crashed service com.facebook.wearable.system.location.service/.vros.LocationSDKService in 99320ms for start-requested
+12-18 00:23:30.594 I/ActivityManager( 1545): Process com.meta.systemui (pid 13104) has died: vis IMPF
+12-18 00:23:30.596 W/ActivityManager( 1545): Scheduling restart of crashed service com.meta.systemui/.startingsurface.AndroidStartingWindowService in 109305ms for connection
+12-18 00:23:30.596 W/ActivityManager( 1545): Scheduling restart of crashed service com.meta.systemui/.SystemUIService in 119304ms for start-requested
+12-18 00:23:30.615 W/ActivityManager( 1545): setHasOverlayUi called on unknown pid: 13104
+12-18 00:23:30.616 I/ActivityManager( 1545): Process com.anagan.qgo (pid 13164) has died: vis BFGS
+12-18 00:23:30.616 W/ActivityManager( 1545): Scheduling restart of crashed service com.anagan.qgo/.service.AppChangeDetectionService in 129284ms for connection
+12-18 00:23:30.623 I/ActivityManager( 1545): Process android.ext.services (pid 13189) has died: vis BFGS
+12-18 00:23:30.624 W/ActivityManager( 1545): Scheduling restart of crashed service android.ext.services/.notification.Assistant in 139276ms for connection
+12-18 00:23:30.624 W/ActivityManager( 1545): Scheduling restart of crashed service android.ext.services/.autofill.InlineSuggestionRenderServiceImpl in 149276ms for connection
+12-18 00:23:30.635 I/ActivityManager( 1545): Process com.oculus.horizonmediaplayer:SpatializerService (pid 11986) has died: vis IMPF
+12-18 00:23:30.636 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.horizonmediaplayer/com.oculus.spatialify.service.SpatialifyService in 159264ms for connection
+12-18 00:23:30.641 I/ActivityManager( 1545): Process com.oculus.userserver2 (pid 9830) has died: vis IMPF
+12-18 00:23:30.642 W/ActivityManager( 1545): Scheduling restart of crashed service com.oculus.userserver2/com.oculus.userserver.managerservice.OculusUserManagerServiceStable in 169259ms for connection
+12-18 00:23:30.645 I/ActivityManager( 1545): Process app.amphora:wine (pid 17321) has died: fg +1 TOP 
+12-18 00:23:30.663 I/ActivityTaskManager( 1545): captureExitReasonForRootTask: unknown app exit reason, defaulting to crash
+12-18 00:23:30.663 W/ActivityTaskManager( 1545): Force removing ActivityRecord{94b3d21 u0 app.amphora/.sdk.internal.session.SessionActivity t1702}: app died, no saved state
+12-18 00:23:30.700 I/ActivityManager( 1545): Process app.amphora (pid 17264) has died: fg +1 TOP 
+12-18 00:23:30.708 I/ActivityTaskManager( 1545): captureExitReasonForRootTask: unknown app exit reason, defaulting to crash
+12-18 00:23:30.708 W/ActivityTaskManager( 1545): Force removing ActivityRecord{a9f80ee u0 app.amphora/.debug.RunActivity t1698}: app died, no saved state
+12-18 00:23:30.716 W/ActivityManager( 1545): setHasOverlayUi called on unknown pid: 17321
+12-18 00:23:30.717 W/Looper  ( 1545): Slow dispatch took 868ms main h=android.os.Handler c=com.android.internal.infra.ServiceConnector$Impl$$ExternalSyntheticLambda2@a834900 m=0
+12-18 00:23:30.721 W/Looper  ( 1545): Slow delivery took 1001ms main h=android.os.Handler c=com.android.internal.infra.ServiceConnector$Impl$$ExternalSyntheticLambda1@244539 m=0
+12-18 00:23:30.724 W/SpatializerSystemService( 1545): Spatialify Messenger disconnected; will retry bind
+12-18 00:23:30.730 E/VolumetricWindowSupervisor( 1545): Failed to save VolumetricWindow, persistableToken=a91c8d61-c426-44fe-8546-8167305fe24f: taskId=-1 is invalid
+12-18 00:23:30.733 W/ActivityManager( 1545): setHasOverlayUi called on unknown pid: 17264
+12-18 00:23:30.754 W/AutofillManagerServiceImpl( 1545): remote service died: RemoteInlineSuggestionRenderService[ComponentInfo{android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl} 244998441 (unbound)]
+12-18 00:23:30.755 W/ActivityTaskManager( 1545): No component for base intent of task: Task{77a4079 #1701 type=standard}
+12-18 00:23:30.780 E/EPS     ( 1059): failed to create stream tap point eps.speaker.1.engine.1059.passthrough.mxra.3.4: Tap point not registered
+12-18 00:23:30.786 E/VolumetricWindowSupervisor( 1545): Failed to save VolumetricWindow, persistableToken=7fbe84c5-1ef1-4510-8908-ceb8f99c58a1: taskId=-1 is invalid
+12-18 00:23:30.786 W/System.err( 2571): X.69: native_process.system not found by PackageManager.
+12-18 00:23:30.787 W/System.err( 2571): 	at X.5r.A00(:56)
+12-18 00:23:30.787 W/System.err( 2571): 	at com.oculus.vrapi.TrustedSignatureVerifier.isSignatureValid(:6)
+12-18 00:23:30.787 W/System.err( 2571): Caused by: android.content.pm.PackageManager$NameNotFoundException: native_process.system
+12-18 00:23:30.787 W/System.err( 2571): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:256)
+12-18 00:23:30.787 W/System.err( 2571): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:216)
+12-18 00:23:30.787 W/System.err( 2571): 	at X.5o.A01(:82)
+12-18 00:23:30.787 W/System.err( 2571): 	at X.5o.A00(:53)
+12-18 00:23:30.788 W/System.err( 2571): 	at X.5r.A00(:2)
+12-18 00:23:30.788 W/System.err( 2571): 	... 1 more
+12-18 00:23:30.789 W/ActivityManager( 1545): Package for pid 1059: no process record found
+12-18 00:23:30.790 W/MemoryBroker( 1545): attachClient: found client in attached list (uid: 1041, pid: 1059)
+12-18 00:23:30.790 W/ActivityTaskManager( 1545): No component for base intent of task: Task{a9d5d33 #1697 type=standard}
+12-18 00:23:30.808 W/System.err( 2571): X.69: native_process.system not found by PackageManager.
+12-18 00:23:30.808 W/System.err( 2571): 	at X.5r.A00(:56)
+12-18 00:23:30.808 W/System.err( 2571): 	at com.oculus.vrapi.TrustedSignatureVerifier.isSignatureValid(:6)
+12-18 00:23:30.808 W/System.err( 2571): Caused by: android.content.pm.PackageManager$NameNotFoundException: native_process.system
+12-18 00:23:30.808 W/System.err( 2571): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:256)
+12-18 00:23:30.808 W/System.err( 2571): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:216)
+12-18 00:23:30.808 W/System.err( 2571): 	at X.5o.A01(:82)
+12-18 00:23:30.808 W/System.err( 2571): 	at X.5o.A00(:53)
+12-18 00:23:30.808 W/System.err( 2571): 	at X.5r.A00(:2)
+12-18 00:23:30.808 W/System.err( 2571): 	... 1 more
+12-18 00:23:30.822 W/ActivityManager( 1545): Slow operation: 101ms so far, now at startProcess: returned from zygote!
+12-18 00:23:30.822 W/ActivityManager( 1545): Slow operation: 101ms so far, now at startProcess: done updating battery stats
+12-18 00:23:30.855 W/BatteryExternalStatsWorker( 1545): error reading modem stats:ERROR_PHONE_NOT_AVAILABLE
+12-18 00:23:30.872 W/ActivityManager( 1545): Slow operation: 151ms so far, now at startProcess: building log message
+12-18 00:23:30.872 I/ActivityManager( 1545): Start proc 20026:com.facebook.wearable.system.location.proxy/u0a75 for service {com.facebook.wearable.system.location.proxy/com.facebook.wearable.system.location.proxy.providers.LocationProviderService}
+12-18 00:23:30.872 W/ActivityManager( 1545): Slow operation: 151ms so far, now at startProcess: starting to update pids map
+12-18 00:23:30.872 W/ActivityManager( 1545): Slow operation: 151ms so far, now at startProcess: done updating pids map
+12-18 00:23:30.886 E/system_server( 1545): Cannot obtain CPU frequency count
+12-18 00:23:30.890 E/system_server( 1545): Cannot obtain CPU frequency count
+12-18 00:23:30.891 E/system_server( 1545): Cannot obtain CPU frequency count
+12-18 00:23:30.892 E/system_server( 1545): Cannot read thread CPU times for PID 1545
+12-18 00:23:30.896 W/VrRuntimeService( 2571): RuntimeIPC: shedding event (kind 709769581) for client 3003504386 (com.local.tmwhybrid:com.local.tmwhybrid:16657) -- kind has no declared interest; register a handler to receive it
+12-18 00:23:30.896 W/VrRuntimeService( 2571): RuntimeIPC: shedding event (kind 709769581) for client 2986361699 (com.oculus.vrshell:com.oculus.vrshell:3323) -- kind has no declared interest; register a handler to receive it
+12-18 00:23:30.896 W/VrRuntimeService( 2571): RuntimeIPC: shedding event (kind 709769581) for client 236331556 (native_process.system:/system/bin/surfaceflinger:1058) -- kind has no declared interest; register a handler to receive it
+12-18 00:23:30.896 W/VrRuntimeService( 2571): RuntimeIPC: shedding event (kind 709769581) for client 2973813061 (com.oculus.guardian:com.oculus.vrguardianservice:4493) -- kind has no declared interest; register a handler to receive it
+12-18 00:23:30.896 W/VrRuntimeService( 2571): RuntimeIPC: shedding event (kind 709769581) for client 676379811 (com.oculus.vrshell:com.oculus.vrshell:3323) -- kind has no declared interest; register a handler to receive it
+12-18 00:23:30.896 W/VrRuntimeService( 2571): RuntimeIPC: shedding event (kind 709769581) for client 3197581993 (native_process.system:/system_ext/bin/mrsystemservice:1420) -- kind has no declared interest; register a handler to receive it
+12-18 00:23:30.896 W/VrRuntimeService( 2571): RuntimeIPC: shedding event (kind 709769581) for client 1326248323 (com.oculus.guardian:com.oculus.vrguardianservice:4493) -- kind has no declared interest; register a handler to receive it
+12-18 00:23:30.896 W/VrRuntimeService( 2571): RuntimeIPC: shedding event (kind 709769581) for client 2360623357 (native_process.system:/system_ext/bin/mrsystemservice:1420) -- kind has no declared interest; register a handler to receive it
+12-18 00:23:30.899 W/ActivityManager( 1545): pid 24563 com.oculus.presence sent binder code 29 with flags 2 to frozen apps and got error -32
+12-18 00:23:30.900 W/MetaActivityManagerImpl( 1545): isImmersiveProcessAppFlavor: processRecord is null
+12-18 00:23:30.903 E/AppManagerClient(24563): Encountered DeadObjectException
+12-18 00:23:30.903 E/AppManagerClient(24563): android.os.DeadObjectException
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at com.meta.libraries.appmanager.aidl.IAppManager$Stub$Proxy.A4o(:24)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at X.26x.A05(:74)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at com.oculus.presence.modules.richpresencemanager.RichPresenceManagerModule.A02(:30)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at com.oculus.presence.modules.richpresencemanager.RichPresenceManagerModule$6.onVolumetricWindowContentChanged(:123)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ContentListenerHolder$1.lambda$onVolumetricWindowContentChanged$0(VolumetricWindowManager.java:2509)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ContentListenerHolder$1$$ExternalSyntheticLambda0.accept(Unknown Source:4)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ListenerHolder$$ExternalSyntheticLambda1.accept(Unknown Source:2)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.doInvoke(PooledLambdaImpl.java:281)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.invoke(PooledLambdaImpl.java:204)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at com.android.internal.util.function.pooled.OmniFunction.run(OmniFunction.java:87)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-18 00:23:30.903 E/AppManagerClient(24563): 	at java.lang.Thread.run(Thread.java:1012)
+12-18 00:23:30.906 W/PresenceAPK(RichPresenceManagerModule)(24563): Failed to get package info for panel app package: com.oculus.vrshell. Updating RichPresence with appId=0.
+12-18 00:23:30.948 W/MetaActivityManagerImpl( 1545): isImmersiveProcessAppFlavor: processRecord is null
+12-18 00:23:30.948 W/MetaActivityManagerImpl( 1545): isImmersiveProcessAppFlavor: processRecord is null
+12-18 00:23:30.949 W/MetaActivityManagerImpl( 1545): isImmersiveProcessAppFlavor: processRecord is null
+12-18 00:23:30.949 W/MetaActivityManagerImpl( 1545): isImmersiveProcessAppFlavor: processRecord is null
+12-18 00:23:30.961 W/Looper  ( 1545): Slow dispatch took 102ms main h=com.android.server.notification.NotificationManagerService$WorkerHandler c=com.android.server.notification.NotificationManagerService$PostNotificationRunnable@c89adeb m=0
+12-18 00:23:30.986 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.986 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.986 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.986 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.989 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.989 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.989 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.989 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.991 E/android.hardware.power-service(  970): End applying 'END_HINT' from hint 'FLOAT_PANEL_APPS' - Failed after 5 retries - Latency: 4.295ms
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/dex2oat/cpu.shares=256
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/top-app/cpu.shares=4904
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/system/cpu.shares=1024
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/idle/cpu.shares=335
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/foreground/cpu.uclamp.latency_sensitive=1
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/soft-rt/cpu.uclamp.latency_sensitive=1
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive=1
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/system-background/cpu.shares=1024
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/foreground-perception-none/cpu.shares=128
+12-18 00:23:30.991 E/android.hardware.power-service(  970):   >> Failed final validation: /dev/cpuctl/rt/cpu.shares=7620
+12-18 00:23:30.991 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.991 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.991 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.991 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.992 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.992 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.992 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.992 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.992 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.992 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.992 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.992 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.993 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.993 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.993 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:gold/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:30.993 E/android.hardware.power-service(  970): Inserting a new action /sys/devices/system/cpu/bus_dcvs/L3/soc:qcom,memlat:l3:prime-compute/min_freq with no default for hint SUSTAINED_PERFORMANCE
+12-18 00:23:31.020 E/NotificationService( 1545): Muting recently noisy 0|android|10148|LMKKillNotifier|1000
+12-18 00:23:31.021 E/NotificationService( 1545): Muting recently noisy 0|android|10199|LMKKillNotifier|1000
+12-18 00:23:31.022 E/NotificationService( 1545): Muting recently noisy 0|android|10199|LMKKillNotifier|1000
+12-18 00:23:31.030 W/Looper  ( 1545): Drained
+12-18 00:23:31.046 I/ActivityManager( 1545): Start proc 20048:com.oculus.ocms/u0a55 for service {com.oculus.ocms/com.oculus.ocms.am.service.AppManagerService}
+12-18 00:23:31.071 I/ActivityManager( 1545): Start proc 20056:com.oculus.guidebook/u0a104 for broadcast {com.oculus.guidebook/com.oculus.guidebook.JITEducationEventBroadcastReceiver}
+12-18 00:23:31.147 E/VolumetricWindowManagerServiceImpl( 1545): Apply window change transaction with no window: windowToken = VolumetricWindowToken { scope = 1, token = horizonos.view.VolumetricWindowToken$InternalVolumetricToken@964acc3, persistableToken = a91c8d61-c426-44fe-8546-8167305fe24f }
+12-18 00:23:31.148 E/VolumetricWindowManagerServiceImpl( 1545): Apply window change transaction with no window: windowToken = VolumetricWindowToken { scope = 1, token = horizonos.view.VolumetricWindowToken$InternalVolumetricToken@4f63ca2, persistableToken = 7fbe84c5-1ef1-4510-8908-ceb8f99c58a1 }
+12-18 00:23:31.182 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10075. pid: 20026
+12-18 00:23:31.283 W/WindowOnBackDispatcher( 3323): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda20@bddd9ee
+12-18 00:23:31.310 W/HAS_HasMixerEps( 1059): remove_input: Source 11525 not found in inputs
+12-18 00:23:31.313 E/HAS_HorizonAudioService( 1059): Source with ID 11525 does not exist
+12-18 00:23:31.338 W/SoLoader(20048): Initializing SoLoader: 0
+12-18 00:23:31.344 W/SoLoader(20048): SoLoader initialized: 8
+12-18 00:23:31.358 W/SoLoader(20056): Initializing SoLoader: 512
+12-18 00:23:31.358 W/SoLoader(20056): context.getApplicationContext returned null, holding reference to original context.ApplicationSoSource fallbacks to: /data/app/~~2HIq-4RH2mHNUSG5n2_e0A==/com.oculus.guidebook-bP-88hcyhgcp5gh_txzuBg==/lib/arm64
+12-18 00:23:31.362 W/SoLoader(20056): SoLoader initialized: 512
+12-18 00:23:31.369 W/SoLoader(20056): Loading fbsystrace on the main thread
+12-18 00:23:31.381 W/InputManager-JNI( 1545): Input channel object 'e955b68 com.oculus.android_panel_app.AndroidPanelLayer-com.oculus.vrshell-controlbar10 (client)' was disposed without first being removed with the input manager!
+12-18 00:23:31.427 W/WindowOnBackDispatcher( 3323): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda20@24dd018
+12-18 00:23:31.441 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10055. pid: 20048
+12-18 00:23:31.442 W/SoLoader[NativeDeps](20048): Falling back to custom ELF parsing when loading libbreakpad.so, this can be slow
+12-18 00:23:31.447 W/SoLoader[NativeDeps](20048): Falling back to custom ELF parsing when loading libandroid_aware_dlopen.so, this can be slow
+12-18 00:23:31.447 W/SoLoader[NativeDeps](20048): Falling back to custom ELF parsing when loading libforce_dlopen.so, this can be slow
+12-18 00:23:31.466 W/InputManager-JNI( 1545): Input channel object '9f98bf6 com.oculus.android_panel_app.AndroidPanelLayer-com.oculus.vrshell-controlbar11 (client)' was disposed without first being removed with the input manager!
+12-18 00:23:31.494 I/ActivityManager( 1545): Process PhantomProcessRecord {97ee0b4 17435:17321:linker64/u0a199} died
+12-18 00:23:31.495 E/PrivacyIndicatorRepository( 3323): Polling failed
+12-18 00:23:31.495 E/PrivacyIndicatorRepository( 3323): X.0v2: The coroutine scope left the composition
+12-18 00:23:31.495 I/ActivityManager( 1545): Process PhantomProcessRecord {2b4b4dd 17476:17321:linker64/u0a199} died
+12-18 00:23:31.496 I/ActivityManager( 1545): Process PhantomProcessRecord {5fa8852 17415:17321:linker64/u0a199} died
+12-18 00:23:31.496 W/DisplayDeviceRepository( 1545): Attempted to change non-existent display device: DisplayDeviceInfo{"com.oculus.android_panel_app.AndroidPanelLayer-com.oculus.vrshell-controlbar11": uniqueId="virtual:com.oculus.vrshell,10076,com.oculus.android_panel_app.AndroidPanelLayer-com.oculus.vrshell-controlbar11,0", 550 x 60, modeId 905, renderFrameRate 60.0, defaultModeId 905, supportedModes [{id=905, width=550, height=60, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 200, 200.0 x 200.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state OFF, committedState UNKNOWN, owner com.oculus.vrshell (uid 10076), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, FLAG_NEVER_BLANK, FLAG_OWN_CONTENT_ONLY, installOrientation 0, displayShape DisplayShape{ spec=854794591 displayWidth=550 displayHeight=60 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-18 00:23:31.496 W/DisplayDeviceRepository( 1545): Attempted to change non-existent display device: DisplayDeviceInfo{"com.oculus.android_panel_app.AndroidPanelLayer-com.oculus.vrshell-controlbar11": uniqueId="virtual:com.oculus.vrshell,10076,com.oculus.android_panel_app.AndroidPanelLayer-com.oculus.vrshell-controlbar11,0", 550 x 60, modeId 905, renderFrameRate 60.0, defaultModeId 905, supportedModes [{id=905, width=550, height=60, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 200, 200.0 x 200.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state OFF, committedState UNKNOWN, owner com.oculus.vrshell (uid 10076), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, FLAG_NEVER_BLANK, FLAG_OWN_CONTENT_ONLY, installOrientation 0, displayShape DisplayShape{ spec=854794591 displayWidth=550 displayHeight=60 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-18 00:23:31.496 I/ActivityManager( 1545): Process PhantomProcessRecord {2a13723 17485:17321:linker64/u0a199} died
+12-18 00:23:31.497 I/ActivityManager( 1545): Process PhantomProcessRecord {5835420 17405:17321:linker64/u0a199} died
+12-18 00:23:31.503 I/ActivityManager( 1545): Process PhantomProcessRecord {9f5dee4 17448:17321:linker64/u0a199} died
+12-18 00:23:31.503 I/ActivityManager( 1545): Process PhantomProcessRecord {ff18f4d 17421:17321:linker64/u0a199} died
+12-18 00:23:31.503 I/ActivityManager( 1545): Process PhantomProcessRecord {611aa02 17424:17321:linker64/u0a199} died
+12-18 00:23:31.504 I/ActivityManager( 1545): Process PhantomProcessRecord {6de2f13 17441:17321:linker64/u0a199} died
+12-18 00:23:31.504 I/ActivityManager( 1545): Process PhantomProcessRecord {aa40550 17472:17321:linker64/u0a199} died
+12-18 00:23:31.509 W/SoLoader[NativeDeps](20048): Falling back to custom ELF parsing when loading libc++_shared.so, this can be slow
+12-18 00:23:31.516 E/PrivacyIndicatorRepository( 3323): Polling failed
+12-18 00:23:31.516 E/PrivacyIndicatorRepository( 3323): X.0v2: The coroutine scope left the composition
+12-18 00:23:31.518 W/SoLoader[NativeDeps](20048): Falling back to custom ELF parsing when loading libsigmux.so, this can be slow
+12-18 00:23:31.533 W/SoLoader(20048): SoLoader already initialized
+12-18 00:23:31.535 W/SoLoader[NativeDeps](20048): Falling back to custom ELF parsing when loading libtraceutils.so, this can be slow
+12-18 00:23:31.549 W/SoLoader[NativeDeps](20048): Falling back to custom ELF parsing when loading libfbjni.so, this can be slow
+12-18 00:23:31.551 W/ActivityManager( 1545): Slow operation: 84ms so far, now at startProcess: returned from zygote!
+12-18 00:23:31.553 W/ActivityManager( 1545): Slow operation: 87ms so far, now at startProcess: done updating battery stats
+12-18 00:23:31.555 E/OsSdkLoader(20056): Unable to find method implementation for createFaceEyeSettingsManager! Returning null instead.
+12-18 00:23:31.559 W/ActivityManager( 1545): Slow operation: 93ms so far, now at startProcess: building log message
+12-18 00:23:31.559 I/ActivityManager( 1545): Start proc 20144:com.oculus.horizon/u0a95 for service {com.oculus.horizon/com.facebook.mobileconfigservice.service.MobileConfigService}
+12-18 00:23:31.559 W/ActivityManager( 1545): Slow operation: 93ms so far, now at startProcess: starting to update pids map
+12-18 00:23:31.562 W/ActivityManager( 1545): Slow operation: 95ms so far, now at startProcess: done updating pids map
+12-18 00:23:31.563 W/ActivityManager( 1545): Slow operation: 89ms so far, now at startProcess: asking zygote to start proc
+12-18 00:23:31.580 E/com.oculus.ocms(20048): No implementation found for void com.facebook.quicklog.QuickPerformanceLoggerNativeProvider.nativeUpdateQPLInstance() (tried Java_com_facebook_quicklog_QuickPerformanceLoggerNativeProvider_nativeUpdateQPLInstance and Java_com_facebook_quicklog_QuickPerformanceLoggerNativeProvider_nativeUpdateQPLInstance__) - is the library loaded, e.g. System.loadLibrary?
+12-18 00:23:31.582 W/ActivityManager( 1545): Slow operation: 108ms so far, now at startProcess: returned from zygote!
+12-18 00:23:31.582 W/ActivityManager( 1545): Slow operation: 109ms so far, now at startProcess: done updating battery stats
+12-18 00:23:31.582 W/ActivityManager( 1545): Slow operation: 109ms so far, now at startProcess: building log message
+12-18 00:23:31.582 I/ActivityManager( 1545): Start proc 20167:com.oculus.userserver2/u0a59 for service {com.oculus.userserver2/com.oculus.userserver.managerservice.OculusUserManagerServiceStable}
+12-18 00:23:31.582 W/ActivityManager( 1545): Slow operation: 109ms so far, now at startProcess: starting to update pids map
+12-18 00:23:31.582 W/QPLProvider(20048): QuickPerformanceLoggerProvider failed to update native QPL instance, native library. This is expected during early app initialization
+12-18 00:23:31.585 W/ActivityManager( 1545): Slow operation: 112ms so far, now at startProcess: done updating pids map
+12-18 00:23:31.635 W/libc    ( 3323): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-18 00:23:31.631 W/ShellFrameLoop( 3323): type=1400 audit(0.0:841455): avc:  denied  { read } for  name="u:object_r:oculus_tracking_prop:s0" dev="tmpfs" ino=341 scontext=u:r:vrshell_app:s0:c76,c256,c512,c768 tcontext=u:object_r:oculus_tracking_prop:s0 tclass=file permissive=0 app=com.oculus.vrshell
+12-18 00:23:31.679 W/SoLoader(20056): Loading verifier on the main thread
+12-18 00:23:31.681 W/SoLoader(20056): Loading fb on the main thread
+12-18 00:23:31.681 W/SoLoader(20056): Loading fb on the main thread
+12-18 00:23:31.707 W/System  ( 1545): A resource failed to call release. 
+12-18 00:23:31.707 W/System  ( 1545): A resource failed to call release. 
+12-18 00:23:31.710 W/AppManagerClient( 3323): registerListener(): Already registered listener[com.oculus.vrshell.ShellApplication$5@71f365a]
+12-18 00:23:31.722 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10104. pid: 20056
+12-18 00:23:31.723 W/TelephonyPermissions( 1545): reportAccessDeniedToReadIdentifiers:com.oculus.guidebook:getSerial:-1
+12-18 00:23:31.734 W/Automation(20056): Instrumentation can't be initialized in current context - not running in automation
+12-18 00:23:31.741 W/SoLoader(20144): Initializing SoLoader: 0
+12-18 00:23:31.742 W/SoLoader(20144): context.getApplicationContext returned null, holding reference to original context.ApplicationSoSource fallbacks to: /system_ext/app/Horizon/lib/arm64
+12-18 00:23:31.755 W/SoLoader(20144): SoLoader initialized: 8
+12-18 00:23:31.763 E/ParamsMapLoader(20056): Can't set default for unknown param 'dsp_rn:prioritize_theme_over_experimental_colors'
+12-18 00:23:31.783 W/BackgroundStartupDetector(20056): coldStartMode=DEFINITELY_BACKGROUND
+12-18 00:23:31.783 W/BackgroundStartupDetector(20056): bgMode=BACKGROUND reason=COLD_START_QUEUE_DRAINED_NO_ACTIVITY
+12-18 00:23:31.800 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10059. pid: 20167
+12-18 00:23:31.874 E/.oculus.horizon(20144): No implementation found for void com.facebook.quicklog.QuickPerformanceLoggerNativeProvider.nativeUpdateQPLInstance() (tried Java_com_facebook_quicklog_QuickPerformanceLoggerNativeProvider_nativeUpdateQPLInstance and Java_com_facebook_quicklog_QuickPerformanceLoggerNativeProvider_nativeUpdateQPLInstance__) - is the library loaded, e.g. System.loadLibrary?
+12-18 00:23:31.874 W/QPLProvider(20144): QuickPerformanceLoggerProvider failed to update native QPL instance, native library. This is expected during early app initialization
+12-18 00:23:31.875 E/QPLProvider(20144): QuickPerformanceLogger instance replaced at runtime, this leads to data loss and incorrect telemetry. Initial QPL instance X.0rr@199ea15, replacing by X.0rr@199ea15
+12-18 00:23:31.875 E/QPLProvider(20144): java.lang.RuntimeException: QPL instance is replaced in runtime
+12-18 00:23:31.875 E/QPLProvider(20144): 	at X.004.A0Z(Unknown Source:2)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at com.facebook.quicklog.QuickPerformanceLoggerProvider.A00(Unknown Source:33)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at com.oculus.headlesshorizon.HeadlessHorizonApplication.onCreate(Unknown Source:250)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:7099)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2278)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at android.os.Looper.loopOnce(Looper.java:218)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at android.os.Looper.loop(Looper.java:310)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at android.app.ActivityThread.main(ActivityThread.java:8297)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at java.lang.reflect.Method.invoke(Native Method)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-18 00:23:31.875 E/QPLProvider(20144): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:978)
+12-18 00:23:31.875 E/.oculus.horizon(20144): No implementation found for void com.facebook.quicklog.QuickPerformanceLoggerNativeProvider.nativeUpdateQPLInstance() (tried Java_com_facebook_quicklog_QuickPerformanceLoggerNativeProvider_nativeUpdateQPLInstance and Java_com_facebook_quicklog_QuickPerformanceLoggerNativeProvider_nativeUpdateQPLInstance__) - is the library loaded, e.g. System.loadLibrary?
+12-18 00:23:31.875 W/QPLProvider(20144): QuickPerformanceLoggerProvider failed to update native QPL instance, native library. This is expected during early app initialization
+12-18 00:23:31.901 W/MetaActivityManagerImpl( 1545): isImmersiveProcessAppFlavor: processRecord is null
+12-18 00:23:31.904 W/ScreenCaptureHelper( 3323): setInhibitAudioCapture: Inhibit audio capture. Init policy: -1
+12-18 00:23:31.990 W/SoLoader[NativeDeps](20144): Falling back to custom ELF parsing when loading libbreakpad.so, this can be slow
+12-18 00:23:31.992 W/SoLoader[NativeDeps](20144): Falling back to custom ELF parsing when loading libdistractmerged.so, this can be slow
+12-18 00:23:31.994 W/SoLoader[NativeDeps](20144): Falling back to custom ELF parsing when loading libc++_shared.so, this can be slow

@@ -316,3 +316,20 @@ are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md)
 - App 70-72 fps, App 11.2 ms; UE side died again at 00:18:17 (app.amphora + wine "has died: fg +1 TOP", ~1.5 min in) -
   the same system die-off as soak1/soak2 in the coexist setup. The 10-min soak is blocked on that (needs full-tag
   logcat next run to see what kills the batch: lmkd/psimon/systemui crash cascade), not on the app any more.
+
+### ROOT CAUSE of the coexist die-off: lowmemorykiller (s9_co_vr6 + full logcat capture)
+- co_vr6 = same coexist run (150 s) with an extra all-tags logcat capture (`*:W` + ActivityManager/WindowManager/I,
+  lmkd:V psimon:V AndroidRuntime:V DEBUG:V) in `.oak/tmp/temp9/full_logcat_co6.txt` (1.7 MB), excerpt in
+  captures/quest/s9_co_vr6/full_logcat_excerpt.txt. 2 state frames applied (00:23:24, 0 script errors), then the
+  amphora/wine processes died 00:23:30.
+- Full logcat at 00:23:28.7-00:23:30.1: E/lowmemorykiller(477) lines `process_mrelease <pid> failed: No such process`
+  for exactly the pids ActivityManager logs as "has died" right after (10230 location.proxy, keepalive 12614, ocms,
+  metacam, systemui, ovrmonitor, horizon ..., app.amphora 17264, wine 17321). No ActivityManager "Killing ..." line
+  (not am_kill) and no sleep (vrpowermanager stayed mounted). => **LMK reclaim is the killer**.
+- Memory: VrApi log `Free=` during the coexist run: 392-399 MB (at 00:23:2x) -> 2500 MB right after the UE side died;
+  device MemTotal 7.94 GB, idle now MemFree 749 MB / MemAvailable 4.9 GB / SwapFree 3.79 GB. The Godot app + UE/wine
+  together leave ~0.4 GB free -> LMK fires a batch kill (it took systemui/ocms/metacam/keepalive/... too).
+- So the 10-min soak is blocked on MEMORY (Phase A item 7: native heap / PSS), not on protocol: app alone runs 10.5 min
+  at 72 fps; the full app+UE state stream only survives while MemFree > ~0.4-0.5 GB. Plan gate needs MemAvailable >= 600 MB
+  without ZRAM thrash. Next levers: app mem_static 735 MB / native heap 1.4 GB bisect, UE+wine RSS, and/or streaming state
+  at lower node counts (frame 1 keyframe = 4156 comps, 1336 nodes built in the app).

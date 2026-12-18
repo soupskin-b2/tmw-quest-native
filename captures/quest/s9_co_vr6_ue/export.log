@@ -1,0 +1,56 @@
+tmw_export attached base=0000000140000000 size=8b55000
+cmdline: "D:\Games\The Midnight Walk\TheMidnightWalk\Binaries\Win64\TheMidnightWalk-Win64-Shipping.exe" TheMidnightWalk -dx11 -vr XRSystem -windowed -ResX=1280 -ResY=720 -nosplash
+env XR_RUNTIME_JSON not set
+env TMWXR_LOG=D:\Download\amphora-test\tmw\xr\tmwxr.log
+env TMW_EXPORT_LOG=D:\Download\amphora-test\tmw\export.log
+env TMW_TCP_PORT=47100
+env TMW_SNAP_PATH=D:\Download\amphora-test\tmw\snap.tmwsnap
+env XR_TESTPROBE not set
+tcp: listening on 127.0.0.1:47100
+guobjectarray pattern not found
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=396
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=400
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=404
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=408
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=412
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=428
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=432
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=448
+reflection ok: names_blocks=1480633d0 objects=148109720 num=21035 base=0000000140000000
+waiting for GameEngine: objs=21974
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=452
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=456
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=460
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=464
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=468
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=472
+waiting for GameEngine: objs=29662
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=496
+waiting for GameEngine: objs=30360
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=532
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=536
+engine 000000001EBFDDE0 vtable 0000000146986138 slot 95 -> rva 2fbdc90
+hook installed at tick 0 (waiting for ticks)
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=540
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=556
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=560
+VEH code=406d1388 rva=5ebfc552a8 snap_i=0 tid=576
+VEH code=40010006 rva=5ebfc552a8 snap_i=0 tid=236
+vr norender: bIsGameRenderingEnabled was 1, clearing (hit 0)
+vr norender mode (TMW_VR_NORENDER=1): bIsGameRenderingEnabled kept 0 + UpdateLevelStreaming every tick, unpatched
+patched mode: world 39b42e20 (TMW_TheSpark_Persistent) found, calling UpdateLevelStreaming every tick
+cold tier: every=1 check=0
+calibrate_ctw: ok (offset 240)
+world_time: TimeSeconds signature not found (will retry)
+walk: ULevel::Actors offset = 0xa8
+walk: actor component array props: 2 (offsets 268 278)
+walk: list 4843 objects (world walk) actors=85 props_comps=139 cached_comps=4054 slow=565 ccache=4161
+tcp: client connected
+snapshot (stream): 985712 bytes ok=1 KEYFRAME frame=1 | emitted comps=4156 alive=4156 xform=4156 skel=48 | live skinned=51 niagara=117 cascade=28 lights=207 decals=220 widgets=197 mids=356 levels=9 env=11 ism=24 caps=0 assets=4751 envprops=187 | walk 177.2 loop 112.0 total 313.7 ms logf_total=0.3
+snapshot written at tick 1 (seq 1)
+first tick ok tid=236
+viewloc: data=0 num=0 max=0
+snapshot (stream): 14872 bytes ok=1 delta frame=2 | emitted comps=0 alive=4156 xform=83 skel=0 | live skinned=51 niagara=117 cascade=28 lights=0 decals=0 widgets=197 mids=356 levels=9 env=11 ism=0 caps=0 assets=4751 envprops=374 | walk 2.4 loop 9.1 total 12.5 ms logf_total=0.0
+snapshot written at tick 2 (seq 2)
+xr bridge: shm Local\TMWXRBridge ready
+vr norender: bIsGameRenderingEnabled was 1, clearing (hit 1)

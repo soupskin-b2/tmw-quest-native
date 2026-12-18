@@ -27,7 +27,7 @@ Godot owns no game state. (The older standalone port is the "Godot remake" = rep
 | Dynamic actors in hybrid app | broken by strip | `bridge_bound=0`: need a snapshot-fed registry |
 | G-GPU probe (app alone, Potboy Valley, fov2) | DONE: above gate | sp100 21.36 ms (43 fps, GPU% 1.0), sp50 13.49 (66-67), sp25 10.83 (73); fixed ~10.9 + pixel ~10.5 at sp100; pp-bypass -2.2, no-vrs-tonemap -1.0 |
 | B4 input+interaction | verified | matchbox: matches spawned, 3 OpenXR haptics -> bridge -> exporter (hand=1 amp .98/.34/0); stick-zero still walks (game-side, open) |
-| 10-min soak (app+UE VR norender) | NOT YET | soak1: app 72 fps 10.5 min but UE killed at 45 s (headset sleep); soak2 (stay_on+WAKEUP): app 72 fps 10.5 min, UE killed at ~2.5 min by a system die-off wave (systemui/ocms/keepalive/...), app `_sync` freed-node script error on frame 6 |
+| 10-min soak (app+UE VR norender) | NOT YET - blocked on memory | app alone 72 fps 10.5 min (soak1/2, 0 stale); with UE streaming: VrApi Free= ~392 MB -> lowmemorykiller(477) batch kill (amphora/wine + systemui/ocms/...) after 6 s-2.5 min (co_vr6 full logcat); app `_sync` freed-node bug fixed (godot_hybrid 8e683ba, APK 00:10) |
 
 ## Next (user-approved order 2026-12-18; full roadmap in `reference/PLAN_BRANCH_B.md`)
 0. **G-GPU probe DONE (2026-12-18)**: sp100+fov2 = 21.4 ms GPU, 43 fps (sp50 13.5, sp25 10.8; fixed ~10.9 ms of which
