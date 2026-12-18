@@ -219,3 +219,25 @@ Known from ue5_postprocess_compositor.gd / render_forward_mobile.cpp / measureme
   shadows+decals off 0; foveation 0 vs 2: 25.01 vs 21.42 (FDM on main pass).
 Not yet known (needs a GPU capture / in-engine timestamps): loadOp/storeOp per attachment, whether the HDR scene buffer
 is resolved to LPDDR5 between passes (GMEM subpass question), exact per-pass ms for bloom/TAA/tonemap/light-function.
+
+## Own timestamps (Godot GPU profiler + RenderingDevice.capture_timestamp labels; no RenderDoc needed)
+The app is exported with `--gpu-profile` (Godot's built-in GPU profiler prints "GPU PROFILE (total X ms)" every ~1 s with
+per-scope GPU ms). Labels added in ue5_postprocess_compositor.gd _render_callback (godot_hybrid f9939d4 + f20f35a):
+TMW_post_begin (start of the compositor effect), TMW_after_mvbloom (before the per-view loop), TMW_after_views (before
+the mv VRS tonemap block), TMW_after_half (after the half-res tonemap draw), TMW_after_vb (after the two separable vb
+draws), TMW_post_end (end of the effect). Time between two consecutive timestamps is reported under the first name.
+Measured at sp100+fov2 (s9_prof1/prof2, App 21.4 ms unchanged):
+| stage (GPU PROFILE) | ms |
+|---|---|
+| Prepare Render Frame | 0.03 |
+| Setup 3D Scene | 0.03 |
+| Render Opaque + Transparent (engine mobile renderer scene: all geometry/materials/lights/decals) | **19.98** |
+| TMW_post_begin (compositor setup + mv bloom chain + half-res bloom/fused pre-things) | 0.70 |
+| TMW_after_views (half-res tonemap draw) | 0.05 |
+| TMW_after_half (2 separable vignette-blur draws) | 0.05 |
+| TMW_after_vb -> TMW_post_end (fused multiview VRS/FDM tonemap draw: scene HDR + bloom + vb + depth + hfog -> swapchain) | **3.03** |
+| total (GPU PROFILE) | 24.4 |
+So the post chain is ~3.8 ms, not ~2 ms: the fused VRS tonemap draw alone is 3.03 ms (the earlier --no-vrs-tonemap delta of
+1.0 ms was only the VRS-vs-non-VRS difference because the non-VRS path does an equivalent tonemap in the per-view loop).
+"Render Opaque + Transparent" (19.98 ms) has no finer engine timestamps (mobile renderer has only the RT-level scope);
+splitting it needs engine-side labels (C++ fork change / rebuild) or the A/B experiments already done.
