@@ -110,3 +110,20 @@ would not be on the main 3D pass; 3.6 ms >= 2 ms -> FDM is attached to the main 
   draw-call/LOD analyzer, bulk mechanical shader cleanups after one proven transform, proxy-occluder baker); one
   mechanical transform per PR; Windows GHA CI gate (headless import + numeric/frame parity diff); real hardware sign-off
   on Quest by us; never open-ended tuning or visual sign-off.
+
+## Probe 2: 4-way split of the "transparent heuristic" -5.2 ms set (new hook `--debug-hide-node=<substr>` by node path, APK 02:39)
+| run | hide filter | hid inst | App ms | dc | tris | delta |
+|---|---|---|---|---|---|---|
+| s9_ggpu2_base2 | - | - | 21.42 | 1360 | 747,864 | - |
+| s9_ggpu2_hHISM | --debug-hide-node=HISM_ | 3744 | 21.09 | 957 | 624,180 | -0.33 |
+| s9_ggpu2_hNiaFog | --debug-hide-node=Niagara --debug-hide-shader=M_Groundfog,M_Firegroundfog | 165 | 20.38 | 1324 | 728,598 | -1.04 |
+| s9_ggpu2_hBPbatch | --debug-hide-node=BP_Groundfog,Batch_,StaticMeshActor | 1279 | 17.99 | 756 | 545,049 | -3.43 |
+| s9_ggpu2_hBPgf | --debug-hide-node=BP_Groundfog | 28 | 21.34 | 1346 | 747,836 | -0.08 |
+| s9_ggpu2_hBatch | --debug-hide-node=Batch_ | 70 | 21.07 | 1310 | 730,898 | -0.35 |
+| s9_ggpu2_hSMA | --debug-hide-node=StaticMeshActor | 1247 | 18.03 | 774 | 547,005 | -3.39 |
+
+Reading: the -5.2 ms transparent-heuristic saving is mostly **StaticMeshActor* nodes (-3.4 ms, 1247 inst, ~550 dc, ~200k
+tris)** - the non-instanced static mesh components (almost all of them, not only the 59 flagged transparent by the
+heuristic). Niagara sprites + groundfog shaders -1.0 ms; HISM instanced meshes only -0.3 ms (hiding all 3744);
+Batch_ -0.35; BP_Groundfog meshes 0. Sum roughly = the -5.2 ms set. Next: which shader families do the StaticMeshActor
+nodes use (in-place `--override-shader=` runs) and why do they cost so much (draw calls? alpha? shading?).
