@@ -27,6 +27,8 @@ Godot owns no game state. (The older standalone port is the "Godot remake" = rep
 | Dynamic actors in hybrid app | broken by strip | `bridge_bound=0`: need a snapshot-fed registry |
 
 ## Next (user-approved order 2026-12-18; full roadmap in `reference/PLAN_BRANCH_B.md`)
+0. **G-GPU (inserted, advisor 9, right after B2 / parallel with C)**: Godot standalone at sp100 + foveation 2 on
+   Potboy Valley with pass breakdown (sp25 is already 10.8-11.1 ms GPU of 13.9).
 1. **Phase B - VR-mode path first**: B1 why the VR process boots to `MainMenu` and how to reach the checkpoint world;
    B2 UE's VR path with no real RHI (or zero render cost); B3 XR feedback loop live on Quest; B4 input drives gameplay;
    B5 frame-loop contract (`XR_FB_space_warp` off, layer pose == rendered pose, 72 fps numbers).

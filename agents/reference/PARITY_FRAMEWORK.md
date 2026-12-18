@@ -62,11 +62,18 @@ not only inside the whole frame.
   linear output (disable tonemap / use a raw viewport); exe: the probe actor + material spawned into the UE world by
   the exporter module (reflection: `StaticLoadObject` + `SpawnActor` / a test map) with the same camera and light rig,
   viewmode/full shading as required; `r.PostProcess` off or a linear output where possible.
-- **Metric**: linear RGB difference per probe pixel: delta-E2000 (or max-channel rel err), reported as mean / p95 / max
-  per probe; plus feature-specific analytic checks where the model is known (Lambert NdotL curve, GGX roughness lobe
-  shape, Fresnel, fog exp-falloff): fit the measured curve and compare the parameters (e.g. lobe peak, half-width),
-  with tolerance. Target: mean dE <= 2, p95 <= 4, no cluster > 8 (calibrate on the first probe; write the number
-  down and keep it).
+- **Two tiers (advisor 9)**: (1) offline shader-pair probe: both shaders over a fixed synthetic input grid (view,
+  light vectors, roughness in [0.05..1], metallic in {0,1}, base colour, real captured uniform buffers) and a diff of
+  the linear outputs; (2) in-scene GBuffer channel diff on the same `.tmwsnap` frame: UE GBufferA/B/C vs Godot's
+  unshaded albedo / normal / roughness debug buffers.
+- **Tolerances (advisor 9, calibrate on the first probe and record)**: normals <= 1.0 deg p95 / <= 2.5 deg p99; linear
+  BaseColor and Roughness MAE <= 0.005, p99 <= 0.02; pre-tonemap HDR lighting SMAPE <= 3-5 % or log-luminance MAE
+  <= 0.03 (no raw abs error on HDR fire/highlights); post-tonemap sRGB FLIP mean <= 0.03-0.05. Plus feature-specific
+  analytic checks where the model is known (Lambert NdotL curve, GGX roughness lobe, Fresnel, fog exp falloff): fit
+  the measured curve and compare the parameters.
+- Lean until Phase B/C pass (advisor 9): start with L0/L1 and RenderDoc buffer extraction (the offline SPIR-V pair
+  probe can reuse the cooked UE SPIR-V already dumped by tmw-hooks); no elaborate synthetic shader pipeline before
+  the VR loop and Gate G2 clear.
 - **Coverage list**: every shader file and lighting/fog/post branch gets a probe row: forward lighting (opaque,
   translucent, two-sided), normal maps / tangents, specular/roughness, fog (height + exp), sky/atmosphere, decals,
   emissive, unlit, outline/hair if present in the game, post chain (tone map, bloom, vignette, blur, foveated shading
@@ -90,16 +97,20 @@ All L3 captures are at fixed cameras (a list of named camera poses per checkpoin
 - **R-lod**: one mesh asset (or a scene strip) rendered from the same camera at a distance sweep (e.g. 5/10/20/40/80 m):
   per distance the exe's chosen LOD index and triangle count (exporter reads the component's forced LOD), Godot's
   `ue_lod.gd` choice and triangle count must be equal; R-geo tile SSIM at each distance; the transition distance is
-  reported for both and must match within one step.
+  reported for both and must match within one step. Advisor 9 additions: distances bracketing each LOD transition
+  (near, mid, far, +-10 % around the transition), binary silhouette mask XOR %, screen-space triangle area
+  distribution, per-draw triangle counts. Exe side: GBufferC + SceneDepth (or EngineShowFlags unlit, no fog/post/FX)
+  vs Godot `DEBUG_DRAW_UNSHADED`.
 - **R-vfx (one FX system at a time)**: the FX alone on a black or flat background, everything else hidden
   (`R-geo`-style hide of all other actors; Godot: hide all but the FX entity), same camera, world paused at named ages
-  (e.g. 0.1 / 0.3 / 0.6 / 1.0 s after Activate, or age fractions of the system lifetime; the exporter hooks
-  Activate/ResetSystem or exports age; pause through feedback PAUSE / world dilation). Non-deterministic systems: run
-  N captures (suggest 12-20 seeds) and compare distributions, not pixels: coverage mask IoU between time-aligned
-  captures with a band, colour histogram distance (per channel), centroid and bbox of the coverage, radial luminance
-  profile in 8 rings, active-particle count if exported. Deterministic systems (ribbons, fixed-seed): per-pixel dE as
-  L2. Inputs are the ones the game uses (same activation parameters / same MID params from the snapshot), or the FX
-  rendered in a normal scene with the snapshot state.
+  (fixed DeltaSeconds in the Tick hook, ages e.g. 0.25 / 1.0 / 3.0 s; non-VFX hidden via EngineShowFlags; background
+  solid black for additive/emissive fire/sparks, 0.18 mid-grey for alpha smoke/dust). Non-deterministic systems: run
+  N = 5-10 captures/seeds and compare distributions, not pixels: Gaussian-blurred silhouette IoU (mask > 0.02), 2D
+  spatial moments (centroid drift % of bbox, bbox aspect/size ratio), photometric parity (integrated linear energy,
+  colour histogram Wasserstein/Bhattacharyya over masked pixels, energy-vs-age curve over the lifetime), radial
+  luminance profile in 8 rings, active-particle count if exported. Deterministic systems (ribbons, fixed-seed):
+  per-pixel dE as L2. Inputs are the ones the game uses (same activation parameters / same MID params from the
+  snapshot), or the FX rendered in a normal scene with the snapshot state.
 - **R-post (post effects alone, e.g. the vignette blur)**: the effect captured as in the game with everything else
   removed: feed a known flat/checker input through the post chain with the game's parameters (Godot viewport with a
   constant-colour backdrop and no geometry; exe: hide all geometry + sky, or viewmode with post only), compare the
@@ -107,11 +118,19 @@ All L3 captures are at fixed cameras (a list of named camera poses per checkpoin
   fit the falloff and report max deviation; plus per-pixel dE on the flat input. Blink/eyelid and other full-screen
   effects the same way (on/off states).
 
-Exe-side mechanisms to validate first (marked as probes, not assumed): `GEngine->Exec(World, L"viewmode ...")` from
-the injected module; ShowFlag / post-process override via reflected properties; actor hiding via `SetActorHiddenInGame`
-on all actors but the probe; spawning probe actors/materials. If a console command is unavailable in the shipping
-build, the fallback is to patch the view's flags/PP settings in memory (same reflection) — verify with one probe run
-on the PC (`scripts/pc/isolated_capture.py` to be written).
+Exe-side mechanisms (advisor 9 + repo check): `GEngine->Exec("viewmode unlit")` / cheat `r.*` cvars are compiled
+OUT of UE 5.3 shipping builds, so do not rely on them. Use instead:
+- **RenderDoc pass / GBuffer extraction (PC, normal renderer, zero game mutation, preferred)**: GBufferC (BaseColor) +
+  GBufferA (normals) + GBufferB (metallic/roughness) + SceneDepth straight out of the BasePass; lighting-only by
+  clearing GBufferC to 0.5 linear in replay (or `SceneColor_PrePost / max(BaseColor, 0.05)` for non-metallic diffuse);
+  post passes (MI_Eyelids, PP_VignetteBlur5_Spiral_Inst, tonemap) replayed with synthetic inputs (flat 0.5 linear ->
+  vignette radial luminance profile + grading; 16x16 checkerboard / impulse grid -> PSF / blur kernel); the same
+  synthetic inputs go through Godot's post pass.
+- **In-process `UGameViewportClient::EngineShowFlags` bitfield** (exists in memory in shipping builds): toggle
+  Lighting, PostProcessing, Fog, Bloom, Particles, Translucency, Shadows, AntiAliasing from the injected module for
+  live stripped captures; actor hiding via `SetActorHiddenInGame`.
+- Fixed time/age for VFX: step a fixed `DeltaSeconds` in the Tick hook (or `WorldSettings::TimeDilation`), trigger
+  `ResetSystem/Activate(true)`, evaluate at named ages (0.25 / 1.0 / 3.0 s).
 
 ## 5. L4 full frame (aggregate gate only)
 

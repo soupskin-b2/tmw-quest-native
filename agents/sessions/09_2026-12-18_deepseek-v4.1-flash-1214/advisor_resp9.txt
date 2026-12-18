@@ -1,0 +1,181 @@
+Gemini said
+
+The overall sequence (B → C → A, with P running alongside) is sound—with one critical missing measurement: sp100 GPU cost in Godot is deferred to the end of Phase A, even though sp25 already costs 10.8–11.1 ms GPU. Pull a 15-minute sp100 + Foveation-2 probe forward into Phase B/C so you don't spend weeks solving CPU/VR only to discover an unbudgeted GPU wall late.
+
+1. Roadmap Critique & Hard Gates
+
+Reorder/insert one check immediately: Run Godot standalone at sp100 + Foveation level 2 on Potboy Valley right after B2 (or in parallel with C). At sp25 (1/16th pixels), GPU App is already 10.8 ms against a 13.9 ms budget—before skeletal skinning, MIDs, decals, VFX, and a ~9–10× pixel increase (even after Foveation 2 saves ~35–45% shading). Know the real sp100 GPU ms now.
+
+Measure Phase C in VR mode (once B2 works), not flat-only: BP_PlayerVR ticks hand rigs, XR polling, and interaction rays that BP_PlayerFS does not. Keep flat-mode numbers only as a baseline delta.
+
+Keep Phase P lean until B + C pass: Start with L0/L1 numeric diffs and RenderDoc buffer extraction (L3) on PC. Do not build an elaborate synthetic shader-probe pipeline until the Quest VR runtime loop and Gate G2 clear.
+
+Missing from Phase A / D: Headset remove/sleep (XR_SESSION_STATE_STOPPING/LOSS_PENDING) pause handling, and packaging/lifecycle (how Amphora + Godot launch, bind, and recover from crashes without adb).
+
+Recommended Hard Gates (Stop Conditions)
+Phase	Gate / Acceptance Bar	Stop / Pivot Condition
+Phase B (VR)	BP_PlayerVR boots into gameplay, renders at 0 UE GPU cost, Quest OpenXR poses/buttons/haptics drive UE live, 10-min soak with 0 disconnects, XR_FB_space_warp disabled.	If real D3D11 VR duplicates >500 MB VRAM and cannot be stubbed cleanly, build the null-D3D11 shim before continuing to Phase A.
+Phase C (G2)	Exporter ≤ 2.0 ms on Quest; UE GameThread alone (exporter OFF, unthrottled, cpuLevel 6) ≤ 10.0 ms (≤ 12.0 ms combined → fits 72 Hz).	If UE GT alone > 12.5 ms at cpuLevel 6 (not cgroup-throttled) → G2 fails, immediately start Branch C native replacements (or get user sign-off on 36 Hz UE / 72 Hz Godot).
+Inserted GPU Gate	Godot sp100 + Foveation 2 on Potboy Valley measured with pass breakdown.	If GPU > 16–18 ms with no credible lossless + user-approved lossy path to ≤ 12.5 ms, escalate to user before Phase A polish.
+Phase A + P	All state sections wired; keyframe hitch < 30 ms (or masked during load fade); MemAvailable ≥ 600 MB (0 ZRAM thrash); L1–L4 parity gates green across all 4 checkpoints; 72 Hz sustained.	Any unclosed L1–L3 numeric discrepancy either gets fixed or receives an explicit logged user sign-off card.
+2. Phase B Specifics (VR Mode)
+2a. Why VR Boots MainMenu While Flat Resumes Potboy_Valley
+
+In Session 06, flat mode resumed the checkpoint because you appended GameDefaultMap=/Game/Levels/TMW_TheSpark_Persistent... to Engine.ini alongside patched Slot01.sav. Check two things in 5 minutes:
+
+Launch path discrepancy: You noted VR runs the exe directly with -dx11 -vr rather than through tmw_launch.exe / the flat script—verify that the VR launch actually pushed the same Engine.ini (GameDefaultMap) and Slot01.sav into the exact same Wine prefix path.
+
+VR-only boot redirect: Grep the 301 AngelScript files and gameplay_bps for IsHeadMountedDisplayEnabled, OpenLevel, and MainMenu—VR titles frequently force an HMD calibration/comfort/title flow on GameInstance::Init or BeginPlay when an HMD is detected.
+
+How to enter gameplay (authentic vs dev):
+
+For shipping & B3/B4 validation: Drive the real MainMenu via tmwxr OpenXR actions (controller aim ray + trigger on the 3D menu widget, or thumbstick + A/select). Bypassing the menu via GameDefaultMap or Exec("open ...") risks skipping VR height/seated calibration, save-slot selection, UGameUserSettings VR comfort flags, and GameInstance progression/achievement state.
+
+For automated regression benchmarks only: Keep GameDefaultMap + Slot01.sav as a dev fast-path once you confirm why VR skipped it.
+
+2b. Zero-Render-Cost UE VR Path (Viability & < 1-Hour Probe)
+
+UE 5.3's OpenXRHMD will NOT work with -nullrhi out of the box. FOpenXRHMDModule::CreateGraphicsBinding() checks GDynamicRHI->GetInterfaceType() for D3D11/D3D12/Vulkan/OpenGL, fails on Null, and aborts session creation (UE 5.3 has no XR_MND_headless path); even if patched past creation, AllocateRenderTargetTexture invokes native D3D11/Vulkan texture interop.
+
+Recommended order of robustness (start with Option 1, then Option 2 if VRAM hurts):
+
+Test first (< 30 min probe): Real -dx11 -vr + tmwxr (TMWXR_RES=64x64) + FViewport::bIsGameRenderingEnabled = 0 + UWorld::UpdateLevelStreaming() + r.PSOPrecaching=0; r.ShaderPipelineCache.Enabled=0; fx.Niagara.Batcher.TickFlush.Mode=2.
+
+Why this is so strong: OpenXRHMD gets a genuine D3D11 graphics binding with zero OpenXR patches, FSlateRHIRenderer stays alive (meaning UMG CachedGeometry and VR menu input should work!), and bIsGameRenderingEnabled = 0 skips UGameViewportClient::Draw and FDeferredShadingSceneRenderer completely (zero scene GPU/RenderThread cost).
+
+Two things the 30-min probe checks:
+
+Does FOpenXRHMD::OnStartGameFrame still call xrPollEvent / xrSyncActions / xrLocateSpace every tick when Present never runs? (If OnStartGameFrame waits on a render-thread xrEndFrame fence from Present, you'll see a deadlock immediately—fixable by calling PresentBridge no-op or unblocking xrWaitFrame inside tmwxr.dll, which you control.)
+
+How much Quest VRAM/PSS does real DXVK allocate from UE PostLoad texture/VB uploads (r.Streaming.PoolSize=16, r.TextureStreaming=1)?
+
+Production zero-VRAM upgrade (if Probe 1 DXVK VRAM > ~250 MB): Null-D3D11 mode in your custom DXVK (or lightweight stub d3d11.dll) + bIsGameRenderingEnabled = 0.
+
+Since you already build and deploy custom DXVK (work/dxvk)
+, adding a TMW_NULL_DEVICE=1 path that returns dummy ID3D11Texture2D/ID3D11Buffer handles without allocating Vulkan memory or compiling SPIR-V gives you 0 MB UE VRAM, 0 Turnip load, full OpenXRHMD compatibility, and zero -nullrhi split-brain bugs.
+
+TOOLS.md
+
+Avoid patching OpenXRHMD onto -nullrhi (fragile across symbol-less RVAs) and do not ship TMWXR_RES=320x336 (still runs full UE RenderThread + Turnip geometry/compute + DXVK VRAM).
+
+2c. Horizon OS Process Ordering & Priority (Godot Foreground + UE tmwxr Background)
+
+Because tmwxr.dll is a private headless runtime inside Wine and never touches Meta's OpenXR runtime, there is no OpenXR session conflict. The real issues are Android 14 process lifecycle and TCP startup order:
+
+Background cgroup throttling & App Freezer: When Godot enters VR foreground, Android 14 demotes unbound background Amphora into background/restricted cpusets (little cores) and can freeze its threads after 10–60 s—which also risks LMK kills (oom_score_adj ~700–900 when free RAM is only 470 MB). Fix: Expose a lightweight Android Service in Amphora and have foreground Godot bind it with Context.BIND_AUTO_CREATE | Context.BIND_IMPORTANT.
+
+Why app-after-UE TCP connect hung: Make either side resilient to start order—best is Godot listening on 127.0.0.1 (SO_REUSEADDR, TCP_NODELAY) and tmw_export.dll reconnecting asynchronously every 250 ms (never blocking GameThread on connect()), or vice-versa with non-blocking retries. Verify the Amphora launch script isn't suspending the Wine activity when Godot takes foreground focus.
+
+3. Phase C / Gate G2 (UE GameThread Under FEX)
+Exact Quest Measurement Protocol
+
+Run Potboy Valley (prefer VR mode after B2; flat mode is acceptable only for an initial read) with FEX_PROFILESTATS=0 (your note says it is currently ON—turn it off for clean timings), 45 s warm-up, 20 s fexprof.sh capture, interleaved:
+
+UE alone, exporter OFF (CPULEVEL=4 and CPULEVEL=6): gives true UE gameplay GT floor (ms/tick = (1000 / actual_tick_hz) * GT_busy * (1 - wait_share)—do not multiply by 13.9 ms when tick rate is 25 Hz).
+
+UE alone, exporter ON (lossless): separates exact exporter cost from game code.
+
+UE + Godot foreground (sp25): record /proc/<ue_pid>/cgroup, oom_score_adj, per-core scaling_cur_freq, and GT ms delta vs standalone to separate real CPU contention from Android background throttling.
+
+Compute the FEX expansion table from PLAN.md: samples × (host_bytes / guest_bytes) per exe RVA via fexprof.py + exe_names.py
+, and split TheMidnightWalk.exe vs tmw_export.dll vs Wine syscalls (VirtualQuery, RtlVirtualUnwind, getrusage/sched_yield).   
+PLAN.md
++ 1
+
+Realistic Floor, G2 Verdict, & Highest-ROI Branch C Order
+
+Menu GT was 6.8 ms real work (RESULTS.md)
+; with 6.5× more components, 50 skinned meshes, AI, and AngelScript at Potboy Valley, expect ~12–22 ms unoptimized UE GT alone under FEX.   
+RESULTS.md
+
+Call G2 FAILED if UE GT alone (exporter OFF, unthrottled, cpuLevel 6) > 12.5 ms.
+
+Branch C priority order (highest guaranteed ROI first):
+
+Fix your own exporter first (12–13.5 ms → ≤ 1.5 ms): 12 ms for walking 4,163 components means your exporter is burning almost an entire 72 Hz frame by itself. Profile tmw_export.dll directly—eliminate per-read VirtualQuery/range-table checks during GameThread walks (the VEH guard already protects rare unmapped reads; check only once per object/chunk), drop per-frame FName/string formatting, and build the exporter hot walker as an ARM64EC native DLL so FEX doesn't JIT your own C++ code.
+
+Kill UE idle/limiter spins: Replace exe 0xb5c250 (TaskGraph worker pause spin) and UpdateTimeAndHandleMaxTickRate's SwitchToThread spin with real waits
+—frees fast cores and thermal budget for both UE and Godot with zero behaviour change.   
+RESULTS.md
++ 1
+
+Top FEX-expanded game hotspot from fexprof: Likely the AngelScript VM (exe 0x39c3a70), which translates poorly under JIT and already has a native C++ implementation in the remake repo
+—confirm in fexprof before building the ARM64EC hook rather than assuming.   
+PLAN.md
+
+4. Parity Framework v0.2 (Isolation)
+4a. Reference Passes From the Shipped Exe (PC Normal Renderer)
+
+Do not rely on GEngine->Exec("viewmode unlit") / show ... / cheat r.* cvars. In UE 5.3 UE_BUILD_SHIPPING, viewmode, show, and ECVF_Cheat cvars are compiled out. Use two shipping-safe methods instead:
+
+RenderDoc pass/GBuffer extraction (Best—zero game mutation, aligns with DIRECTION.md): Capture one frame on PC via RenderDoc
+.   
+DIRECTION.md
+
+Geometry + textures only (unlit): Read GBufferC (BaseColor) + GBufferA (world normals) + GBufferB (metallic/roughness) + SceneDepth straight out of the BasePass. (If forward-shaded, dump or override the base-pass output in RenderDoc replay using your tmw-hooks SPIR-V replacement.)
+
+Lighting only: Replay the RenderDoc capture with GBufferC cleared to constant 0.5 linear before the lighting pass (or compute SceneColor_PrePost / max(BaseColor, 0.05) on non-metallic diffuse pixels for a zero-replay check).
+
+In-process UGameViewportClient::EngineShowFlags bitfield toggle: Even in shipping builds, EngineShowFlags exists in memory on UGameViewportClient (Lighting, PostProcessing, Fog, Bloom, Particles, Translucency, Shadows, AntiAliasing). Flipping those bits from tmw_export.dll gives live stripped renders without console commands.
+
+4b. Shader Numeric Checks
+
+Run a two-tier numeric check:
+
+Offline shader-pair probe (exact & deterministic): You already dump cooked UE SPIR-V via tmw-hooks
+. Drive both UE's captured shader (replayed in RenderDoc / headless Vulkan) and Godot's converted shader over a fixed synthetic input grid (N·V, N·L, roughness ∈ [0.05..1], metallic ∈ {0,1}, baseColor, plus real captured uniform buffers from a draw) and diff linear outputs per pixel.   
+DIRECTION.md
++ 1
+
+In-scene GBuffer channel diff: On the same .tmwsnap frame, compare UE's GBufferA/B/C against Godot's unshaded albedo/normal/roughness debug buffers.
+
+Recommended tolerances: Normals ≤ 1.0° p95 / ≤ 2.5° p99; linear BaseColor & Roughness MAE ≤ 0.005, p99 ≤ 0.02; pre-tonemap HDR lighting SMAPE ≤ 3–5% or log-luminance MAE ≤ 0.03 (avoid raw abs error on HDR fire/highlights); post-tonemap sRGB FLIP mean ≤ 0.03–0.05.
+
+4c. Isolated Non-Deterministic VFX Comparisons
+
+Fixing time/age in UE: Step fixed DeltaSeconds in your UGameEngine::Tick hook (or set UWorldSettings::TimeDilation) and trigger ResetSystem/Activate(true) to capture exact ages (t = 0.25 s, 1.0 s, 3.0 s). Hide all non-VFX geometry via EngineShowFlags against solid black (additive/emissive fire/sparks) or 0.18 mid-grey (alpha smoke/dust).
+
+Metrics (averaged across N = 5–10 runs/seeds):
+
+Blurred silhouette IoU (Gaussian-blurred mask > 0.02 so wispy particle jitter doesn't fail strict pixel IoU).
+
+2D spatial moments: centroid drift (% of bbox) and bounding-box aspect/size ratio.
+
+Photometric parity: total integrated linear energy (sum of RGB luminance—immediately flags wrong brightness/density), colour histogram Wasserstein/Bhattacharyya distance over masked pixels, and energy-vs-age curve over [0..LifeTime].
+
+4d. LOD Comparisons
+
+Stripped scene: Compare UE GBufferC + SceneDepth (or EngineShowFlags unlit, no fog/post/FX) against Godot DEBUG_DRAW_UNSHADED at 3–5 fixed distances bracketing LOD transitions (near, mid, far, and ±10% around each transition distance).
+
+Metrics beyond tiled SSIM: per-entity active LOD index (PreviousLODLevel vs Godot LOD), exact transition distances, per-draw triangle count, binary silhouette mask XOR % (catches outline popping that SSIM misses), and screen-space triangle area distribution.
+
+4e. Post / Vignette Isolation
+
+Capture the active effect (MI_Eyelids, PP_VignetteBlur5_Spiral_Inst, tonemap) in RenderDoc on PC, then replay that exact post pass with a synthetic input texture:
+
+Flat mid-grey (0.5 linear) → isolates vignette falloff curve (measure radial luminance profile from center to corner) and colour grading/tint numerically.
+
+16×16 checkerboard or impulse grid → isolates spiral/radial blur kernel width (PSF) and distortion numerically.
+Run the identical synthetic inputs through Godot's post pass and diff directly.
+
+5. Unlisted Discrepancies Likely to Bite Before "Faithful VR"
+
+Hand / held-prop lag vs. head pose: User accepted "world is 1 UE tick behind live head pose"
+, which feels fine for static rooms, but player hands, match flame, and interaction laser are driven by UE transforms. At 24 Hz UE ticks (42 ms), hands will visibly rubber-band behind real controllers—another reason UE must approach 72 Hz (or explicitly evaluate hand-root late-latching with the user).   
+STATE_CONTRACT.md
+
+The eyelid blink mechanic (BPC_BlinkComponent, MI_Eyelids, PP_VignetteBlur5): Closing your eyes is core gameplay in The Midnight Walk (monsters, sound focus, blindness). If MI_Eyelids/vignette MIDs, blink input bindings, or the blink audio-muffle transition diverge, gameplay itself feels broken.
+
+VR stereo & eye-dependent shaders: Verify WorldToMeters scale, near clip plane (GNearClippingPlane ~1–3 cm in VR) so close-held matches don't clip, bOwnerNoSee / bOnlyOwnerSee (hiding the player's own head mesh from the camera), and per-eye vs center-eye billboard/fog-card facing (mismatched stereo billboards cause instant eye strain).
+
+Spatial audio listener rotation & Wine AAudio latency: With UGameViewportClient::Draw skipped, confirm FAudioDevice::SetListener tracks HMD yaw/pitch/roll (essential when closing your eyes to listen for monsters!) and measure Wine→AAudio delay (target ≤ 60–80 ms so footsteps and match strikes stay synced).
+
+Morph targets, WPO clocks, and mirrored meshes: Check for morph targets/blendshapes (claymation facial/body deformation) alongside bones; lock all shader WPO/wind/fire time uniforms to world_time_s (must freeze on TMW_FLAG_PAUSED
+); and handle negative-determinant transforms (mirrored props) cleanly during UE→Godot basis conversion so triangle winding and normals don't invert.   
+STATE_CONTRACT.md
+
+Sequencer camera handoffs & SceneCapture UI props: Verify BP_PlayerSequencePawn cutscenes (camera fades, tracking-origin moves/snap-turns) and 3D SceneCapture viewers (BP_ItemInvestigate, WBP_ItemCollection_Item, BP_DarknesCloudsSceneCapt) don't render blank quads or tilt the VR horizon.
+
+Headset sleep / pause & loading-screen transitions: Putting the Quest down suspends Godot's OpenXR session; UE must enter TMW_FLAG_PAUSED instead of running into hazards or breaking the TCP loop, and FDefaultGameMoviePlayer must not flip bIsGameRenderingEnabled back to 1 mid-load.
+
+Do you want to start with the exact 30-minute Probe 1 checklist for -dx11 -vr + bIsGameRenderingEnabled=0 (including checking FOpenXRHMD::OnStartGameFrame vs Present), or profile why tmw_export.dll takes 12 ms on Quest first?

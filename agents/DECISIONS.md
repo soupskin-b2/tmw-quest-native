@@ -90,6 +90,33 @@ L4 full frame (masked SSIM/FLIP, regression gate only); review cards for lossy i
 Exe-side isolation mechanism to validate first: `GEngine->Exec` viewmode / reflection PP or ShowFlag overrides from
 the injected module. Status: spec active, build started.
 
+**D-016 - Advisor 9 review adopted into the roadmap and the parity spec** (session 09) Gemini's 12-18 review
+(`sessions/09_*/advisor_resp9.txt`, advisory per D-009), kept where it survived checking against the repo/code:
+- Inserted gate G-GPU: measure Godot standalone at sp100 + foveation 2 on Potboy Valley right after B2 (sp25 is already
+  10.8-11.1 ms GPU of 13.9 before skinning/MIDs/VFX and ~9-10x pixels).
+- Phase B: probe 1 = real `-dx11 -vr` + tmwxr (`TMWXR_RES=64x64`) + `FViewport::bIsGameRenderingEnabled = 0` + PSO/
+  pipeline caches off + Niagara tick-flush cvar (UE 5.3 OpenXRHMD `CreateGraphicsBinding` requires a real RHI type, no
+  headless path -> do not patch it onto nullrhi); production fallback `TMW_NULL_DEVICE=1` in the custom DXVK; B1:
+  check Engine.ini/Slot01.sav in the same prefix + grep for HMD-only boot redirect, and drive the MainMenu through
+  tmwxr actions for the authentic route; B6: BIND_IMPORTANT service binding against Android 14 background cgroup /
+  App Freezer, headset sleep -> `TMW_FLAG_PAUSED`, movie player flag, crash recovery without adb; TCP order-independent
+  reconnect.
+- Phase C: measure in VR mode once B2 works; `FEX_PROFILESTATS=0`; warm-up + interleaved exporter-off/on/with-Godot;
+  G2 failed if UE GT alone (exporter off, unthrottled, cpuLevel 6) > 12.5 ms; Branch C order: exporter, idle/limiter
+  spins (0xb5c250, SwitchToThread), then the top FEX-expanded hotspot (likely AngelScript VM 0x39c3a70).
+- Parity: `GEngine->Exec("viewmode ...")` and cheat cvars are compiled out of UE 5.3 shipping -> use RenderDoc GBuffer/
+  pass extraction + in-process `UGameViewportClient::EngineShowFlags` toggles; shader checks = offline SPIR-V pair
+  probes + GBuffer channel diff with tolerances (normals 1 deg p95, base colour/roughness MAE 0.005, HDR lighting
+  SMAPE 3-5 %, post FLIP mean <= 0.03-0.05); VFX = fixed DeltaSeconds + blurred silhouette IoU, moments, integrated
+  energy, histogram distance, energy-vs-age; LOD = transitions +-10 %, LOD index, triangle counts, silhouette XOR,
+  screen-space area distribution; post/vignette = RenderDoc replay with flat/checker synthetic inputs; keep the
+  elaborate probes lean until B+C pass.
+- Added discrepancies (A10 + table): hand/held-prop lag at 24-25 Hz state, eyelid blink mechanic as core gameplay,
+  VR stereo specifics (WorldToMeters, near clip, bOwnerNoSee, per-eye billboards), morph targets / WPO clocks /
+  mirrored transforms, sequencer camera handoffs + SceneCapture viewers, audio listener rotation + AAudio latency.
+Rejected/not adopted: none outright; the "exporter hot loop <= 1.5 ms" target is kept as the aspirational exporter
+goal in phase C (the 0.2-0.5 ms estimate still ignores FEX; PC lossless is 4.2 ms).
+
 ## Retractions (kept so nobody repeats them)
 - R-1 "Memory wall: app + UE do not fit in RAM": wrong. UE is ~0.93 GB PSS; the earlier 2.9 GB was a system delta.
 - R-2 "State stream stalls after 13-20 s": wrong. The last frame coincides with UE being stopped; UE boots in ~80 s.

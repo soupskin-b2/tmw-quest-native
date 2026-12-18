@@ -92,6 +92,21 @@ card; every discrepancy in the table below is closed by a numeric check or an ex
 <= ~11 ms at an acceptable cpuLevel on Quest): UNASSESSED -> phase C decides. Branch C (CPU fit, `sessions/03_*/PLAN.md`
 section 4) is the fallback when G2 fails.
 
+**Hard gates / stop conditions** (advisor 9 review, adopted; D-016):
+- **G-GPU (inserted right after B2, or in parallel with C)**: Godot standalone at `sp100` + foveation level 2 on
+  Potboy Valley, with pass breakdown. sp25 already costs 10.8-11.1 ms GPU against 13.9 ms before skinning, MIDs,
+  decals, VFX and ~9-10x the pixels. Stop: if sp100 GPU > 16-18 ms with no credible lossless + user-approved lossy
+  path to <= 12.5 ms, escalate to the user before Phase A polish.
+- **Phase B gate**: BP_PlayerVR boots into gameplay, ~0 UE GPU cost, Quest OpenXR poses/buttons/haptics drive UE live,
+  10-min soak with 0 disconnects, `XR_FB_space_warp` disabled. Stop: if real D3D11 VR duplicates > 500 MB VRAM and
+  cannot be stubbed cleanly, build the null-D3D11 shim (B2 fallback) before continuing.
+- **Phase C gate (G2)**: exporter <= 2.0 ms on Quest; UE GameThread alone (exporter OFF, unthrottled, cpuLevel 6)
+  <= 10.0 ms (<= 12.0 ms combined -> fits 72 Hz). Stop: UE GT alone > 12.5 ms at cpuLevel 6 and not cgroup-throttled
+  -> G2 fails: start Branch C native replacements, or ask the user to accept 36 Hz UE / 72 Hz Godot.
+- **Phase A + P gate**: all state sections wired; keyframe hitch < 30 ms (or masked during the load fade); MemAvailable
+  >= 600 MB (no ZRAM thrash); L1-L4 parity green across 4 checkpoints; 72 Hz sustained. Any unclosed L1-L3 numeric
+  discrepancy is either fixed or gets an explicit user sign-off card.
+
 ### Phase B - VR-mode path live (first)
 The shipping form is VR mode: Godot owns the real OpenXR session; UE runs VR with our headless runtime tmwxr as its
 pose/action source. Flat mode (`-nohmd` + patched save + launcher patches) is only the test harness. Today: the UE VR
@@ -99,16 +114,41 @@ process boots into the `MainMenu` world and renders for real under Turnip, so wi
 XR feedback loop has never been verified live on the Quest. (VR-mode facts: `reference/TOOLS.md` "Hybrid (Branch B),
 Quest (B2)"; session 06 HANDOFF.)
 - **B1 MainMenu -> gameplay world in the VR process.** Why does VR boot MainMenu while flat (-nohmd) resumes the
-  checkpoint save? Routes: drive the menu with bridge input (tmwxr actions); Exec the map load / save-load flow through
-  the exporter's engine pointer; args/config. Acceptance: the VR process reaches the Potboy Valley gameplay world at
-  the save checkpoint and streams snapshots.
-- **B2 UE's VR path with no real RHI (or zero render cost).** Probe whether UE 5.3's XR session/swapchains work with
-  `-nullrhi` (patched nullrhi never calls `xrCreateSession` — find the gate); or tmwxr offers a null-RHI/dummy video
-  path; or an in-process patch skips UE's render submit in VR. `TMWXR_RES` stays a loop-test workaround only.
-  Acceptance: VR session active, UE GPU time ~0, GameThread unaffected by rendering.
+  checkpoint save? First checks (advisor 9): (a) did the VR launch push the same `Engine.ini` (`GameDefaultMap`) and
+  `Slot01.sav` into the same Wine prefix path as the flat path? (b) VR-only boot redirect: grep the game's scripts and
+  blueprints for `IsHeadMountedDisplayEnabled` / `OpenLevel` / `MainMenu` (VR titles often force an HMD
+  calibration/comfort/title flow). Route: for shipping and B3/B4 validation **drive the real MainMenu via tmwxr
+  OpenXR actions** (aim ray + trigger on the 3D widget, or thumbstick + A); bypassing the menu with
+  `GameDefaultMap`/`Exec("open")` risks skipping VR height/seated calibration, save-slot selection, VR comfort flags
+  and progression state - keep that as a dev fast-path for benchmarks only. Acceptance: the VR process reaches the
+  Potboy Valley gameplay world at the save checkpoint and streams snapshots.
+- **B2 UE's VR path with zero render cost.** Advisor 9: UE 5.3's OpenXRHMD does NOT work with `-nullrhi` out of the
+  box (`FOpenXRHMDModule::CreateGraphicsBinding` checks `GDynamicRHI->GetInterfaceType()` for D3D11/D3D12/Vulkan/GL
+  and fails on Null; no `XR_MND_headless` path) - do not patch OpenXRHMD onto nullrhi. Probe 1 (< 30 min): real
+  `-dx11 -vr` + tmwxr (`TMWXR_RES=64x64`) + `FViewport::bIsGameRenderingEnabled = 0` (the exporter already keeps this
+  0 in flat mode) + `UWorld::UpdateLevelStreaming()` + `r.PSOPrecaching=0`, `r.ShaderPipelineCache.Enabled=0`,
+  `fx.Niagara.Batcher.TickFlush.Mode=2`. It keeps a genuine D3D11 binding and the Slate RHI alive (UMG CachedGeometry
+  + VR menu input should work) while `bIsGameRenderingEnabled = 0` skips `UGameViewportClient::Draw` and
+  `FDeferredShadingSceneRenderer` (zero scene GPU / RenderThread cost). Probe checks: (i) does `FOpenXRHMD::
+  OnStartGameFrame` still poll events / sync actions / locate spaces when Present never runs (deadlock on a render
+  thread xrEndFrame fence -> PresentBridge no-op or unblocking xrWaitFrame inside tmwxr); (ii) DXVK VRAM/PSS from UE
+  PostLoad texture/VB uploads (`r.Streaming.PoolSize=16`, `r.TextureStreaming=1`). Production zero-VRAM upgrade if
+  Probe 1 DXVK VRAM > ~250 MB: `TMW_NULL_DEVICE=1` in the custom DXVK (dummy ID3D11Texture2D/ID3D11Buffer handles, no
+  Vulkan memory, no SPIR-V) + `bIsGameRenderingEnabled = 0`. `TMWXR_RES=320x336` is never shipped.
+  Acceptance: VR session active, UE GPU time ~0, GameThread unaffected by rendering, VRAM bounded.
 - **B3 Verify the XR feedback loop live on Quest**: live head pose in snapshots, tmwxr `xr bridge: attached ...
   tracking=7`, `xrLocateViews(bridge)` = Godot's XR pose, buttons/axes -> UE Enhanced Input actions, haptics ->
-  `SEC_HAPTICS` -> Godot pulse, vis ids -> LastRenderTime; launch order (app first, or fix app-after-UE TCP connect).
+  `SEC_HAPTICS` -> Godot pulse, vis ids -> LastRenderTime; launch order: make it order-independent (Godot listens on
+  127.0.0.1 with SO_REUSEADDR/TCP_NODELAY and tmw_export.dll reconnects asynchronously every 250 ms, never blocking
+  the GameThread on connect, or vice versa); verify the launch script does not suspend the Wine activity when Godot
+  takes foreground.
+- **B6 Process lifecycle (new, advisor 9)**: Android 14 demotes an unbound background Amphora into restricted cpusets
+  and can freeze its threads after 10-60 s with the Godot app foreground (LMK risk at 470 MB free RAM): expose a
+  lightweight Android Service in Amphora and have the foreground Godot app bind it with `BIND_AUTO_CREATE |
+  BIND_IMPORTANT`; check `/proc/<ue_pid>/cgroup` + `oom_score_adj` while Godot is foreground. Headset sleep/remove:
+  Godot's OpenXR session suspends -> UE must enter `TMW_FLAG_PAUSED` instead of running into hazards or breaking the
+  TCP loop; `FDefaultGameMoviePlayer` must not flip `bIsGameRenderingEnabled` back to 1 mid-load. Packaging: how
+  Amphora + Godot launch, bind and recover from a crash without adb.
 - **B4 Input drives gameplay**: walk / look / interact from the controllers inside the VR loop; UE streams levels as
   the player moves; save, pause and menu flows work.
 - **B5 Frame-loop contract**: `XR_FB_space_warp` disabled, layer pose == rendered pose, state rate and frame times
@@ -117,15 +157,23 @@ Acceptance: a person puts on the headset, starts the game in the proper order, s
 Godot in VR and plays it with the controllers while UE is the authority.
 
 ### Phase C - UE GameThread cost on Quest / Gate G2
-- `scripts/fexprof.sh <tag> [secs] [vr|headless]` + `python scripts/fexprof.py captures/fexprof/<tag>` and simpleperf
-  on the game thread: exporter off vs on, flat (and VR once B works), with and without the Godot app in foreground.
-- Check whether Horizon OS confines/throttles Amphora while the Godot app is foreground (`/proc/<pid>/cgroup`, cpufreq,
-  `top -H`); the earlier finding (session 06: state S, cpuset /top-app, oom_score_adj 1) was without the app running.
-- Split: game tick vs exporter (8-13.5 ms lossless / 8-10.5 ms cold 16; per-stage histogram via `TMW_STAGES=1`).
-  Cut the exporter's fixed per-tick parts; cold tier stays opt-in (user, 12-18).
-- Verdict on G2: if the game tick alone is > ~11 ms at an acceptable cpuLevel -> G2 fails -> Branch C: FEX settings
-  that do not change behaviour, cpuLevel trade-off, frame-limiter/worker spins, target-selection native replacements
-  (AngelScript VM, exe 0x39c3a70, first candidate; `native/` oracle-test pattern).
+- Run in **VR mode once B2 works** (BP_PlayerVR ticks hand rigs, XR polling and interaction rays that BP_PlayerFS
+  does not); flat-mode numbers only as a baseline delta.
+- Protocol (advisor 9): Potboy Valley, `FEX_PROFILESTATS=0` (FEX config currently has ProfileStats=1 - turn it off
+  for clean timings), 45 s warm-up, 20 s `scripts/fexprof.sh` capture, interleaved: (1) UE alone, exporter OFF at
+  cpuLevel 4 and 6 -> true gameplay GameThread floor (ms/tick from actual tick Hz x GT busy share, not 13.9 ms);
+  (2) UE alone, exporter ON lossless -> exact exporter cost; (3) UE + Godot foreground sp25 -> record
+  `/proc/<ue_pid>/cgroup`, `oom_score_adj`, per-core `scaling_cur_freq`, GT ms delta (real contention vs background
+  throttling). Compute the FEX expansion table (samples x host_bytes/guest_bytes per exe RVA via `fexprof.py` +
+  `exe_names.py`); split TheMidnightWalk.exe vs tmw_export.dll vs Wine syscalls.
+- Exporter share (8-13.5 ms lossless / 8-10.5 cold 16; per-stage via `TMW_STAGES=1`): if the exporter is still
+  > 2 ms, cut per-read range checks during walks (check once per object/chunk; the VEH guard covers rare unmapped
+  reads), drop per-frame string work; cold tier stays opt-in (user 12-18).
+- Verdict on G2 (advisor 9): FAILED if UE GT alone (exporter OFF, unthrottled, cpuLevel 6, not throttled) > 12.5 ms;
+  good if <= 10 ms alone / <= 12 ms combined. Then Branch C in ROI order: (1) exporter to <= 2 ms; (2) kill UE idle /
+  limiter spins (exe 0xb5c250 TaskGraph worker pause spin; `UpdateTimeAndHandleMaxTickRate`'s SwitchToThread spin ->
+  real waits, zero behaviour change); (3) top FEX-expanded hotspot from fexprof (likely the AngelScript VM, exe
+  0x39c3a70 - confirm first) as a native replacement with an oracle test (`native/` pattern).
 Acceptance: measured breakdown recorded; G2 verdict in DECISIONS; a realistic state-rate target (>= 36 Hz interim,
 72 Hz parity) derived from the numbers.
 
@@ -144,6 +192,16 @@ Acceptance: measured breakdown recorded; G2 verdict in DECISIONS; a realistic st
    driver share.
 8. Perf: sp100 re-test once CPU fits; state rate >= 36 Hz then towards 72 Hz; `_lf_update` 0.16 ms/frame.
 9. Main menu counters look too small (`h1_menu`), never visually checked (session 07 item 3.5).
+10. Advisor 9 additions to A: blink is core gameplay (BPC_BlinkComponent / `MI_Eyelids` / `PP_VignetteBlur5_Spiral`
+    - closing your eyes to listen for monsters; check the blink input binding and audio muffling too); VR stereo
+    specifics: `WorldToMeters` scale, near clip (`GNearClippingPlane` ~1-3 cm), `bOwnerNoSee`/`bOnlyOwnerSee` for the
+    player's own head, per-eye vs centre-eye billboard / fog-card facing (stereo mismatch = eye strain); morph
+    targets/blendshapes; lock shader WPO/wind/fire time to `world_time_s` (freeze on `TMW_FLAG_PAUSED`); mirrored
+    props (negative-determinant transforms: winding/normals after the basis conversion); sequencer camera handoffs
+    (`BP_PlayerSequencePawn`: fades, tracking-origin moves/snap-turns) and 3D SceneCapture viewers
+    (`BP_ItemInvestigate`, `WBP_ItemCollection_Item`, `BP_DarknesCloudsSceneCapt`); audio listener rotation under the
+    HMD + Wine->AAudio latency (<= 60-80 ms); hand/held-prop lag at 24-25 Hz state (42 ms rubber-band behind the live
+    controllers - another reason C matters; hand-root late-latching only with the user).
 
 ### Phase P - parity framework (parallel, starts now)
 `reference/PARITY_FRAMEWORK.md` v0.2: L0 self-consistency (done), L1 per-section numeric (T1 tape-to-tape, T2
@@ -172,3 +230,21 @@ cards for lossy changes. Build order in the doc; bulk chunks go to the swe-main 
 | occlusion culling off in `--hybrid` (lossy in cost only) | review card pending | frame diff (expected 0) |
 | half-res vignette blur, occ rays 1024, occ cap 1M | review cards pending | L3 R-post / numbers |
 | main menu counters look too small | A9 | screenshot check |
+| hands/held props rubber-band at 24-25 Hz state (42 ms) | C (state rate), late-latch only if user agrees | hand pose vs controller trace |
+| eyelid blink mechanic (BPC_BlinkComponent, MI_Eyelids, PP_VignetteBlur5), blink input, audio muffle | A6/A10, L3 R-post | R-post replay, play test |
+| VR stereo specifics: WorldToMeters, near clip, bOwnerNoSee, per-eye billboards | A10 | L3 per-eye capture |
+| morph targets, WPO/fire/wind clocks (freeze on PAUSE), mirrored transforms | A3/A10 | L1 + R-geo |
+| sequencer camera handoffs, SceneCapture viewers | A10 | L3 capture, play test |
+| audio listener rotation under HMD, Wine AAudio latency | A5/A10 | listen test + latency measure |
+| headset sleep/remove -> UE PAUSED, movie player flag mid-load | B6 | soak test with headset off |
+| Amphora background cgroup / App Freezer, launch + crash recovery without adb | B6 | cgroup check, soak |
+| GPU cost at sp100 + foveation 2 unknown | G-GPU (after B2) | pass breakdown probe |
+
+### Session 09 advisor review (Gemini, `sessions/09_*/advisor_resp9.txt`, advisory - adopted where checked)
+- Inserted the sp100 + foveation 2 GPU gate; Phase C measured in VR mode; Phase B probe = real -dx11 -vr + tmwxr
+  + `bIsGameRenderingEnabled = 0` (UE 5.3 OpenXR fails on -nullrhi); B6 lifecycle (BIND_IMPORTANT binding, sleep/pause,
+  TCP reconnect either order); G2 thresholds (fail > 12.5 ms GT alone at cpuLevel 6); Branch C order (exporter, spins,
+  AngelScript VM); parity isolation via RenderDoc GBuffer extraction + EngineShowFlags (GEngine->Exec viewmode is
+  compiled out in shipping), SPIR-V shader pair probes + GBuffer channel diff with tolerances, blurred-silhouette IoU
+  etc. for VFX, LOD/silhouette/area metrics, post replay with synthetic inputs; unlisted discrepancies added to A10
+  and the table. D-016.
