@@ -1,0 +1,176 @@
+app args: --hybrid --spot=0 --hide-companions --no-msaa --ue-screen-percentage=100 --xr-foveation=2 --override-shader=0d681e766388
+app up after 52 s
+=== sample 1 t=52s
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 1,162,834K (   78,938K cached pss + 1,083,896K available)
+ Used RAM: 6,585,292K (5,799,260K used pss +   213,052K ZRAM +   572,980K kernel)
+ Lost RAM:    49,060K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 400
+--- godot meminfo
+--- smaps (com.local.tmwhybrid)
+ 1402510  1402880     2788  [heap [anon:libc_malloc]]
+  142064   142068        0  /dev/kgsl-3d0
+   68933    69484        0  app:base.apk
+    9478    13916        0  /vendor/lib64/libllvm-qgl.so
+    6584    23016        0  /system/framework/framework.jar
+    6169     9068     4492  /system/framework/arm64/boot-framework.art
+    3364     3364        0  [anon:dalvik-main
+    3219     3260      404  [anon:.bss]
+    3120     5888        0  /apex/com.meta.xr/priv-app/VrDriver/VrDriver.apk
+    2964     5912        0  /memfd:jit-cache
+    2470     2664        0  app:base.vdex
+    2174     3112     3540  /system/framework/arm64/boot-framework-adservices.art
+    2033     3676        0  /vendor/lib64/hw/vulkan.adreno.so
+    1670     1748      432  [anon:dalvik-LinearAlloc]
+    1551     2328      472  /system/framework/arm64/boot.art
+    1428     3792       88  /system/lib64/libhwui.so
+     950     1964        0  /system_ext/lib64/libripcclient.oculus.so
+     702      836        0  /system_ext/lib64/vendor.oculus.hardware.sensors@1.0.so
+     675     3532        0  /apex/com.android.art/javalib/core-oj.jar
+     571     2300       44  /vendor/lib64/egl/libGLESv2_adreno.so
+--- totals
+Rss:             1758448 kB
+Pss:             1680362 kB
+Pss_Anon:        1430164 kB
+Pss_File:         246947 kB
+Pss_Shmem:          3249 kB
+Swap:              26368 kB
+SwapPss:           10020 kB
+  Native Heap  1402474  1402220       48      742  1402844  1377512  1365221    12306
+       Ashmem      252        0        0        0      996                           
+      Gfx dev   142064   142064        0        0   142068                           
+     .so mmap    25689     1812    14232      922    60352                           
+    .apk mmap    72437     2640    68252        0    76736                           
+   Other mmap       35        4        8        7      656                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  1946796  1946796        0        0  1946796                           
+      Unknown     4029     3860       48      121     4256                           
+           Java Heap:    11004                          20904
+         Native Heap:  1402220                        1402844
+                Code:    93884                         182664
+               Stack:     1648                           1668
+            Graphics:  2123564                        2123568
+       Private Other:     5844
+              System:    33306
+             Unknown:                                    8244
+           TOTAL PSS:  3671470            TOTAL RSS:  3739892       TOTAL SWAP PSS:    10015
+godot_adj=0
+--- amphora procs
+18267 [sh /data/local/tmp/probe_amph.sh ] Rss: 3540 kB Pss: 1092 kB Pss_Anon: 744 kB Pss_File: 347 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 
+=== sample 2 t=80s
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 1,286,707K (   84,051K cached pss + 1,202,656K available)
+ Used RAM: 6,566,604K (5,781,608K used pss +   213,004K ZRAM +   571,992K kernel)
+ Lost RAM:   131,674K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 400
+--- godot meminfo
+--- smaps (com.local.tmwhybrid)
+ 1400194  1400564     4264  [heap [anon:libc_malloc]]
+  142064   142068        0  /dev/kgsl-3d0
+   68980    69468        0  app:base.apk
+    9478    13916        0  /vendor/lib64/libllvm-qgl.so
+    7021     9920     3668  /system/framework/arm64/boot-framework.art
+    6584    23016        0  /system/framework/framework.jar
+    5726     6056      260  [anon:dalvik-zygote
+    3195     3236      428  [anon:.bss]
+    3181     6020        0  /apex/com.meta.xr/priv-app/VrDriver/VrDriver.apk
+    3052     6076        0  /memfd:jit-cache
+    2642     3580     3072  /system/framework/arm64/boot-framework-adservices.art
+    2470     2664        0  app:base.vdex
+    2033     3676        0  /vendor/lib64/hw/vulkan.adreno.so
+    1699     2480      320  /system/framework/arm64/boot.art
+    1662     1740      424  [anon:dalvik-LinearAlloc]
+    1422     3788       92  /system/lib64/libhwui.so
+    1372     1372        0  [anon:dalvik-main
+     938     1964        0  /system_ext/lib64/libripcclient.oculus.so
+     702      836        0  /system_ext/lib64/vendor.oculus.hardware.sensors@1.0.so
+     675     3532        0  /apex/com.android.art/javalib/core-oj.jar
+--- totals
+Rss:             1761996 kB
+Pss:             1683593 kB
+Pss_Anon:        1433133 kB
+Pss_File:         247122 kB
+Pss_Shmem:          3337 kB
+Swap:              20596 kB
+SwapPss:            9744 kB
+  Native Heap  1400166  1399912       48     2221  1400536  1376528  1366069    10458
+       Ashmem      252        0        0        0      996                           
+      Gfx dev   142064   142064        0        0   142068                           
+     .so mmap    25698     1804    14212      928    60544                           
+    .apk mmap    72545     2640    68236        0    76852                           
+   Other mmap       35        4        8        7      656                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  1946796  1946796        0        0  1946796                           
+      Unknown     4033     3840       72      145     4260                           
+           Java Heap:    10836                          26284
+         Native Heap:  1399912                        1400536
+                Code:    93852                         183136
+               Stack:     1556                           1580
+            Graphics:  2123564                        2123568
+       Private Other:    11392
+              System:    33294
+             Unknown:                                    8300
+           TOTAL PSS:  3674406            TOTAL RSS:  3743404       TOTAL SWAP PSS:     9742
+godot_adj=0
+--- amphora procs
+20757 [sh /data/local/tmp/probe_amph.sh ] Rss: 3564 kB Pss: 1087 kB Pss_Anon: 744 kB Pss_File: 342 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 
+=== sample 3 t=108s
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 1,273,294K (   83,782K cached pss + 1,189,512K available)
+ Used RAM: 6,571,876K (5,786,972K used pss +   213,004K ZRAM +   571,900K kernel)
+ Lost RAM:   128,053K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 400
+--- godot meminfo
+--- smaps (com.local.tmwhybrid)
+ 1400138  1400508     4264  [heap [anon:libc_malloc]]
+  142064   142068        0  /dev/kgsl-3d0
+   68980    69468        0  app:base.apk
+    9478    13916        0  /vendor/lib64/libllvm-qgl.so
+    7021     9920     3668  /system/framework/arm64/boot-framework.art
+    6542    23016        0  /system/framework/framework.jar
+    5726     6056      260  [anon:dalvik-zygote
+    3195     3236      428  [anon:.bss]
+    3181     6020        0  /apex/com.meta.xr/priv-app/VrDriver/VrDriver.apk
+    3052     6076        0  /memfd:jit-cache
+    2642     3580     3072  /system/framework/arm64/boot-framework-adservices.art
+    2470     2664        0  app:base.vdex
+    2033     3676        0  /vendor/lib64/hw/vulkan.adreno.so
+    1699     2480      320  /system/framework/arm64/boot.art
+    1662     1740      424  [anon:dalvik-LinearAlloc]
+    1422     3788       92  /system/lib64/libhwui.so
+    1152     1152        0  [anon:dalvik-main
+     938     1964        0  /system_ext/lib64/libripcclient.oculus.so
+     702      836        0  /system_ext/lib64/vendor.oculus.hardware.sensors@1.0.so
+     675     3532        0  /apex/com.android.art/javalib/core-oj.jar
+--- totals
+Rss:             1761656 kB
+Pss:             1683224 kB
+Pss_Anon:        1432793 kB
+Pss_File:         247093 kB
+Pss_Shmem:          3337 kB
+Swap:              20596 kB
+SwapPss:            9744 kB
+  Native Heap  1400158  1399904       48     2221  1400528  1376484  1365011    11480
+       Ashmem      252        0        0        0      996                           
+      Gfx dev   142064   142064        0        0   142068                           
+     .so mmap    25679     1804    14188      928    60544                           
+    .apk mmap    72545     2640    68236        0    76852                           
+   Other mmap       35        4        8        7      656                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  1946796  1946796        0        0  1946796                           
+      Unknown     4049     3840       88      145     4276                           
+           Java Heap:    10608                          26056
+         Native Heap:  1399904                        1400528
+                Code:    93756                         183136
+               Stack:     1556                           1580
+            Graphics:  2123564                        2123568
+       Private Other:    11400
+              System:    33329
+             Unknown:                                    8308
+           TOTAL PSS:  3674117            TOTAL RSS:  3743176       TOTAL SWAP PSS:     9742
+godot_adj=0
+--- amphora procs
+23023 [sh /data/local/tmp/probe_amph.sh ] Rss: 3624 kB Pss: 1082 kB Pss_Anon: 736 kB Pss_File: 345 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 

@@ -137,3 +137,26 @@ nodes use (in-place `--override-shader=` runs) and why do they cost so much (dra
 CAVEAT: the override loop only handles MeshInstance3D; MultiMeshInstance3D (HISM, 3744 nodes) surfaces are not overridden,
 so families that live mostly in HISM multimeshes (0d681e766388 = S_EdgyRockA etc.) are under-covered (16 surfaces only).
 Fix: extend the override to MultiMeshInstance3D (material_override) in the next APK build before trusting these two.
+
+## Probe 4 continued (in-place shader family overrides, APK 03:07 + 03:18; baseline 21.42 ms)
+| run | override | surfaces | App ms | delta |
+|---|---|---|---|---|
+| s9_ggpu2_ovr_0d6b | 0d681e766388 (MultiMesh now covered) | 1436 | 21.41 | 0.00 |
+| s9_ggpu2_ovr_cb | lwlwlwswlclclc (all generated "cb" families) | 3197 | 18.31 | **-3.11** |
+| s9_ggpu2_ovr_std | StandardMaterial3D (BaseMaterial3D) | 322 | 21.38 | -0.04 |
+| s9_ggpu2_ovr_all | .gdshader (ALL ShaderMaterial surfaces, post kept) | 5486 | 14.64 | **-6.78** |
+Also: s9_ggpu2_hSMA2 (--debug-hide-node=StaticMeshActor with TMW_DBG_NODEFAM): the -3.4 ms StaticMeshActor group
+(1247 inst) is fragmented over many small generated families: S_MossMolgrimCave 107, Ground_Green* 142, S_BlobRock 51,
+S_RedPaperRoad 49, S_Mushroom 46, S_grass 40, S_Tree_M 63, Stalactite 26, WhiteClayRock 26, WallBlueBook 25 ... (all
+"..._lw*.gdshader::tmw_cb_NN" generated materials, mostly LOD1..LOD5 meshes).
+
+Revised decomposition at sp100+fov2 (in-place numbers):
+| part | ms |
+|---|---|
+| floor (no geometry, no post) | 2.73 |
+| post (pp-bypass 2.3 incl VRS tonemap 1.0) | ~2.0 |
+| geometry fixed (748k tris, 1360 dc) | ~3.5 |
+| geometry raster unshaded at sp100 | ~4.3 |
+| material fragment shading (all -> flat: -6.78) | ~6.8: lwlwlwswlclclc families 3.1, m_double_normal_core 0.56, StandardMaterial3D 0.04, rest ~3.1 (other generated families, Niagara/decals/groundfog, Ground/TreeSway) |
+| fog / misc remaining | ~2.0 |
+| total | 21.4 |
