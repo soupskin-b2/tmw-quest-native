@@ -117,6 +117,22 @@ the injected module. Status: spec active, build started.
 Rejected/not adopted: none outright; the "exporter hot loop <= 1.5 ms" target is kept as the aspirational exporter
 goal in phase C (the 0.2-0.5 ms estimate still ignores FEX; PC lossless is 4.2 ms).
 
+**D-017 - User direction 2026-12-18 01:00 (via opencode): GPU workstream rules for the Quest 3 build** (session 09)
+Quest 3 is mechanically identical to PCVR-streamed; the render target is stable 72 Hz at 1680x1760/eye (sp100) with
+foveation level 2 and NO reprojection - non-negotiable. Max visual parity. Strict order: lossless first, then
+conservative lossy. Every lossy change must pass the parity harness (numeric/shader checks; frame SSIM only as a
+regression gate) and a noticeable one needs a review card for the user to accept (D-014: foveation 2 approved).
+No random knob tweaking - each change is a measured, named A/B. Optimise aggressively; use the swarm for bulk work
+(deterministic offline audits only; Quest sign-off stays with us). Cut the native app heap first (heap work already
+started: registry compact -173 MB, see GPU_BREAKDOWN.md). Known issue (not a blocker): VR stick-zero keeps the last
+velocity - game-side. Phase A polish does NOT block GPU work.
+Adopted under this rule in session 09 (each with an A/B and a quest-snap diff vs base + noise control): hfog
+mediump weight math with scaled depth (--tm-hfog-mp, -0.43 ms tonemap, 0 black px after the 1e-4 fp16-normal fix);
+hfog single nearest-depth texel in the edge branch (--tm-hfog-1tap, -0.17 ms tonemap, diff == run-to-run noise);
+earlier Android defaults: GDF off/vertex, RVT direct, light fp16, fast sphere spec, no sharpen, fast dither.
+Rejected on measurement: mediump material-section math (--mat-fp16, both declaration-only and with mediump ue_*
+helpers: no ms change, visible precision diff).
+
 ## Retractions (kept so nobody repeats them)
 - R-1 "Memory wall: app + UE do not fit in RAM": wrong. UE is ~0.93 GB PSS; the earlier 2.9 GB was a system delta.
 - R-2 "State stream stalls after 13-20 s": wrong. The last frame coincides with UE being stopped; UE boots in ~80 s.

@@ -284,3 +284,55 @@ saves 0.43), hfog fast bilinear sample 0.07, LUT 0.23, vb composite 0.24, vb pow
 - Pictures: .oak/tmp/temp9/vis/{montage,diff_base_vs_mp2_x8,diff_base_vs_mp3?,crop_mp2,crop_mp3}.png
   (crop box x 630-840, y 660-880, 3x zoom: base | variant | control diff x8 | variant diff x8).
 - App time unchanged by the fix: s9_snap_mp3 App 20.98 ms, fused tonemap 2.58 ms.
+
+## Session 09 (12-18 ~07:40-08:40): generated-material math, attribution, tonemap 1-tap
+
+All app-alone, sp100 + foveation 2, `--no-msaa`, Potboy Valley (spot 0), `h1_coexist.sh`, ggpu_sum App med ms unless
+noted. Baseline at the start of this stretch: App ~21.0 (20.98-21.03), Render Opaque + Transparent 19.98, TMW_after_vb
+(fused tonemap) 2.58, dc 1360, tris 747,864. Noise of a repeat base run: ~±0.15 ms App, ±0.05 tonemap.
+
+### Generated material section = 4.2 ms, of which textures only 0.70
+| run tag | flag | App med | Render Opaque+Transp | delta |
+|---|---|---:|---:|---:|
+| s9_f_striptex | --debug-strip-mat-tex (material-section texture() -> grey, math kept) | 20.31 | 19.26 | -0.70 |
+| s9_f_stripmat | --debug-strip-mat (whole translated material section removed; lighting/fog/indirect kept) | 16.82 | 15.34 | -4.2 |
+=> material-section MATH ~3.5 ms across all gen families; it is the biggest identified lump in the scene.
+
+Sub-parts tested and found ~free:
+| flag | what it removes | App med | note |
+|---|---|---:|---|
+| --no-rvt-height-skip | RVT-direct height gate: t25 height fetch, dFdx/dFdy x4, branch, textureGrad | 21.17 | ~0 |
+| --debug-strip-vs | vertex basis: ue_local_vf_basis(MODEL_MATRIX)^T -> mat3, drop sign(determinant) | 20.91 | ~-0.1 (vertex not the bottleneck) |
+| --mat-fp16 (declarations only) | mediump rf*/r2.. + vec4/float locals in the material section | 21.14 | no gain; quest-snap diff meanabs 1.077, >15 107,654 px vs control 0.296 / 14,687 |
+| --mat-fp16 (+ #define TMW_MAT_FP16: mediump ue_dmax/dmin/fmul/dsat helpers in ue_gen_common.gdshaderinc) | as above + helpers FP16 | 21.02 | no gain; diff meanabs 1.107, >15 98,845 px; snapshot differs from the first variant (meanabs 0.384) so the helpers did take effect |
+=> FP16/mediump is NOT the limiter of the material math on Adreno 740 (throughput or precision of the ALU path does
+not change the time). Both --mat-fp16 variants stay opt-in EXPERIMENT flags only, never default (lossy, no win).
+
+### Remaining "ovr_all" -6.78 ms attributed with in-place --override-shader (flat unshaded, post kept)
+| overridden | surfaces | App med | delta |
+|---|---:|---:|---:|
+| lwlwlwswlclclc (all gen families with that suffix) | 3197 | 18.31 (earlier run) | -3.11 |
+| m_double_normal_core | 159 | 20.86 (earlier run) | -0.56 |
+| other gen families (0f84e9c0e07a, 5cfb61471ccc, f422ac4def71, ... 17 ids) s9_f_ovr_gen2 | 1202 | 20.32 | -0.70 |
+| ue_niagara_sprite s9_f_ovr_spec (113 = niagara only; decal box/fog/landscape names did not match at tick 6) | 113 | 20.89 | -0.10 |
+| StandardMaterial3D | 322 | 21.38 (earlier run) | -0.04 |
+Sum ~4.5 of 6.78. Left ~2.3 ms sits in .gdshader surfaces the tick-6 override did not reach (M_Groundfog /
+M_Firegroundfog / M_BP_EasyFog_* / land_* / flame_halo): hiding them (`--debug-hide-shader=...` + Niagara nodes,
+hNiaFog earlier) gave -1.04. NB the --override-shader/--debug-hide pass runs once at _live_debug_ticks == 6, so
+nodes streamed in later are not covered.
+
+### Tonemap: single nearest-depth hfog texel in the bilateral edge branch (TMW_HFOG_1TAP)
+ue5_tonemap_hdr.glslfrag: in the slow (depth-discontinuity) branch, after the full-res depth fetch d_hi, pick the
+one of the 4 quarter-res hfog texels whose depth is closest to d_hi and texelFetch only that one (no 4-tap bilateral
+weights, no 3 extra RGBA16F fetches). d_hi stays the full-res depth so silhouettes keep native-res selection.
+- A/B (same session, interleaved): base s9_base_after App med 21.03, TMW_after_vb 2.59-2.63; candidate s9_tm_1tap
+  App med 20.84 (min 20.78), TMW_after_vb 2.40-2.44 => -0.19 ms App / -0.17 ms tonemap.
+- Parity (quest-snap left eye, sp100, frame ~45): base mp3 vs 1tap: mean 0.607 max-chan, px>15 8,526, px>30 1,036,
+  max 166, black px 0; run-to-run control base vs base2: mean 0.544, px>15 7,892, px>30 754. Same worst tile (280,400).
+  Visual crop vis/d_1tap_worstcrop.png: silhouette edge fog only, no block seams in the crop.
+- Shipped as Android default with opt-out --no-tm-hfog-1tap; verified default build (s9_tm_1tap_def): App med 20.87,
+  TMW_after_vb 2.37-2.43, 0 parse errors.
+- Also added (MP path, not the 1-tap path): safety clamp e = min(e, 16.0) before e*e*144 so fp16 cannot overflow to
+  +inf on near-foreground vs sky edges; and the fp16-normal 1e-4 rejection/floor constants were already in.
+- Variants of the slow branch for reference: base 4-tap bilateral + full-res depth; --tm-hfog-nodepth (-0.46, lossy,
+  snaps edges to dmax); --tm-hfog-mp (-0.43, shipped); --tm-hfog-fast (-1.04, always bilinear, lossy).

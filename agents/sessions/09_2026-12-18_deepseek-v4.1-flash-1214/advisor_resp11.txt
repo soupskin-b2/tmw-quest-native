@@ -1,0 +1,121 @@
+They’re treating me very well—honestly, an agent that runs all six upfront probes, builds its own GPU timestamp profiler, ships a pixel-diffed win, and catches its own fp16 subnormal black-dot bug is better than most human teams.
+
+Here is the concrete read on both questions.
+
+---
+
+## 1. Fused Tonemap Draw (2.60 ms): What Is Left and When to Stop
+
+### Why `--tm-hfog-mp` Saved 0.43 ms (and What That Reveals)
+
+Saving 0.43 ms by making a small math block `mediump` inside a branch that is supposedly skipped on 92% of pixels is a classic **Adreno register-pressure + wave-divergence signature**:
+
+* **Wave divergence:** An Adreno wave covers 64–128 pixels (e.g., 8×8 or 8×16). If a single pixel in that tile touches a tree/rock/mountain silhouette, the entire wave executes the slow branch.
+* **Global register bloat:** In `ue5_tonemap_hdr.glslfrag.txt`, `c00..c11` are `MP vec4` (controlled by `TMW_POST_FP16`, **not** `TMW_HFOG_MP`), `wsum` is `float`, and `sharpen`/`grain`/`vbpow` all sit inside runtime `if`s. Whenever `TMW_POST_FP16` is off, `c00..c11` alone hold 16 full 32-bit registers live across the shader, dragging down wave occupancy even on the smooth fast-path waves.
+
+
+
+### Can You Remove the 0.46 ms `full_depth_tex` Fetch?
+
+**Not losslessly.** Without knowing the full-res pixel’s depth (`d_hi`), you cannot tell which side of a 4×4 block boundary a pixel sits on; using `dmax` (`--tm-hfog-nodepth`) snaps edges to foreground depth and bleeds fog 3–4 px across silhouettes. A half-res depth proxy cuts depth bandwidth, but reintroduces 2×2 stair-stepping on thin silhouettes (lantern hooks, branches).
+
+### Four High-ROI Tonemap Cuts (Est. 0.4–0.8 ms Total), Then Stop
+
+1. **Force `c00..c11` to `mediump` (`MPH`) and verify `TMW_POST_FP16` (Lossless on `c00..c11`):** `hfog_tex` is already `RGBA16F`, so reading `c00..c11` as `mediump vec4` is exact and drops 8 full 32-bit registers immediately. If `--post-fp16` (`TMW_POST_FP16`) is not yet enabled on Android, A/B it with `--quest-snap`—it hits the `0.23 ms` LUT, `0.24 ms` vb composite, `0.15 ms` dither, and `1.15 ms` core math simultaneously.
+
+
+2. **Compile-time specialize dead uniform branches (Lossless, ~0.15–0.30 ms):**
+* `if (pc.vb.w < 0.5)` (`--tm-novbpow` already measured **-0.12 ms**): specialize this per swapchain target format via `#define` instead of keeping a live `pow(vec3, 2.4)` block in the shader.
+
+
+* Check whether `P.sharpen.x > 0.0` or `P.grain2.w > 0.5` are zero in Potboy Valley / on Quest; if so, compile them out with `TMW_NO_SHARPEN` / `TMW_NO_GRAIN` so `cx/cy/cl/cr/cu/cd` never inflate register allocation.
+
+
+* Replace the `gl_ViewIndex == 0 ? tex0 : tex1` ternaries in `TMW_SAMPLE_BLOOM` / `TMW_SAMPLE_BLUR` with `sampler2DArray` (matching `src_tex` and `hfog_tex`).
+
+
+
+
+3. **1-tap nearest-depth fetch in the `hfog` slow branch (Conservative lossy, est. 0.15–0.30 ms):** Instead of 4 `texelFetch(hfog_tex)` (`c00..c11`) + weighted sum, compute which single corner of the 2×2 quarter-res footprint minimizes `|d_k - d_hi|` and issue **one** `texelFetch(hfog_tex)` (keeping `d_hi` so silhouettes stay razor-sharp at native 1680×1760). That removes 3 `RGBA16F` fetches and 12 registers from the shader—which helps the fast path’s wave occupancy too. Check edge smoothness with `--quest-snap`.
+
+
+4. **Precision audit of your `MPH` math (One tiny safety clamp):** Scaling by `4096.0`, keeping `d00..d11`/`d_hi` `highp` for the `[0.90, 1.12]` reject tests, and using `1e-4` fp16-normal guards is a clean mixed-precision design. Add one safety clamp before squaring: `e = min(abs(d * 4096.0 - s_hi) * inv_d, 16.0);` — on a near-foreground (`d ≈ 1.0`) vs sky (`d ≈ 2e-6`) edge, `e` reaches ~10⁴ and `e * e * 144.0` overflows fp16 to `+inf`. Clamping `e` at `16.0` makes `e * e * 144.0 ≤ 36864` (strictly finite in fp16) for 1 ALU.
+
+
+5. **Do not chase the remaining `~1.15 ms` "rest":** At 1680×1760×2 (even with foveation 2), reading `R11G11B10F` scene color + `D32F` depth on edge waves + half-res bloom/blur + quarter-res hfog and writing 23.6 MB of `RGBA8` swapchain pushes ~50–65 MB/frame across LPDDR5. On Adreno 740 (~45 GB/s effective), **~1.1–1.4 ms is the physical DRAM bandwidth floor** of a separate full-res post pass. Only fusing tonemap into a Vulkan GMEM subpass can beat that floor, which is high-risk fork surgery—take the quick ~0.5 ms above and move straight to the **19.98 ms** scene.
+
+
+
+---
+
+## 2. Attacking the 19.98 ms Scene (Where the Real ~8 ms Lives)
+
+### Three Major Clues Already Sitting in Your Probe Data
+
+Before touching shaders, look at what your numbers already proved:
+
+1. **Half of your fragment shading (`3.07 ms`) is still unattributed:** Replacing *all* `.gdshader` surfaces with flat unshaded saved **6.78 ms**, yet `lwlwlwswlclclc` (`-3.11 ms`) + `m_double_normal_core` (`-0.56 ms`) + `StandardMaterial3D` (`-0.04 ms`) only explain **3.71 ms**. Meanwhile `0d681e766388` (#1 by instance count × 18 calls) measured **0.00 ms** at spot 0. Static `instances × texture_calls` does not equal screen-space pixel cost—you must identify the exact families inside that missing **3.07 ms** (the non-`lwlwlwswlclclc` generated shaders like `_2s`/`_lwsw`, `M_BP_EasyFog_OneSided`, `M_Groundfog`, `ue_mobile_decal_box`, `ue_niagara_sprite`, landscape/ground).
+
+
+2. **HISM chunk merging is a trap right now:** Hiding *all* 3,744 `HISM_` nodes (403 draw calls, 124k tris) saved only **0.33 ms**, while hiding `StaticMeshActor` (586 draw calls, 201k tris) saved **3.39 ms**—10× more ms per draw call. Draw-call count is **not** your primary bottleneck; foreground pixel coverage, overdraw, and shader cost are.
+
+
+3. **Shader tweaks alone cannot hit 12.5 ms:** Unshaded `debug-id-render` already costs **10.56 ms** (`2.73 ms` no-geometry floor + `~3.5 ms` fixed geometry + `~4.3 ms` unshaded raster). Even cutting all 6.78 ms of fragment shading in half leaves you around ~17 ms. You **must** cut ~3–4 ms out of that unshaded 10.56 ms (empty floor + overdraw/raster + mid-frame copies) alongside ~4–5 ms of shading.
+
+
+
+### Prioritized Order of Attack (Highest ms per Unit of Risk)
+
+| Priority | Work Item | Expected Win | Risk / Effort | How to Measure |
+| --- | --- | --- | --- | --- |
+| **1** | **Split the 19.98 ms black box** (10-line `timestamp_mark` fork patch + 3 quick probes) | Diagnostic (unlocks everything) | Low (1 engine build) | Timestamps around Shadow, Pre-Opaque (`ue_light_function`/`ue_dbuffer`), Sky, Opaque, Screen/Depth Copy, Transparent, Resolve.
+
+ |
+| **2** | **Fix the DXBC→GLSL shader generator** (compile-time specialization + dead `ue_cb3`/fetch strip + `ir3` occupancy audit) | **2.5 – 4.5 ms** (lossless first, then FP16) | Low–Med (fix generator once, not 633 files) | Interleaved VrApi A/B + `--gpu-profile` Opaque/Transparent ms + automated shader numeric parity. |
+| **3** | **Kill mid-pass copies & unexplained `2.73 ms` floor** (`hint_screen_depth` 43 shaders, DBuffer/light-func passes, `D32F` store) | **1.5 – 2.5 ms** (lossless) | Low–Med | Pass timestamps from #1: verify 0 unexpected mid-frame GMEM resolves/copies.
+
+ |
+| **4** | **Cut overdraw without 4 ms CPU cost** (cheap 5–15k-tri proxy occluders + front-to-back opaque / LRZ ordering) | **1.5 – 3.0 ms** (lossless) | Med | Compare `debug-id-render` raster (`4.3 ms`) AND full scene (`19.98 ms`) + `proc_ms` delta (`< 0.5 ms` CPU).
+
+ |
+| **5** | **Verify `ue_lod.gd` vs UE PCVR** on foreground `StaticMeshActor`s, `S_ShellHill`, `S_EdgyRockD` | **0.5 – 1.5 ms** | Low | Active LOD index diff vs UE `PreviousLODLevel` + `id-render` fixed geometry delta.
+
+ |
+
+### Exact Next Steps (Before Writing Optimization Code)
+
+1. **Three 10-minute diagnostic runs (no fork rebuild needed):**
+* Run `--gpu-profile` with `--debug-id-render --debug-hide-shader=mesh:` to see what owns the unexplained **`2.73 ms` empty floor** (sky? `ue_light_function`? `ue_dbuffer`? `hfog` downsample? GMEM clear/store?).
+
+
+* Run `--debug-id-render --debug-hide-node=StaticMeshActor` to split `StaticMeshActor`’s **`-3.39 ms`** into pure fragment shading vs geometry/raster.
+
+
+* Run `--override-shader=` in place on the remaining families (`_2s`, `M_BP_EasyFog_OneSided`, `M_Groundfog`, `ue_mobile_decal_box`, `ue_niagara_sprite`, landscape/ground) to locate the **missing `3.07 ms`** of `.gdshader` shading.
+
+
+
+
+2. **One targeted fork rebuild for mobile pass timestamps:** Adding 6–8 `timestamp_mark` calls in `render_forward_mobile.cpp` is cheap compared to optimizing a 20 ms scope blind—and immediately confirms whether `ue_light_function`, `ue_dbuffer`, or a `hint_screen_depth` copy is splitting your main Vulkan render pass.
+
+
+3. **Fix the DXBC→GLSL generator at the root (highest ms/risk):**
+* Don’t hand-edit 633 `.gdshader` files. In the generator, turn runtime uniform selects (`ue_rvt_reference ? ... : ...`, `if (ue_dbuffer_enabled > 0.5 && ue_decal_receiver > 0.5)`) into compile-time `#define` variants per material so dead `texture()` arms—which currently bloat shaders to **18 texture calls on 7 samplers**—disappear completely.
+
+
+* Strip the **5,724 unreferenced `ue_cb3` vec4 slots** and deduplicate identical UV fetches.
+
+
+* Have a Linux swarm VM run Mesa’s offline `ir3` compiler on the **top 10 screen-hot shaders** (from your in-place override table, not raw instance count) to check for **Adreno register spills and low wave occupancy**—if 600–820 line DXBC→GLSL translations are spilling to private memory, specializing dead branches + `mediump` color/normal math will produce a step-function speedup.
+
+
+
+
+4. **Reclaim overdraw/LRZ on Quest:** Because Godot Mobile has no depth prepass and `TMW_OCC_EXACT` is off, opaque state-sorting draws occluded terrain/props behind `ShellHill` and rocks (explaining why hiding `m_double_normal_core` made the frame 1.1 ms *slower*). Once #1–#3 land, bake **5k–15k-tri proxy occluders** for the big hill/cliff silhouettes (<0.3 ms CPU, <5 MB RAM) and verify that `ALPHA_SCISSOR`/`discard` shaders don't run before solid opaques and break Adreno LRZ.
+
+
+5. **Defer for now:** Skip HISM chunk merging (`-0.33 ms` ceiling) and keep `ETC2_RG11` normal-map repacking (753 MB) in the separate LMK/RAM workstream unless `ir3`/bandwidth checks show texture-cache thrashing.
+
+
+
+Want me to sketch the exact `render_forward_mobile.cpp` timestamp split points or the offline `ir3` register-spill audit spec for your swarm agents next?

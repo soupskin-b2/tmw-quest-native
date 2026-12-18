@@ -497,3 +497,25 @@ level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> me
 - Result app alone sp25 (run s9_mem12): static 744.7 -> 571.7 MB (-173 MB, peak 577.0), vram unchanged 1581.6, perf line
   identical (dc 1360, tris 747,864, fps 72, proc_ms 9.87 vs 10.35), 0 script errors. _ue_gen_reg_post_compact static 363.0
   (with the 100 MB text alive) -> 258.9 after return (was 192.1 pre-read -> 351.1 before).
+
+### GPU stretch 07:40-08:40: generated-material math, attribution, tonemap 1-tap (sp100+fov2, app alone)
+- --debug-strip-mat-tex: 20.31 App / Render Opaque+Transp 19.26 (-0.70); --debug-strip-mat: 16.82 / 15.34 (-4.2)
+  => gen material section = 4.2 ms, textures 0.70, MATH ~3.5 ms (biggest identified lump).
+- --mat-fp16 experiment (user-approved): declaration-only mediump 21.14; + mediump ue_* helpers (#define TMW_MAT_FP16
+  in ue_gen_common.gdshaderinc, _cb_light_defs) 21.02 -> no ms change in either; quest-snap diffs meanabs 1.077 /
+  1.107 (control 0.296) => visible precision change, zero speed => rejected (opt-in EXPERIMENT flags kept only).
+- --no-rvt-height-skip 21.17 (~0): the RVT height gate block is free. --debug-strip-vs 20.91 (~-0.1): vertex free.
+- Attribution via --override-shader: other gen families (17 ids, 1202 surf) 20.32 (-0.70); ue_niagara_sprite 113 surf
+  20.89 (-0.10); specials (decal_box/fog/land_) did not match at tick 6 (override pass runs once ~2 s after scene up).
+  Sum with earlier lwlw -3.11, mdnc -0.56, Std -0.04 = ~4.5 of the 6.78 ovr_all; left ~2.3 in fog/landscape/flame
+  shaders not reached by the tick-6 override (hiding them earlier gave -1.04).
+- Advisor 11 arrived (advisor_resp11.txt in this folder): tonemap cuts + priority list. Item 1 (RD timestamp split of
+  the 19.98 opaque+transp pass) is blocked in Godot: RenderingDevice.capture_timestamp is draw-graph only and refuses
+  inside a draw list with draws; opaque/sky/transparent are one merged subpass draw list (TMW ADI). Needs another trick.
+- Implemented TMW_HFOG_1TAP (--tm-hfog-1tap, then Android default, opt-out --no-tm-hfog-1tap): edge branch of the
+  hfog upsample picks the single nearest-depth quarter-res hfog texel vs full-res depth d_hi (1 texelFetch, no
+  weights) instead of the 4-tap bilateral. A/B: base s9_base_after 21.03 / tonemap 2.59-2.63 -> s9_tm_1tap 20.84 /
+  2.40-2.44 (-0.19 App). quest-snap vs base: mean 0.607, px>15 8,526, px>30 1,036, black 0 (control 0.544 / 7,892 /
+  754, same worst tile 280,400). Default verify run s9_tm_1tap_def: 20.87, tonemap 2.37-2.43, 0 parse errors.
+  Also added e = min(e, 16.0) clamp in the TMW_HFOG_MP path (safety, advisor item 4).
+- Docs: D-017 written (DECISIONS.md), GPU_BREAKDOWN.md section "Session 09 (12-18 ~07:40-08:40)".

@@ -1,4 +1,4 @@
-# STATUS (one page; update when something changes - last: 2026-12-18 00:50, session 09 (autonomous stretch))
+# STATUS (one page; update when something changes - last: 2026-12-18 08:45, session 09 (GPU workstream))
 
 ## Goal
 The Midnight Walk (UE 5.3 exe, Wine/FEX on Quest 3) on Quest 3: native 1680x1760/eye, 72 Hz, no AppSW/reprojection;
@@ -26,6 +26,7 @@ Godot owns no game state. (The older standalone port is the "Godot remake" = rep
 | Per-component parity + review cards | NOT built | user requirement (see DECISIONS D-011) |
 | Dynamic actors in hybrid app | broken by strip | `bridge_bound=0`: need a snapshot-fed registry |
 | G-GPU probe (app alone, Potboy Valley, fov2) | DONE: above gate | sp100 21.36 ms (43 fps, GPU% 1.0), sp50 13.49 (66-67), sp25 10.83 (73); fixed ~10.9 + pixel ~10.5 at sp100; pp-bypass -2.2, no-vrs-tonemap -1.0 |
+| GPU workstream (D-017, session 09; `reference/GPU_BREAKDOWN.md`) | in progress, sp100+fov2 now 20.87 ms (44 fps) | heap -173 MB (static 571.7); tonemap 3.03 -> 2.40-2.43 (hfog-mp + 1-tap, default); scene 19.98 = gen material math ~3.5 (fp16 no gain, textures 0.70) + other gen 0.7 + mdnc 0.56 + niagara 0.1 + geo/raster + fog/landscape ~2.3 + lighting; swarm GPU audit done (T01-T04); open: shader-gen specialization, overdraw/occluders, LOD, floor, heap rest |
 | B4 input+interaction | verified | matchbox: matches spawned, 3 OpenXR haptics -> bridge -> exporter (hand=1 amp .98/.34/0); stick-zero still walks (game-side, open) |
 | G2 pre-measurement (UE VR norender alone, no snapshots) | GT 11.4-12.2 ms/tick | cpuLevel 4: 71 ticks/s, GT 86.8% of a core = 12.2 ms/tick (s9_g2: 11.4); cpuLevel 6: 47 ticks/s, 54.2% = 11.5; at 72 Hz GT uses ~87% of the tick -> no headroom for exporter inside the tick |
 | Hybrid app memory (app alone, dumpsys meminfo) | 3.36 GB PSS | Native Heap 1.36 GB + Graphics 1.86 GB; MemAvailable 1.5 GB alone -> ~0.4 GB free with UE -> LMK |
