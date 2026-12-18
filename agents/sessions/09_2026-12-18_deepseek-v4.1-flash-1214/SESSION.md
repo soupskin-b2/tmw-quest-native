@@ -155,3 +155,51 @@ a full plan to the final goal and to consult the advisor.
   the exporter reflection, and/or list BP_PlayerVR_C's input-bound UFunctions, or read the BP from the pak. Compare with
   the FS player (MW_PlayerEnhancedInput: flags set on Triggered, cleared on Completed).
 - Harness: `--mode axes` added (AXES_PHASES). Summary: captures/quest/s9_inject/xr_inject_vr13.summary.json.
+
+### Probe: why the VR pawn keeps walking after stick release (TMW_PROBE=1/2/3, exporter reflection probe)
+- `hybrid/tmw_snap.h`: env TMW_PROBE=1 one-shot dump of the VR pawn's CharacterMovement; =2 periodic state line every 15
+  snapshots (candidates / loc / mode / Velocity / Acceleration / AnalogInputModifier); =3 near-list (actors + Interactable
+  components with owners and world positions).  Only with TMW_PROBE set, no cost otherwise.
+- Pawn: class BP_PlayerVR_C (Walk-list has TWO candidates: an inactive one at loc (0,0,0) mode 0 and the real one; pick by
+  non-zero RootComponent CTW).  CharacterMovement = VRCharacterMovementComponent, MaxWalkSpeed 350, MaxAcceleration 2048,
+  GroundFriction 8, BrakingDecelerationWalking 2048, BrakingFrictionFactor 2, BrakingFriction 0, bUseSeparateBrakingFriction 0,
+  DefaultLandMovementMode 1 (Walking) -> with AddMovementInput stopping, UE would brake the pawn to rest in ~0.2 s.
+- probe2 (s9_vr26, axes timeline): during the stick press: mode=1, vel=(-31,349,0), accel=(-178,2040,0) (|accel| = 2048),
+  AnalogInputModifier=1.00.  AFTER the stick returns to 0: **unchanged** - accel still 2048, analog still 1.00 (and after a
+  -0.5 pulse: analog 0.38 = (0.5-0.2)/0.8 deadzone of 0.2, kept).  So the CMC keeps receiving the LAST nonzero input every
+  tick: the Enhanced Input action value the game uses is not going back to 0 (the analog value is applied correctly on every
+  new nonzero value: -1 -> 350 cm/s, -0.5 -> ~115-125 cm/s = 350*0.375, +1 reverses at once).
+- UE 5.3.2 Enhanced Input source (in .oak/tmp/temp9): InjectInputForAction path resets the action value each tick and
+  fires Triggered only while the value is nonzero; value 0 -> trigger state None -> Completed.  So a normal
+  "Triggered -> AddMovementInput(value)" binding would stop receiving Triggered at 0 and the pawn would brake.  The game's
+  BP_PlayerVR_C evidently keeps the last nonzero value alive (e.g. caches it and re-applies in Tick / on Completed it does
+  not clear).  Open: how the real controller path resets it (not reproduced yet); candidates: bindings on the
+  Completed/Started events, or BP caches.  Class field chain (UStruct::Children at +0x50) holds 42 properties, no UFunctions
+  (BP functions not enumerable this way).
+- Consequence for the product: the app sending axes=0 on stick release will leave the player walking; needs a workaround
+  or finding the real stop path (see below).  Note: no toggle/walk-mode setting found in exe strings or scripts.
+
+### Harness: closed-loop navigation + interact mode (scripts/pc/xr_inject.py)
+- `--mode goto --target X,Y | --waypoints "x1,y1;x2,y2;..." --orbit R [--speed S] [--then-interact]`: closed-loop stick
+  controller (reads POV pos/yaw from snapshots; sticks in the pawn's local frame: ax[0] = strafe right, ax[1] = forward;
+  deadzone-aware raw magnitude = 0.2 + 0.8*m; waypoints advanced when within 70 cm or after 7 s; final arrival when within
+  orbit+25 cm or stuck 2 s; stuck = no move > 3 cm in 2 s while commanding).
+- `--mode interact [--rhand x,y,z | --rhand-world X,Y,Z] [--ryaw deg] --then-interact`: scripted phases rest/reach/trig/
+  grip/trig2/a/triggrip (+ 1.5 s holds); right hand placed at the tracking/world target (world-anchored converts via the
+  live POV pos/yaw: tracking x right, y up, z back; hand world = root + right*x + up*y + fwd*(-z), root z = POV z - 165).
+- Harness records right-hand component world positions during the interact phases (rec["rh"], printed "hand t=... ph=...").
+- Tracking-space -> world axis check (vr12 pos_sweep): +x -> pawn right (world (-0.5,-96.9) cm/m at yaw -175), +y -> +Z
+  99 cm/m, +z -> +X 102 cm/m = BEHIND the pawn (OpenXR -z forward): hand at (0.94,1.22,-0.94) lands 0.94 m right/forward/up.
+
+### Navigation / interaction attempts (s9_vr30..vr36)
+- Interactables near the start (probe3): BP_DecorativeCandle_C_5 (TorchPoi + Interactable components at (-8923,28314,-1873)
+  / (-8937,28331,-1862), ~6.4 m from spawn), BP_Matchbox_C_2 (BPC_Interactable_Matchbox at (-9078,28696,-1796), ~9.5 m),
+  collectibles 25 m+ (BP_CollectibleDaughter_C ...), hatches, candles, Shadowgates (all 25 m+).  BP_MatchRespawner_C
+  cluster at ~9 m are enemy (Match) spawners, not interactables.
+- vr30: goto straight to the candle: pawn blocked at (-8805,28221) (dist 151 cm).  vr32 (stalled start, no stream).
+  vr33: waypoints (-8800,28650) -> (-8923,28314): reached (-8838,28416) dist 133 cm, blocked.  vr34/vr35: after arrival the
+  scripted hand/interact phases ran (hand reached (-8916,28333,-1865), ~21-22 cm from the candle's interactable components);
+  NO haptic (0 "xr bridge: haptic" in export.log), no visible interaction.  vr36 repeated with hand-position logging
+  (same).  vr37 (matchbox) the UE start stalled (hook installed, no ticks; also happened vr15/vr32 - flaky start, need retry).
+- Still open: whether the candle simply is not interactable at this stage (decorative; "TorchPoi" suggests lighting with the
+  torch, not owned yet) or the hand/aim needs to be closer / oriented; the matchbox test is pending.

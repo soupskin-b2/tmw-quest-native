@@ -17,6 +17,31 @@ import tmwsnap_dump as td
 TCP_HDR = "<IIIIIIII"      # magic, ver, flags, pad, frame_id, seq, n, total
 TMW_FLAG_KEYFRAME = 1
 MODE = "default"
+HAND_EIDS = {}
+HAND_SCAN = -1
+NAV = {"pos": None, "yaw": 0.0}
+GOTO_TARGET = (0.0, 0.0)
+GOTO_ORBIT = 120.0
+GOTO_SPEED = 330.0
+GOTO_WAYPOINTS = []
+RH_TARGET = (0.94, 1.22, 0.94)
+RH_WORLD = None
+RH_YAW = 0.0
+GOTO_THEN_INTERACT = False
+INTERACT_PHASES = [
+    (0.0, 1.0, "rest0"),
+    (1.0, 3.5, "reach"),     # right hand at RH_TARGET, no buttons
+    (3.5, 5.0, "trig"),      # right trigger 1.0
+    (5.0, 6.5, "hold1"),     # hand stays, trigger 0
+    (6.5, 8.0, "grip"),      # right grip axis 1.0 + grip click
+    (8.0, 9.5, "hold2"),
+    (9.5, 11.0, "trig2"),    # trigger again
+    (11.0, 12.5, "hold3"),
+    (12.5, 14.0, "a"),       # A button
+    (14.0, 15.5, "hold4"),
+    (15.5, 17.0, "triggrip"),  # trigger + grip together
+    (17.0, 18.5, "hold5"),
+]
 PHASES = [
     # (t0, t1, name)
     (0.0, 3.0, "rest0"),
@@ -72,6 +97,43 @@ def yaw_q(deg):
     return (0.0, __import__("math").sin(r), 0.0, __import__("math").cos(r))
 
 
+def _hand_track_pos():
+    """Tracking-space hand position (x right, y up, z back; metres) for the right hand: fixed RH_TARGET or world-anchored RH_WORLD."""
+    import math
+    if RH_WORLD is None or NAV["pos"] is None:
+        return list(RH_TARGET)
+    px, py, pz = NAV["pos"][0], NAV["pos"][1], NAV["pos"][2]
+    yaw = math.radians(NAV["yaw"])
+    dx, dy = RH_WORLD[0] - px, RH_WORLD[1] - py
+    fx, fy = math.cos(yaw), math.sin(yaw)
+    rx, ry = -math.sin(yaw), math.cos(yaw)
+    fwd = dx * fx + dy * fy
+    rgt = dx * rx + dy * ry
+    up = RH_WORLD[2] - (pz - 165.0)
+    return [round(rgt / 100.0, 3), round(up / 100.0, 3), round(-fwd / 100.0, 3)]
+
+
+def _interact_state(ti):
+    """Scripted interaction phases at local time ti -> (phase, ax, btn, ra, rq)."""
+    ax = [0.0] * 8; btn = 0
+    ra = [-0.2, 1.1, 0.4]; rq = [0.0, 0.0, 0.0, 1.0]
+    ph = "end"
+    for pa, pb, pn in INTERACT_PHASES:
+        if pa <= ti < pb:
+            ph = pn; break
+    if ph not in ("rest0", "end"):
+        ra = _hand_track_pos()
+        if RH_YAW:
+            rq = list(yaw_q(RH_YAW))
+        if ph in ("trig", "trig2", "triggrip"):
+            ax[5] = 1.0
+        if ph in ("grip", "triggrip"):
+            ax[7] = 1.0; btn |= (1 << 10)
+        if ph == "a":
+            btn |= (1 << 0)
+    return ph, ax, btn, ra, rq
+
+
 def script_at(t):
     import math
     ph, u = phase_at(t)
@@ -80,6 +142,57 @@ def script_at(t):
     la, lq = [0.2, 1.2, 0.4], [0.0, 0.0, 0.0, 1.0]
     ra, rq = [-0.2, 1.1, 0.4], [0.0, 0.0, 0.0, 1.0]
     btn, ax = 0, [0.0] * 8
+    if MODE == "interact":
+        ph, ax, btn, ra, rq = _interact_state(t)
+        return dict(phase=ph, head=hd, hquat=hq, la=la, lq=lq, ra=ra, rq=rq, btn=btn, ax=ax)
+    if MODE == "goto":
+        if NAV["pos"] is None or t < 1.5:
+            return dict(phase="wait", head=hd, hquat=hq, la=la, lq=lq, ra=ra, rq=rq, btn=btn, ax=ax)
+        px, py = NAV["pos"][0], NAV["pos"][1]
+        yaw = math.radians(NAV["yaw"])
+        wps = GOTO_WAYPOINTS or [GOTO_TARGET]
+        i = NAV.get("wp", 0)
+        if i >= len(wps): i = len(wps) - 1
+        last = (i == len(wps) - 1)
+        tx, ty = wps[i]
+        dx, dy = tx - px, ty - py
+        dist = math.hypot(dx, dy)
+        orb = GOTO_ORBIT if last else 70.0
+        if last:
+            lp = NAV.get("still_pos")
+            if lp is None or math.hypot(px - lp[0], py - lp[1]) > 3.0:
+                NAV["still_pos"] = (px, py); NAV["still_t"] = t
+            stuck = (t - NAV.get("still_t", t)) > 2.0 and dist <= orb + 100
+            if NAV.get("arrive") is None and (dist <= orb + 25 or stuck):
+                NAV["arrive"] = t
+            if NAV.get("arrive") is not None and GOTO_THEN_INTERACT:
+                ti = t - NAV["arrive"] - 0.5
+                ph2, ax2, btn2, ra2, rq2 = _interact_state(ti)
+                return dict(phase=ph2, head=hd, hquat=hq, la=la, lq=lq, ra=ra2, rq=rq2, btn=btn2, ax=ax2)
+        if not last:
+            if "wp_t" not in NAV or NAV.get("wp_i") != i:
+                NAV["wp_t"] = t; NAV["wp_i"] = i
+            if dist <= orb or (t - NAV["wp_t"]) > 7.0:
+                i += 1; NAV["wp"] = i; NAV["wp_t"] = t; NAV["wp_i"] = i
+                tx, ty = wps[i]; dx, dy = tx - px, ty - py; dist = math.hypot(dx, dy)
+                orb = GOTO_ORBIT if i == len(wps) - 1 else 70.0
+        if dist > orb + 20:
+            wx, wy = dx / dist, dy / dist
+            spd = min(GOTO_SPEED, max(30.0, (dist - orb) * 1.5))
+        elif dist < orb - 20:
+            wx, wy = -dx / max(dist, 1e-3), -dy / max(dist, 1e-3)
+            spd = min(GOTO_SPEED, max(30.0, (orb - dist) * 1.5))
+        else:
+            wx, wy = -dy / max(dist, 1e-3), dx / max(dist, 1e-3)   # orbit tangentially
+            spd = 45.0
+        m = max(0.02, min(1.0, spd / GOTO_SPEED))
+        raw = min(1.0, 0.2 + 0.8 * m)
+        fx, fy = math.cos(yaw), math.sin(yaw)
+        rx, ry = -math.sin(yaw), math.cos(yaw)
+        lx = wx * rx + wy * ry
+        ly = wx * fx + wy * fy
+        ax[0] = round(lx * raw, 3); ax[1] = round(ly * raw, 3)
+        return dict(phase="goto", head=hd, hquat=hq, la=la, lq=lq, ra=ra, rq=rq, btn=btn, ax=ax)
     if MODE == "axes":
         if ph == "full" or ph == "full2": ax[0] = -1.0
         elif ph == "half": ax[0] = -0.5
@@ -169,10 +282,43 @@ def main():
     ap.add_argument("--secs", type=float, default=46.0)
     ap.add_argument("--connect-timeout", type=float, default=120.0)
     ap.add_argument("--out", default="")
-    ap.add_argument("--mode", default="default", choices=["default", "pulses", "axes"])
+    ap.add_argument("--mode", default="default", choices=["default", "pulses", "axes", "goto", "interact"])
+    ap.add_argument("--rhand", default="0.94,1.22,0.94", help="interact mode: right hand target in tracking space (x right, y up, z fwd, m)")
+    ap.add_argument("--ryaw", type=float, default=0.0, help="interact mode: right hand yaw (deg)")
+    ap.add_argument("--rhand-world", default="", help="interact mode: world-anchored right hand target X,Y,Z in cm (overrides --rhand)")
+    ap.add_argument("--then-interact", action="store_true", help="goto mode: run the interact script once the final waypoint is reached or blocked")
+    ap.add_argument("--target", default="0,0", help="goto mode: target world X,Y in cm")
+    ap.add_argument("--orbit", type=float, default=120.0, help="goto mode: hover radius in cm")
+    ap.add_argument("--speed", type=float, default=330.0, help="goto mode: full-speed cm/s")
+    ap.add_argument("--waypoints", default="", help="goto mode: semicolon separated X,Y waypoints (final one uses --orbit)")
     a = ap.parse_args()
-    global MODE
+    global MODE, GOTO_TARGET, GOTO_ORBIT, GOTO_SPEED, GOTO_WAYPOINTS, RH_TARGET, RH_WORLD, RH_YAW, GOTO_THEN_INTERACT
     MODE = a.mode
+    try:
+        GOTO_TARGET = tuple(float(x) for x in a.target.split(","))
+    except Exception:
+        GOTO_TARGET = (0.0, 0.0)
+    GOTO_ORBIT = a.orbit
+    GOTO_SPEED = a.speed
+    try:
+        RH_TARGET = tuple(float(x) for x in a.rhand.split(","))
+    except Exception:
+        RH_TARGET = (0.94, 1.22, 0.94)
+    RH_YAW = a.ryaw
+    RH_WORLD = None
+    if a.rhand_world:
+        try:
+            RH_WORLD = tuple(float(x) for x in a.rhand_world.split(","))
+        except Exception:
+            RH_WORLD = None
+    GOTO_THEN_INTERACT = bool(a.then_interact)
+    GOTO_WAYPOINTS = []
+    if a.waypoints:
+        for part in a.waypoints.split(";"):
+            part = part.strip()
+            if part:
+                xx, yy = part.split(",")
+                GOTO_WAYPOINTS.append((float(xx), float(yy)))
 
     deadline = time.time() + a.connect_timeout
     s = None
@@ -292,6 +438,25 @@ def main():
             if views:
                 rec["v"] = dict(pos=list(views["pos0"]), quat=list(views["quat0"]), yaw=round(quat_yaw(views["quat0"]), 2),
                                 org=list(views["origin_pos"]), orgq=list(views["origin_quat"]), flags=views["flags"])
+                NAV["pos"] = rec["v"]["pos"]; NAV["yaw"] = rec["v"]["yaw"]
+            # track right-hand actor component world positions (interact diagnostics)
+            global HAND_EIDS, HAND_SCAN
+            if len(comps) != HAND_SCAN:
+                HAND_SCAN = len(comps)
+                HAND_EIDS = {}
+                for eid2, meta in comps.items():
+                    pth2 = meta[0] if meta else ""
+                    if "VRHandRightActor" in pth2 and (pth2.endswith(".SkeletalMesh") or pth2.endswith(".Interactor") or pth2.endswith(".OverlapInteractor")):
+                        HAND_EIDS[eid2] = pth2.rsplit(".", 1)[-1]
+            if HAND_EIDS and rec.get("t", 0) >= 0 and (len(snaps) % 3) == 0:
+                parts = []
+                for eid2, nm2 in HAND_EIDS.items():
+                    t2 = last_tr.get(eid2)
+                    if t2:
+                        parts.append("%s=(%.0f,%.0f,%.0f)" % (nm2, t2["pos"][0], t2["pos"][1], t2["pos"][2]))
+                rec["rh"] = parts
+                if last_sent is not None and last_sent.get("phase", "") in ("reach", "trig", "grip", "trig2", "a", "triggrip", "hold1", "hold2", "hold3", "hold4", "hold5"):
+                    print("hand t=%5.1f ph=%-6s %s" % (rec["t"], last_sent.get("phase", ""), " ".join(parts)))
             snaps.append(rec)
             if len(snaps) > 0 and len(snaps) % 40 == 1:
                 print("t=%.1f fid=%d kf=%d ph=%s views=%s chg=%d" % (rec["t"], fid, rec["kf"], rec["ph"],

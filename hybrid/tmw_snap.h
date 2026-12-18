@@ -1431,6 +1431,130 @@ static uint32_t asset_of_obj(uint16_t kind, uint64_t obj) {
     return id;
 }
 
+static int g_probe_en = -1, g_probe_done, g_probe_n;
+/* TMW_PROBE=1: one-shot reflection dump of the VR pawn's CharacterMovement settings (stick-zero investigation)
+ * TMW_PROBE=2: same + a state line every 15 snapshots (candidates / pawn loc / mode / velocity / acceleration) */
+static uint64_t probe_find_pawn(int *ncand) {
+    uint64_t best = 0; int n = 0;
+    for (size_t i = 0; i < g_walk_n; i++) {
+        uint64_t o = g_walk[i]; if (!o) continue;
+        const char *cn = class_name_of_obj(o); if (!cn) continue;
+        if (!strstr(cn, "PlayerVR") || !strstr(cn, "_C")) continue;
+        if (!obj_prop(o, "CharacterMovement")) continue;
+        n++; if (!best) best = o;
+    }
+    if (ncand) *ncand = n;
+    return best;
+}
+static void probe_near(void) {
+    uint64_t pawn = 0; double ploc[3] = { 0, 0, 0 };
+    for (size_t i = 0; i < g_walk_n && !pawn; i++) {
+        uint64_t o = g_walk[i]; if (!o) continue;
+        const char *cn = class_name_of_obj(o); if (!cn) continue;
+        if (!strstr(cn, "PlayerVR") || !strstr(cn, "_C")) continue;
+        if (!obj_prop(o, "CharacterMovement")) continue;
+        uint64_t root = p_obj(o, "RootComponent"); double d[11];
+        if (root && valid_addr(root) && g_ctw_off && rd_mem(root + g_ctw_off, d, 88)) {
+            if (fabs(d[4]) + fabs(d[5]) + fabs(d[6]) > 1.0) { pawn = o; ploc[0] = d[4]; ploc[1] = d[5]; ploc[2] = d[6]; }
+        }
+    }
+    if (!pawn) { logf_("probe3: no active pawn"); return; }
+    logf_("probe3: pawn %llx loc=(%.0f,%.0f,%.0f)", (unsigned long long)pawn, ploc[0], ploc[1], ploc[2]);
+    int n = 0, ni = 0, na = 0;
+    for (size_t i = 0; i < g_walk_n; i++) {
+        uint64_t o = g_walk[i]; if (!o) continue;
+        uint64_t cls = obj_class(o); if (!cls) continue;
+        const char *cn = NULL; const TProp *const *cp = NULL;
+        if (!(cls_info_n(cls, &cn, &cp) & CI_ACTOR)) continue;
+        if (!cn || strstr(cn, "PlayerVR")) continue;
+        na++;
+        logf_("probe3: actor %d %s", na, cn);
+        uint64_t root = p_obj(o, "RootComponent"); double d[11];
+        if (!root || !valid_addr(root) || !g_ctw_off || !rd_mem(root + g_ctw_off, d, 88)) continue;
+        double dx = d[4] - ploc[0], dy = d[5] - ploc[1], dz = d[6] - ploc[2];
+        double dist = sqrt(dx * dx + dy * dy + dz * dz);
+        int itr = strstr(cn, "Grab") || strstr(cn, "Interact") || strstr(cn, "Item") || strstr(cn, "Pickup") || strstr(cn, "Door") ||
+                  strstr(cn, "Lantern") || strstr(cn, "Match") || strstr(cn, "Torch") || strstr(cn, "Candle") || strstr(cn, "Coal") ||
+                  strstr(cn, "Lever") || strstr(cn, "Chest") || strstr(cn, "Hold") || strstr(cn, "Trigger") || strstr(cn, "Use");
+        if (itr) { ni++; logf_("probe3: intr %s dist=%.1f loc=(%.0f,%.0f,%.0f)", cn, dist, d[4], d[5], d[6]); }
+        if (n < 200) { n++; logf_("probe3: near %s dist=%.1f loc=(%.0f,%.0f,%.0f)", cn, dist, d[4], d[5], d[6]); }
+    }
+    {   /* interactable components in the walk: class, owner actor, world location */
+        int nic = 0;
+        for (size_t i = 0; i < g_walk_n && nic < 60; i++) {
+            uint64_t o = g_walk[i]; if (!o) continue;
+            const char *cn = class_name_of_obj(o); if (!cn) continue;
+            if (!strstr(cn, "Interactable")) continue;
+            uint64_t owner = obj_outer(o); char pp[512] = ""; if (owner) obj_path_str(owner, pp, sizeof(pp));
+            double d[11]; int have = 0;
+            if (g_ctw_off && valid_addr(o) && rd_mem(o + g_ctw_off, d, 88)) have = 1;
+            logf_("probe3: icomp %s owner=%s loc=(%.0f,%.0f,%.0f)", cn, pp, have ? d[4] : 0, have ? d[5] : 0, have ? d[6] : 0);
+            nic++;
+        }
+        logf_("probe3: icomp total=%d", nic);
+    }
+    logf_("probe3: done actors=%d near=%d intr=%d", na, n, ni);
+}
+static void probe_gameplay(void) {
+    if (g_probe_en < 0) { const char *e = getenv("TMW_PROBE"); g_probe_en = (e && e[0] >= '1' && e[0] <= '3') ? (e[0] - '0') : 0; }
+    if (!g_probe_en || !g_walk_n) return;
+    g_probe_n++;
+    if (g_probe_en == 3) { if (!g_probe_done) { g_probe_done = 1; probe_near(); } return; }
+    if (g_probe_done) {
+        if (g_probe_en == 2 && (g_probe_n % 15) == 0) {
+            int nc = 0;
+            for (size_t i = 0; i < g_walk_n; i++) {
+                uint64_t o = g_walk[i]; if (!o) continue;
+                const char *cn = class_name_of_obj(o); if (!cn) continue;
+                if (!strstr(cn, "PlayerVR") || !strstr(cn, "_C")) continue;
+                if (!obj_prop(o, "CharacterMovement")) continue;
+                nc++;
+                uint64_t cm = p_obj(o, "CharacterMovement");
+                double vel[3] = { 0, 0, 0 }, acc[3] = { 0, 0, 0 }, loc[3] = { 0, 0, 0 };
+                if (cm) { p_vec3d(cm, "Velocity", vel); p_vec3d(cm, "Acceleration", acc); }
+                { uint64_t root = p_obj(o, "RootComponent");
+                  if (root && valid_addr(root) && g_ctw_off) { double d[11]; if (rd_mem(root + g_ctw_off, d, 88)) { loc[0] = d[4]; loc[1] = d[5]; loc[2] = d[6]; } } }
+                logf_("probe2: n=%d cand=%d pawn=%llx cm=%llx loc=(%.0f,%.0f,%.0f) mode=%d vel=(%.0f,%.0f,%.0f) accel=(%.0f,%.0f,%.0f) analog=%.2f",
+                      g_probe_n, nc, (unsigned long long)o, (unsigned long long)cm, loc[0], loc[1], loc[2],
+                      p_i32(cm, "MovementMode", -1), vel[0], vel[1], vel[2], acc[0], acc[1], acc[2], p_f32(cm, "AnalogInputModifier", -1));
+                if (nc >= 4) break;
+            }
+            if (!nc) logf_("probe2: n=%d no pawn", g_probe_n);
+        }
+        return;
+    }
+    for (size_t i = 0; i < g_walk_n; i++) {
+        uint64_t o = g_walk[i]; if (!o) continue;
+        const char *cn = class_name_of_obj(o); if (!cn) continue;
+        if (!strstr(cn, "PlayerVR") || !strstr(cn, "_C")) continue;
+        if (!obj_prop(o, "CharacterMovement")) continue;     /* the pawn actor, not its components */
+        logf_("probe: pawn %llx class=%s", (unsigned long long)o, cn);
+        uint64_t cm = p_obj(o, "CharacterMovement");
+        logf_("probe: CharacterMovement %llx class=%s", (unsigned long long)cm, cm ? class_name_of_obj(cm) : "?");
+        if (cm) {
+            logf_("probe: MaxWalkSpeed=%.1f MaxAcceleration=%.1f GroundFriction=%.2f BrakingDecelerationWalking=%.1f BrakingDecelerationFalling=%.1f BrakingFrictionFactor=%.2f BrakingFriction=%.2f MaxWalkSpeedCrouched=%.1f",
+                  p_f32(cm, "MaxWalkSpeed", -1), p_f32(cm, "MaxAcceleration", -1), p_f32(cm, "GroundFriction", -1), p_f32(cm, "BrakingDecelerationWalking", -1),
+                  p_f32(cm, "BrakingDecelerationFalling", -1), p_f32(cm, "BrakingFrictionFactor", -1), p_f32(cm, "BrakingFriction", -1), p_f32(cm, "MaxWalkSpeedCrouched", -1));
+            logf_("probe: bUseSeparateBrakingFriction=%d bUseControllerDesiredRotation=%d bOrientRotationToMovement=%d bRunPhysicsWithNoController=%d DefaultLandMovementMode=%d",
+                  p_bool(cm, "bUseSeparateBrakingFriction", -1), p_bool(cm, "bUseControllerDesiredRotation", -1), p_bool(cm, "bOrientRotationToMovement", -1),
+                  p_bool(cm, "bRunPhysicsWithNoController", -1), p_i32(cm, "DefaultLandMovementMode", -1));
+        }
+        { /* class field chain (UStruct::Children at +0x50, next +0x18, FName +0x20, field class +0x08): dump field names */
+            uint64_t kls = obj_class(o), f = 0; rd_mem(kls + 0x50, &f, 8);
+            int nf = 0, nu = 0;
+            for (int g = 0; f && valid_addr(f) && g < 6000; g++) {
+                char nb[256]; fname_str(f + 0x20, nb, sizeof(nb), NULL, NULL);
+                uint64_t fc = 0; rd_mem(f + 0x08, &fc, 8);
+                char cb[64]; cb[0] = 0; if (fc && valid_addr(fc)) fname_str(fc, cb, sizeof(cb), NULL, NULL);
+                logf_("probe: child %s [%s]", nb, cb); if (strstr(cb, "Function")) nu++;
+                nf++;
+                uint64_t nx = 0; if (!rd_mem(f + 0x18, &nx, 8)) break; f = nx;
+            }
+            logf_("probe: class children n=%d functions=%d", nf, nu);
+        }
+        g_probe_done = 1; break;
+    }
+}
 static int snap_write(const char *path, int want_keyframe) {
     g_chk = GetEnvironmentVariableA("TMW_CHECK_CACHE", NULL, 0) > 0;
     g_chk_fp = g_chk; g_oc_o[0] = g_oc_o[1] = 0; g_oc_on = 1;
@@ -1463,6 +1587,7 @@ static int snap_write(const char *path, int want_keyframe) {
     TmwViews views; memset(&views, 0, sizeof(views)); int have_cam = 0;
     LARGE_INTEGER tq0, tq1, tq2, tq15; QueryPerformanceCounter(&tq0); memset(g_stg_ms, 0, sizeof(g_stg_ms)); g_stg_t = tq0; g_stg_on = g_stg_env; g_snap_stage = 0;
     walk_build();   /* slot 0 = walk */
+    probe_gameplay();
     QueryPerformanceCounter(&tq1);
     uint32_t num = (uint32_t)g_walk_n;
     if (getenv("TMW_WALK_CHECK") && !g_walk_logged) { /* debug hook */ }
