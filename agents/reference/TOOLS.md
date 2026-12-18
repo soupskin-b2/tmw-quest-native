@@ -104,8 +104,11 @@ Living page. Last updated 2026-12-16 by [deepseek 1214] (session 04: headless fr
 - `python scripts/pc/parity_truth.py <truth.tmwsnap> <got.tmwsnap> [--tag T] [--out DIR] [--max-list N]` (or
   `--selftest`): parity framework L1 (reference/PARITY_FRAMEWORK.md): numeric per-component comparison of two keyframe
   snapshots (spawn set, flags/kinds, transforms, lights, levels, views, env) matched by normalised object path; writes
-  `captures/parity/<tag>/{report.json,report.md}`; exit 1 on any FAIL. First checkers only (skeletons, MIDs, decals,
-  ISM, widgets, captures, custom prim still to add).
+  `captures/parity/<tag>/{report.json,report.md}`; exit 1 on any FAIL. Checkers: SEC_ENTITY_SPAWN (sets, flags/kinds),
+  SEC_TRANSFORMS, SEC_LIGHTS, SEC_LEVELS, SEC_VIEWS, SEC_ENV_STATE, SEC_SKELETONS (bone TRS + morphs), SEC_MIDS/MPCS
+  (multiset of parameter tables by parent), SEC_DECALS, SEC_WIDGETS (class/z/visibility multiset), SEC_ISM_INSTANCES,
+  SEC_SCENE_CAPTURES, SEC_CUSTOM_PRIM_DATA. `tmwsnap_dump.parse` now decodes all of those (`skeleton_poses`,
+  `mids_tables`, `mpcs_tables`, `decals`, `widget_list`, `ism`, `capture_list`, `custom_prim`).
 - `scripts/h1_coexist.sh <tag> <secs> ...` (app and UE together; `PKG`, `APP_ARGS` env), `scripts/ue_mem.sh <tag> <secs>` (UE
   alone + memory samples), `scripts/probe_amph.sh` (per-process memory of Amphora/Wine), `scripts/smaps_app.sh` (smaps of
   the app by mapping; pushed to `/data/local/tmp`), `scripts/make_hybrid_copy.sh` (robocopy of the remake into `godot_hybrid/`).

@@ -71,8 +71,81 @@ def parse(path):
             lights.append(dict(entity_id=eid, flags=fl, type=fl & 3, color=(r, g, bl), intensity=inten) if False else dict(entity_id=eid, flags=fl, type=fl & 3, color=(r, g, bl), intensity=inten))
         s["lights"] = lights
     if 6 in secs:
-        cnt, off, sz = secs[6][0]
-        s["skeletons"] = cnt
+        cnt0, off, sz = secs[6][0]; p = off; end = off + sz; sk = {}; n = 0
+        while p + 16 <= end and n < cnt0:
+            eid, bc, mc, _p0, _p1 = struct.unpack_from("<IHH2I", b, p); p += 16
+            bones = [struct.unpack_from("<3f4f3f", b, p + k * 40) for k in range(bc)]; p += bc * 40
+            morphs = {}
+            for k in range(mc):
+                nid, w = struct.unpack_from("<If", b, p); p += 8
+                morphs[assets.get(nid, ("", ""))[1]] = w
+            p = (p + 7) & ~7
+            sk[eid] = dict(bones=bones, morphs=morphs); n += 1
+        s["skeletons"] = n
+        s["skeleton_poses"] = sk
+    for _sec_t, _key in ((7, "mids"), (8, "mpcs")):
+        if _sec_t in secs:
+            cnt, off, sz = secs[_sec_t][0]; p = off; end = off + sz; tabs = {}
+            for _ in range(cnt):
+                if p + 16 > end:
+                    break
+                mid, par, nsc, nvc, ntc, _pad = struct.unpack_from("<II3H H", b, p); p += 16
+                scal = {}
+                for _k in range(nsc):
+                    nid, v = struct.unpack_from("<If", b, p); p += 8
+                    scal[assets.get(nid, ("", ""))[1]] = v
+                vec = {}
+                for _k in range(nvc):
+                    nid, _pd, r, g, bl, a = struct.unpack_from("<II4f", b, p); p += 24
+                    vec[assets.get(nid, ("", ""))[1]] = (r, g, bl, a)
+                tex = {}
+                for _k in range(ntc):
+                    nid, tid = struct.unpack_from("<II", b, p); p += 8
+                    tex[assets.get(nid, ("", ""))[1]] = assets.get(tid, ("", ""))[1]
+                tabs[mid] = dict(parent=assets.get(par, ("", ""))[1], scalars=scal, vectors=vec, tex=tex)
+            s[_key] = cnt
+            s[_key + "_tables"] = tabs
+    if 14 in secs:
+        cnt, off, sz = secs[14][0]; s["decals"] = {struct.unpack_from("<II3ffi", b, off + i * 32)[0]:
+            dict(material=assets.get(struct.unpack_from("<II3ffi", b, off + i * 32)[1], ("", ""))[1],
+                 size=struct.unpack_from("<II3ffi", b, off + i * 32)[2:5],
+                 fade=struct.unpack_from("<II3ffi", b, off + i * 32)[5],
+                 sort_order=struct.unpack_from("<II3ffi", b, off + i * 32)[6]) for i in range(cnt)}
+    if 16 in secs:
+        cnt, off, sz = secs[16][0]; ws = []
+        for i in range(cnt):
+            wid, cls, own, z, vis, rx, ry, rw, rh, _pd = struct.unpack_from("<IIIiI4fI", b, off + i * 40)
+            ws.append(dict(widget_id=wid, cls=assets.get(cls, ("", ""))[1], owner=own, z_order=z, visibility=vis, rect=(rx, ry, rw, rh)))
+        s["widgets"] = cnt
+        s["widget_list"] = ws
+    if 17 in secs:
+        cnt, off, sz = secs[17][0]; p = off; end = off + sz; ism = {}; n = 0
+        for i in range(cnt):
+            if p + 8 > end:
+                break
+            eid, k = struct.unpack_from("<II", b, p); p += 8
+            inst = []
+            for _j in range(k):
+                d = struct.unpack_from("<3d4f3ff", b, p); p += 56
+                inst.append(dict(pos=d[0:3], quat=d[3:7], scale=d[7:10]))
+            ism[eid] = inst; n += k
+        s["ism_instances"] = n
+        s["ism"] = ism
+    if 15 in secs:
+        cnt, off, sz = secs[15][0]; caps = []
+        for i in range(cnt):
+            eid, rt, ep, fl, fov, w, h, fc, _pd = struct.unpack_from("<IIIIf2HI I", b, off + i * 32)
+            caps.append(dict(entity_id=eid, rt=assets.get(rt, ("", ""))[1], epoch=ep, flags=fl, fov=fov, w=w, h=h, filters=fc))
+        s["capture_list"] = caps
+    if 9 in secs:
+        cnt, off, sz = secs[9][0]; p = off; end = off + sz; cp = {}
+        for i in range(cnt):
+            if p + 8 > end:
+                break
+            eid, fc = struct.unpack_from("<II", b, p); p += 8
+            cp[eid] = list(struct.unpack_from("<%df" % fc, b, p)) if fc else []
+            p += 4 * fc; p = (p + 7) & ~7
+        s["custom_prim"] = cp
     if 7 in secs:
         cnt, off, sz = secs[7][0]
         s["mids"] = cnt
