@@ -43,7 +43,8 @@ opt-out `--no-decal-dynloop`, -0.42 ms, identical math), `e = min(e, 16)` clamp 
 | L-18 | BP light bake includes static local world-prop BP lights (Proposal E) | `--no-bp-light-bake` | recorded in session 08 | pending |
 | L-19 | Occlusion ray count 1024 (only when occlusion culling is on; in `--hybrid` culling is off by default = RC-01) | `--occ-rays=2048` | 2.5-3.7 ms CPU render thread | pending (RC-04) |
 | L-20 | Occluder triangle cap 1M (only with `--occ-exact`) | as RC-05 | | pending (RC-05) |
-| L-21 | `--hybrid` default: occlusion culling off | `--occ-exact` | -4 ms CPU / +3 ms GPU tradeoff | pending (RC-01) |
+| L-21 | ~~`--hybrid` default: occlusion culling off~~ REVERSED 2026-12-18: occlusion culling is ON by default on Quest again (exact occluders, 512 rays: App 19.67 -> 16.5 ms, rcpu 3.49 -> 4.21; opt-out `--no-occlusion-culling`) | `--no-occlusion-culling` / `--no-occ-exact` | -3.2 ms GPU (session 09) | pending (RC-01) |
+| L-22 | Occlusion rays 512 per thread (was 1024): coarser HZ buffer, same culled set (dc 472 vs 452), rcpu 4.21 vs 6.51 | `--occ-rays=1024` | -2.3 ms render CPU, same GPU | pending |
 
 Opt-in only (off by default, no review needed): `--vtx-fog`, `--decal-max-lights=N`, `--drop-wpos-varying`,
 `--ue-light-dead-sr`, `--ue-light-dead-lf`, `--debug-*` / `--tm-*` / `--mat-fp16` / `--decal-diag=*` /

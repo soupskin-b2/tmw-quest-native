@@ -1,5 +1,21 @@
-# RC-01 - `--hybrid` default: occlusion culling OFF
-status: pending
+# RC-01 - `--hybrid` default: occlusion culling OFF -> BACK ON for Quest 2026-12-18 (`--no-occlusion-culling` opt-out)
+status: pending (reversed on Quest 2026-12-18, session 09; see "reversal" below)
+
+reversal 2026-12-18 (session 09, sp100+fov2 app alone, Potboy Valley, commits c9473fc/a231cff):
+- `occ_culling_off()` now returns false for `--hybrid` on Android (Quest): exact occluders + HZ culling are ON by
+  default, `--occ-rays` default 1024 -> 512 (`boot_controller.gd`). Opt-out `--no-occlusion-culling`.
+- A/B: default (no culling) App 19.67 ms / 45-46 fps / dc 1360 / tris 747,864 / rcpu 3.49; with exact occluders
+  (512 rays) App 16.51 ms / 54-55 fps / dc 472 / tris 367,689 / rcpu 4.21; with 1024 rays App 16.34 / rcpu 6.51.
+  So -3.2 ms GPU for +0.7 ms render-thread CPU (512 rays). Earlier session-08 measurement at sp25 saw +2.5-3 ms CPU
+  (1024 rays + Embree-era culler) that starved the UE stream; with 512 rays and the HZ culler the CPU cost is much
+  smaller (rcpu 4.21 vs 3.49) - coexist with UE still to be re-measured at sp100.
+- simplified-only occluders (`--no-occ-exact --occ-max-tris=5M`): fps 48, dc 1149, tris 618,056, rcpu 5.48.
+- parity: quest-snap occ-on vs pre-occlusion build: meanabs 0.770, px>15 36,890, px>30 2,679; same-build run-to-run
+  control 0.387 / 18,297 / 1,346; >30 diffs concentrate in the same fog/tree-silhouette cells as the control noise.
+- memory: the old 540 MB Embree occlusion buffer is gone in the current fork culler (HZ buffer only); occluder mesh
+  data 8.6M tris is still held by the ArrayOccluder3Ds (RAM figure to re-check, `dumpsys meminfo` not yet redone).
+- lossy note: occlusion culling is a "cost" change; it can over-cull only if the HZ depth is wrong (identical logic
+  to the PC/Godot path). Kept in LOSSY_CHANGES.md as L-22 (pending review).
 where: `godot_hybrid/project/rendering/ue_globals.gd` `occ_culling_off(hybrid)`; `boot_controller.gd`,
 `level_occluders.gd`, `level_build.gd`; commit `ec4a702`.
 
