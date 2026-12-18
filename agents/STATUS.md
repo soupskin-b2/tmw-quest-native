@@ -1,4 +1,4 @@
-# STATUS (one page; update when something changes - last: 2026-12-17 06:45, session 07)
+# STATUS (one page; update when something changes - last: 2026-12-18 23:40, session 09)
 
 ## Goal
 The Midnight Walk (UE 5.3 exe, Wine/FEX on Quest 3) on Quest 3: native 1680x1760/eye, 72 Hz, no AppSW/reprojection;
@@ -21,14 +21,17 @@ Godot owns no game state. (The older standalone port is the "Godot remake" = rep
 | Godot app, `--hybrid` | app alone sp25: 72 fps; with UE: 71-72 fps (occluders off) | alone sp25 proc_ms 10.7 (occ on) / 9.8 (off), state driver 0.65 ms/frame, mem_static 821 MB, PSS 3.4-4.0 GB |
 | UE process memory | not the blocker | ~0.93 GB PSS (+0.1 GB wine); device RAM 7.9 GB |
 | Visual parity on PC | Stage 3 done | masked SSIM 0.96-0.978 vs real exe (ceiling ~0.99) |
-| XR bridge (`xr/tmwxr.c`) | PC-verified, Quest partly | live XR feedback loop on Quest not verified |
-| VR-mode boot | open | UE boots to MainMenu, not the gameplay world; UE VR needs a real RHI |
+| XR bridge (`xr/tmwxr.c`) | Quest live verified (vr6-vr38) | poses->UE POV exact, hand rigs follow, stick strafe 350 cm/s + 30 deg snap turn, haptics+matchbox interaction end to end |
+| VR-mode boot | B1-B3 done (dev route), B5/B6 open | VR mode boots into Spark world (dev route), TMW_VR_NORENDER ticks 30-68/s, 0 xrEndFrame; `-vr XRSystem` = VR player BP; 0 UE GPU cost |
 | Per-component parity + review cards | NOT built | user requirement (see DECISIONS D-011) |
 | Dynamic actors in hybrid app | broken by strip | `bridge_bound=0`: need a snapshot-fed registry |
+| G-GPU probe (app alone, Potboy Valley, fov2) | DONE: above gate | sp100 21.36 ms (43 fps, GPU% 1.0), sp50 13.49 (66-67), sp25 10.83 (73); fixed ~10.9 + pixel ~10.5 at sp100; pp-bypass -2.2, no-vrs-tonemap -1.0 |
+| B4 input+interaction | verified | matchbox: matches spawned, 3 OpenXR haptics -> bridge -> exporter (hand=1 amp .98/.34/0); stick-zero still walks (game-side, open) |
 
 ## Next (user-approved order 2026-12-18; full roadmap in `reference/PLAN_BRANCH_B.md`)
-0. **G-GPU (inserted, advisor 9, right after B2 / parallel with C)**: Godot standalone at sp100 + foveation 2 on
-   Potboy Valley with pass breakdown (sp25 is already 10.8-11.1 ms GPU of 13.9).
+0. **G-GPU probe DONE (2026-12-18)**: sp100+fov2 = 21.4 ms GPU, 43 fps (sp50 13.5, sp25 10.8; fixed ~10.9 ms of which
+   post 2.2 incl VRS tonemap 1.0; fog/sky 0). STOP condition of the gate met (>16-18 ms): user decision needed before
+   Phase A polish (accept lower screen percentage, e.g. sp50 13.5, or fund a GPU breakdown project for the fixed ~11 ms).
 1. **Phase B - VR-mode path first**: B1 why the VR process boots to `MainMenu` and how to reach the checkpoint world;
    B2 UE's VR path with no real RHI (or zero render cost); B3 XR feedback loop live on Quest; B4 input drives gameplay;
    B5 frame-loop contract (`XR_FB_space_warp` off, layer pose == rendered pose, 72 fps numbers).

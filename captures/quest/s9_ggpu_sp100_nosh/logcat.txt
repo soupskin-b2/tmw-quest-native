@@ -1,0 +1,972 @@
+--------- beginning of main
+12-17 23:01:54.614 W/libc    ( 3323): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+--------- beginning of system
+12-17 23:01:54.758 W/ActivityManager( 1545): Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-17 23:01:54.758 W/ActivityManager( 1545): Slow operation: 51ms so far, now at startProcess: building log message
+12-17 23:01:54.758 I/ActivityManager( 1545): Start proc 29507:com.local.tmwhybrid/u0a105 for next-top-activity {com.local.tmwhybrid/com.godot.game.GodotAppLauncher}
+12-17 23:01:54.758 W/ActivityManager( 1545): Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-17 23:01:54.758 W/ActivityManager( 1545): Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-17 23:01:54.908 I/VrApi   ( 3323): MakeNonblockingRequest: blocked for 18.89ms
+12-17 23:01:54.921 I/ActivityManager( 1545): Flag disabled. Ignoring finishAttachApplication from uid: 10105. pid: 29507
+12-17 23:01:54.926 W/libc    (29507): Access denied finding property "vendor.debug.egl.profiler"
+12-17 23:01:54.957 W/libc    ( 4493): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:01:55.070 W/libc    ( 1420): Access denied finding property "persist.bolt.unsigned_pd"
+12-17 23:01:55.261 E/godot   (29507): WARNING: Property not found: 'xr/openxr/extensions/hand_tracking'.
+12-17 23:01:55.261 E/godot   (29507):    at: get_setting_with_override (core\config\project_settings.cpp:435)
+12-17 23:01:55.369 W/WindowManager( 1545): Failed looking up window session=Session{a4bc345 29507:u0a10105} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6161 com.android.server.wm.Session.updateRequestedVisibleTypes:696 android.view.IWindowSession$Stub.onTransact:1040 
+12-17 23:01:55.413 I/godot   (29507): Godot Engine v4.7.2.stable.custom_build.0e6fb722d (2026-12-13 15:56:06 UTC) - https://godotengine.org
+12-17 23:01:55.448 W/libc    ( 3323): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:01:55.513 W/libc    (  990): Access denied finding property "persist.vendor.camera.cvAEC.debug"
+12-17 23:01:55.514 W/libc    (  990): Access denied finding property "persist.vendor.camera.cvAEC.debug"
+12-17 23:01:55.514 W/libc    (  990): Access denied finding property "persist.vendor.camera.cvAEC.debug"
+12-17 23:01:55.583 W/libc    (29507): Access denied finding property "ro.vendor.product.model_extended"
+12-17 23:01:55.594 W/libc    (29507): Access denied finding property "ro.device.feature.tracking.inside_out_body_tracking.disabled"
+12-17 23:01:55.594 W/libc    (29507): Access denied finding property "ro.vendor.hw.device_config"
+12-17 23:01:55.594 W/libc    (29507): Access denied finding property "ro.vendor.product.model_extended"
+12-17 23:01:55.675 I/godot   (29507): OpenXR: Created instance for OpenXR 1.1.54
+12-17 23:01:55.675 I/godot   (29507): OpenXR: Running on OpenXR runtime:  Oculus   210.184.0
+12-17 23:01:55.685 I/godot   (29507): OpenXR: XrGraphicsRequirementsVulkan2KHR:
+12-17 23:01:55.685 I/godot   (29507):  - minApiVersionSupported:  1.0.0
+12-17 23:01:55.685 I/godot   (29507):  - maxApiVersionSupported:  1.2.0
+12-17 23:01:55.695 I/godot   (29507): Vulkan 1.3.295 - Forward Mobile - Using Device #0: Qualcomm - Adreno (TM) 740
+12-17 23:01:56.000 I/VrApi   ( 3323): FPS=58/90,Prd=58ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/2,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=2.27ms,App=5.02ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=7.43ms,LCnt=3(DR0,LM0),GPU%=0.30,CPU%=0.79(W0.93),CFL=inf/-inf,ICFLp95=0.00,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=1,PoseAgeP95=0.00
+12-17 23:01:56.036 I/godot   (29507): TMW AudioDriverAAudio: ACTIVE (rate=48000, ch=2, burst=192, perf=12)
+12-17 23:01:56.036 I/godot   (29507): 
+12-17 23:01:56.429 I/godot   (29507): TMW_PCK: early-mount 0000_tmw_hotfix2.pck -> true
+12-17 23:01:56.436 I/godot   (29507): TMW_PCK: early-mount 000_tmw_hotfix.pck -> true
+12-17 23:01:56.781 I/godot   (29507): TMW_PCK: early-mount 00_tmw_update.pck -> true
+12-17 23:01:56.786 I/godot   (29507): TMW_PCK: early-mount 01_tmw_gdf.pck -> true
+12-17 23:01:57.000 I/VrApi   ( 3323): FPS=89/90,Prd=31ms,Tear=1,Early=74,Stale=6,Stale2/5/10/max=1/0/0/4,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/4,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.69ms,App=2.16ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.38ms,LCnt=2(DR1,LM2),GPU%=0.28,CPU%=0.56(W0.58),CFL=-5.95/25.43,ICFLp95=25.47,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=254,PoseAgeP95=0.00
+12-17 23:01:57.382 I/godot   (29507): TMW_PCK: early-mount tmw_assets.pck -> true
+12-17 23:01:57.604 E/godot   (29507): WARNING: 'res://scenes/boot.tscn': In external resource #1, invalid UID: 'uid://bw0wg6u3fu5a0' - using text path instead: 'res://assets/textures/Skybox_Spark_06.png'.
+12-17 23:01:57.604 E/godot   (29507):    at: open (core\io\resource_format_binary.cpp:1028)
+12-17 23:01:58.000 I/VrApi   ( 3323): FPS=90/90,Prd=23ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.63ms,App=1.85ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.29ms,LCnt=1(DR90,LM0),GPU%=0.25,CPU%=0.46(W0.51),CFL=13.78/21.01,ICFLp95=19.64,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=186,PoseAgeP95=0.00
+12-17 23:01:58.026 I/godot   (29507): TMW_NATIVE: TMWRuntime C++20 GDExtension initialized (Godot 4.7.2).
+12-17 23:01:58.026 I/godot   (29507): TMW_NATIVE: OpenXR ready | refresh_rate=72.0Hz | render_scale=1.0
+12-17 23:01:58.104 I/godot   (29507): TMW_SKEL: Potboy rigged with 33 bones (animated=13)!
+12-17 23:01:58.165 I/godot   (29507): TMW_SKEL: Crawler rigged with 64 bones (animated=17)!
+12-17 23:01:58.188 I/godot   (29507): TMW_ENV: Loaded 13 UE5 environment zone presets from ue5_env_presets.json
+12-17 23:01:58.190 I/godot   (29507): TMW_OCC: rays per thread 1024, threads 6
+12-17 23:01:58.190 I/godot   (29507): TMW_XR_FOVEATION: level 2 supported=true dynamic=false
+12-17 23:01:58.190 I/godot   (29507): TMW_XR_PERF: cpu/gpu level 3 requested
+12-17 23:01:58.338 I/godot   (29507): TMW_VBLUR_HALF: LOSSY half-resolution vignette blur true (sep=true)
+12-17 23:01:58.370 I/godot   (29507): TMW_POST_FUSE: LOSSY fused half-res tonemap + blur / full-res tonemap + composite true (mv=true)
+12-17 23:01:58.392 I/godot   (29507): TMW_SCALABILITY: { "AntiAliasing": 2, "Effects": 2, "Foliage": 2, "GlobalIllumination": 2, "PostProcess": 2, "Reflection": 2, "Shading": 2, "Shadow": 2, "Texture": 2, "ViewDistance": 2 }
+12-17 23:01:58.399 I/godot   (29507): TMW_ENV: exact UE5 HDR tonemapper zone=03_Potboy_Valley EV100=0.00 bias=0.00 calib=1.800 -> exposure 1.5000
+12-17 23:01:58.456 I/godot   (29507): TMW_ENV: processed sky skylight_processed (128x128 mips=8)
+12-17 23:01:58.456 I/godot   (29507): TMW_ENV: exact SkyLight Desert_Outer_HDR.Desert_Outer_HDR angle=247.68 lin_color=(0.02215, 0.044561, 0.062816)
+12-17 23:01:58.459 I/godot   (29507): TMW_ENV: exact UE5 HDR tonemapper zone=03_Potboy_Valley EV100=0.00 bias=1.00 calib=1.000 -> exposure 2.0000
+12-17 23:01:58.459 I/godot   (29507): TMW_ENV: runtime env applied: fog=runtime Persistent_Background_Objects::ExponentialHeightFog_0 volfog=false ssao=false ssr=false ssil=false
+12-17 23:01:58.566 I/godot   (29507): TMW_HYBRID: live runtime, flow graphs and native logic nodes disabled; level builds no collision
+12-17 23:01:59.000 I/VrApi   ( 3323): FPS=90/90,Prd=22ms,Tear=0,Early=0,Stale=1,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.65ms,App=1.85ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.44ms,LCnt=1(DR90,LM0),GPU%=0.25,CPU%=0.41(W0.50),CFL=12.51/17.23,ICFLp95=16.25,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:01:59.847 I/godot   (29507): TMW_BAKE: merged chapter01_full__03_Potboy_Valley (filter=true): 10667 receivers, 89 static + 24 draw-distance lights, 16787006 + 8616613 texels (161.8 MB)
+12-17 23:01:59.904 I/godot   (29507): TMW_SLICE: Loaded 510 exact UE5 MaterialInstanceConstant definitions.
+12-17 23:01:59.907 I/godot   (29507): TMW_SLICE: Loaded 16 exact UE5 Landscape material & weightmap definitions.
+12-17 23:01:59.909 I/godot   (29507): TMW_SLICE: Loaded volumetric presets (9 spheres, 5 groundfog).
+12-17 23:02:00.000 I/VrApi   ( 3323): FPS=91/90,Prd=22ms,Tear=0,Early=0,Stale=1,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.66ms,App=2.10ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.90ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.41(W0.50),CFL=11.88/16.16,ICFLp95=15.26,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=186,PoseAgeP95=0.00
+12-17 23:02:00.417 I/godot   (29507): TMW_SLICE: Indexed chapter01_full.json [QUEST3_LIVE] in 392ms | sublevels=["01_The_Crater", "02_Monster_Encounter", "03_Potboy_Valley", "04_Puzzle_Area", "05_The_Midnight_Walk", "Persistent_Background_Objects", "TMW_TheSpark_Persistent"]
+12-17 23:02:00.424 I/godot   (29507): TMW_ENV: exact UE5 HDR tonemapper zone=default EV100=0.00 bias=0.00 calib=1.800 -> exposure 1.5000
+12-17 23:02:01.000 I/VrApi   ( 3323): FPS=91/90,Prd=23ms,Tear=1,Early=0,Stale=3,Stale2/5/10/max=1/0/0/2,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.86ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.37ms,LCnt=1(DR90,LM0),GPU%=0.25,CPU%=0.46(W0.59),CFL=11.71/17.71,ICFLp95=15.46,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=188,PoseAgeP95=0.00
+12-17 23:02:01.846 I/godot   (29507): TMW_CB_BODY: mode 65635
+12-17 23:02:01.847 I/godot   (29507): TMW_GDF_CONST: distance field compiled out (never bound this session)
+12-17 23:02:01.966 I/godot   (29507): TMW_RVT: Loaded baked R32F heightmap 2048x1024
+12-17 23:02:02.000 I/VrApi   ( 3323): FPS=90/90,Prd=23ms,Tear=1,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.89ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.38ms,LCnt=1(DR91,LM0),GPU%=0.24,CPU%=0.47(W0.51),CFL=11.93/17.84,ICFLp95=16.41,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=188,PoseAgeP95=0.00
+12-17 23:02:02.242 I/godot   (29507): TMW_SLICE: UE light table 1 lights
+12-17 23:02:02.242 I/godot   (29507): TMW_UE_ROUTE: gen=8 port=1
+12-17 23:02:02.242 I/godot   (29507): TMW_FOG_CONST: Persistent_Background_Objects sets 1 baked 2 stale 0
+12-17 23:02:02.242 I/godot   (29507): TMW_SLICE: Streamed [Persistent_Background_Objects | EXACT_PCVR] in 1818ms | landscapes=0 | meshes=4 | HISM_cells=0 | lights=1 | fog_cards=0 | candles=0
+12-17 23:02:02.244 I/godot   (29507): TMW_SLICE: 1 instances excluded from decals
+12-17 23:02:02.244 I/godot   (29507): TMW_BAKE: 1 bakeable lights skip static geometry, 0 lights kept on it
+12-17 23:02:02.244 I/godot   (29507): TMW_SUBCULL: [Persistent_Background_Objects] 0 twins, 0 self, 0 skipped (bake-bound, no shadows)
+12-17 23:02:02.244 I/godot   (29507): TMW_GAME: Registered streamed sublevel lights for Persistent_Background_Objects
+12-17 23:02:02.636 I/godot   (29507): TMW_UE_PORT: unported BLEND_Translucent material /Game/Materials/M_FadingLine_Inst hidden
+12-17 23:02:03.000 I/VrApi   ( 3323): FPS=90/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.89ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.62ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.40(W0.52),CFL=11.65/16.52,ICFLp95=15.35,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:04.000 I/VrApi   ( 3323): FPS=90/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/285MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.65ms,App=2.04ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.57ms,LCnt=1(DR90,LM0),GPU%=0.25,CPU%=0.35(W0.44),CFL=11.52/15.92,ICFLp95=14.85,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=190,PoseAgeP95=0.00
+12-17 23:02:04.851 I/godot   (29507): TMW_MOBILE_DECALS: spawned 27 projected decal boxes (7 mats) in TMW_TheSpark_Persistent
+12-17 23:02:05.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.65ms,App=2.06ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.63ms,LCnt=1(DR91,LM0),GPU%=0.25,CPU%=0.40(W0.57),CFL=11.52/15.62,ICFLp95=14.75,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=202,PoseAgeP95=0.00
+12-17 23:02:05.062 I/godot   (29507): TMW_SLICE: Spawned 8 cooked ambient Niagara emitters in TMW_TheSpark_Persistent
+12-17 23:02:05.062 I/godot   (29507): TMW_SLICE: UE light table 17 lights
+12-17 23:02:05.062 I/godot   (29507): TMW_UE_ROUTE: gen=69 port=4
+12-17 23:02:05.062 I/godot   (29507): TMW_FOG_CONST: TMW_TheSpark_Persistent sets 1 baked 18 stale 0
+12-17 23:02:05.062 I/godot   (29507): TMW_SLICE: Streamed [TMW_TheSpark_Persistent | EXACT_PCVR] in 2818ms | landscapes=0 | meshes=40 | HISM_cells=0 | lights=16 | fog_cards=1 | candles=0
+12-17 23:02:05.073 I/godot   (29507): TMW_SLICE: 57 instances excluded from decals
+12-17 23:02:05.074 I/godot   (29507): TMW_BAKE: 13 bakeable lights skip static geometry, 3 lights kept on it
+12-17 23:02:05.074 I/godot   (29507): TMW_SUBCULL: [TMW_TheSpark_Persistent] 0 twins, 0 self, 0 skipped (bake-bound, no shadows)
+12-17 23:02:05.074 I/godot   (29507): TMW_GAME: Registered streamed sublevel lights for TMW_TheSpark_Persistent
+12-17 23:02:05.488 W/libc    ( 3323): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:02:06.000 I/VrApi   ( 3323): FPS=90/90,Prd=22ms,Tear=1,Early=0,Stale=2,Stale2/5/10/max=1/0/0/2,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.91ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.24ms,LCnt=1(DR90,LM0),GPU%=0.25,CPU%=0.45(W0.67),CFL=11.58/15.77,ICFLp95=14.82,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=184,PoseAgeP95=0.00
+12-17 23:02:07.000 I/VrApi   ( 3323): FPS=90/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.88ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.56ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.40(W0.45),CFL=11.73/16.20,ICFLp95=15.13,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=188,PoseAgeP95=0.00
+12-17 23:02:08.000 I/VrApi   ( 3323): FPS=91/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.88ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.60ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.39(W0.41),CFL=11.58/16.11,ICFLp95=14.99,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=192,PoseAgeP95=0.00
+12-17 23:02:09.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.97ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.83ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.39(W0.41),CFL=11.50/15.70,ICFLp95=14.75,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=186,PoseAgeP95=0.00
+12-17 23:02:10.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=1,Early=0,Stale=1,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.85ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.32ms,LCnt=1(DR91,LM0),GPU%=0.25,CPU%=0.41(W0.44),CFL=11.50/15.56,ICFLp95=14.72,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=198,PoseAgeP95=0.00
+12-17 23:02:11.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.86ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.83ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.41(W0.45),CFL=11.74/15.65,ICFLp95=14.90,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=198,PoseAgeP95=0.00
+12-17 23:02:12.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.85ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.20ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.42(W0.54),CFL=11.50/15.56,ICFLp95=14.71,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:13.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.86ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.84ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.42(W0.48),CFL=11.38/15.43,ICFLp95=14.58,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:14.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=4099MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.86ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.17ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.43(W0.55),CFL=11.31/15.56,ICFLp95=14.54,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:15.021 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=1,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.84ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.50ms,LCnt=1(DR91,LM0),GPU%=0.24,CPU%=0.43(W0.50),CFL=11.44/15.34,ICFLp95=14.60,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:16.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.85ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.93ms,LCnt=1(DR91,LM0),GPU%=0.24,CPU%=0.41(W0.47),CFL=11.49/15.32,ICFLp95=14.64,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:17.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.86ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.75ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.42(W0.50),CFL=11.43/15.29,ICFLp95=14.60,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:18.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.93ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.18ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.40(W0.52),CFL=11.37/15.44,ICFLp95=14.58,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:19.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.85ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.46ms,LCnt=1(DR91,LM0),GPU%=0.24,CPU%=0.38(W0.51),CFL=11.47/15.34,ICFLp95=14.63,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=186,PoseAgeP95=0.00
+12-17 23:02:20.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.98ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.28ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.38(W0.38),CFL=11.45/15.29,ICFLp95=14.58,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:21.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.96ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.40ms,LCnt=1(DR91,LM0),GPU%=0.25,CPU%=0.39(W0.48),CFL=11.58/15.31,ICFLp95=14.60,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=188,PoseAgeP95=0.00
+12-17 23:02:22.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.92ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.99ms,LCnt=1(DR90,LM0),GPU%=0.25,CPU%=0.40(W0.51),CFL=11.58/15.55,ICFLp95=14.73,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=194,PoseAgeP95=0.00
+12-17 23:02:23.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.85ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.74ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.39(W0.46),CFL=11.56/15.58,ICFLp95=14.75,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=186,PoseAgeP95=0.00
+12-17 23:02:24.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.86ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.42ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.39(W0.43),CFL=11.50/15.45,ICFLp95=14.62,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:25.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.86ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.87ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.42(W0.46),CFL=11.44/15.30,ICFLp95=14.61,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:25.633 I/godot   (29507): TMW_MOBILE_DECALS: spawned 94 projected decal boxes (12 mats) in 03_Potboy_Valley
+12-17 23:02:25.686 I/godot   (29507): TMW_SLICE: Spawned 53 cooked ambient Niagara emitters in 03_Potboy_Valley
+12-17 23:02:25.688 I/godot   (29507): TMW_SLICE: UE light table 83 lights
+12-17 23:02:25.688 I/godot   (29507): TMW_UE_ROUTE: gen=971 port=7
+12-17 23:02:25.688 I/godot   (29507): TMW_FOG_CONST: 03_Potboy_Valley sets 1 baked 178 stale 0
+12-17 23:02:25.688 I/godot   (29507): TMW_SLICE: Streamed [03_Potboy_Valley | EXACT_PCVR] in 20614ms | landscapes=4 | meshes=842 | HISM_cells=17 | lights=66 | fog_cards=59 | candles=7
+12-17 23:02:25.901 I/godot   (29507): TMW_SLICE: 333 instances excluded from decals
+12-17 23:02:25.905 I/godot   (29507): TMW_BAKE: 66 bakeable lights skip static geometry, 7 lights kept on it
+12-17 23:02:26.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.92ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.23ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.42(W0.53),CFL=11.51/15.35,ICFLp95=14.65,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:26.174 I/godot   (29507): TMW_SUBCULL: resync 0 of 17 HISMs selected, 0 twins drawing
+12-17 23:02:26.174 I/godot   (29507): TMW_SUBCULL: [03_Potboy_Valley] 407 twins, 0 self, 0 skipped (bake-bound, no shadows)
+12-17 23:02:26.179 I/godot   (29507): TMW_GAME: Registered streamed sublevel lights for 03_Potboy_Valley
+12-17 23:02:26.195 I/godot   (29507): TMW_ENV: exact UE5 HDR tonemapper zone=03_Potboy_Valley EV100=0.00 bias=0.00 calib=1.800 -> exposure 1.5000
+12-17 23:02:26.195 I/godot   (29507): TMW_ENV: processed sky skylight_processed (128x128 mips=8)
+12-17 23:02:26.195 I/godot   (29507): TMW_ENV: exact SkyLight Desert_Outer_HDR.Desert_Outer_HDR angle=247.68 lin_color=(0.02215, 0.044561, 0.062816)
+12-17 23:02:26.198 I/godot   (29507): TMW_ENV: exact UE5 HDR tonemapper zone=03_Potboy_Valley EV100=0.00 bias=1.00 calib=1.000 -> exposure 2.0000
+12-17 23:02:26.198 I/godot   (29507): TMW_ENV: runtime env applied: fog=runtime Persistent_Background_Objects::ExponentialHeightFog_0 volfog=false ssao=false ssr=false ssil=false
+12-17 23:02:26.215 I/godot   (29507): TMW_GDF: bound cooked sparse clipmaps for 03_Potboy_Valley
+12-17 23:02:27.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=1,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.91ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.48ms,LCnt=1(DR91,LM0),GPU%=0.25,CPU%=0.42(W0.51),CFL=11.45/15.65,ICFLp95=14.71,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=186,PoseAgeP95=0.00
+12-17 23:02:28.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.93ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.47ms,LCnt=1(DR91,LM0),GPU%=0.25,CPU%=0.44(W0.68),CFL=11.56/15.61,ICFLp95=14.79,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=194,PoseAgeP95=0.00
+12-17 23:02:29.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.91ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.74ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.45(W0.50),CFL=11.71/15.48,ICFLp95=14.80,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=190,PoseAgeP95=0.00
+12-17 23:02:30.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.65ms,App=1.87ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.16ms,LCnt=1(DR90,LM0),GPU%=0.24,CPU%=0.40(W0.40),CFL=11.54/15.43,ICFLp95=14.66,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:31.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.86ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.59ms,LCnt=1(DR90,LM0),GPU%=0.25,CPU%=0.39(W0.48),CFL=11.48/15.28,ICFLp95=14.61,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=184,PoseAgeP95=0.00
+12-17 23:02:31.624 W/libc    ( 3323): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:02:32.000 I/VrApi   ( 3323): FPS=91/90,Prd=21ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/5,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.64ms,App=1.85ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.68ms,LCnt=1(DR91,LM0),GPU%=0.24,CPU%=0.39(W0.74),CFL=11.46/15.50,ICFLp95=14.72,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=188,PoseAgeP95=0.00
+12-17 23:02:33.000 I/VrApi   ( 3323): FPS=90/90,Prd=21ms,Tear=0,Early=0,Stale=1,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/4,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.68ms,App=2.02ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.12ms,LCnt=1(DR90,LM0),GPU%=0.25,CPU%=0.43(W0.60),CFL=11.53/15.53,ICFLp95=14.70,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=188,PoseAgeP95=0.00
+12-17 23:02:34.000 I/VrApi   ( 3323): FPS=91/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/3,2361/599MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.72ms,App=2.15ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.62ms,LCnt=1(DR90,LM0),GPU%=0.26,CPU%=0.39(W0.46),CFL=11.60/15.51,ICFLp95=14.74,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=186,PoseAgeP95=0.00
+12-17 23:02:35.000 I/VrApi   ( 3323): FPS=91/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/3,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=2288MB,PLS=0,Temp=42.0C/0.0C,TW=0.72ms,App=2.33ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=5.81ms,LCnt=1(DR90,LM0),GPU%=0.28,CPU%=0.41(W0.55),CFL=11.54/15.47,ICFLp95=14.72,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:36.026 I/VrApi   ( 3323): FPS=91/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/3,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=0.73ms,App=2.27ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.06ms,LCnt=1(DR90,LM0),GPU%=0.28,CPU%=0.39(W0.61),CFL=11.48/15.60,ICFLp95=14.66,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:37.000 I/VrApi   ( 3323): FPS=90/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/3,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=0.72ms,App=2.25ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.55ms,LCnt=1(DR90,LM0),GPU%=0.28,CPU%=0.44(W0.70),CFL=11.42/15.54,ICFLp95=14.65,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:38.000 I/VrApi   ( 3323): FPS=90/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/3,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=0.73ms,App=2.25ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.58ms,LCnt=1(DR90,LM0),GPU%=0.28,CPU%=0.42(W0.47),CFL=11.40/15.39,ICFLp95=14.58,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=180,PoseAgeP95=0.00
+12-17 23:02:38.722 I/godot   (29507): TMW_MOBILE_DECALS: spawned 84 projected decal boxes (9 mats) in 02_Monster_Encounter
+12-17 23:02:38.948 I/godot   (29507): TMW_SLICE: Spawned 52 cooked ambient Niagara emitters in 02_Monster_Encounter
+12-17 23:02:38.952 I/godot   (29507): TMW_SLICE: UE light table 117 lights
+12-17 23:02:38.952 I/godot   (29507): TMW_UE_ROUTE: gen=1561 port=13
+12-17 23:02:38.952 I/godot   (29507): TMW_FOG_CONST: 02_Monster_Encounter sets 2 baked 264 stale 178
+12-17 23:02:38.952 I/godot   (29507): TMW_SLICE: Streamed [02_Monster_Encounter | EXACT_PCVR] in 12737ms | landscapes=9 | meshes=671 | HISM_cells=7 | lights=34 | fog_cards=18 | candles=3
+12-17 23:02:39.000 I/VrApi   ( 3323): FPS=91/90,Prd=22ms,Tear=1,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/3,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=0.73ms,App=2.35ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.43ms,LCnt=1(DR91,LM0),GPU%=0.29,CPU%=0.42(W0.44),CFL=11.38/15.38,ICFLp95=14.58,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:39.090 I/godot   (29507): TMW_SLICE: 295 instances excluded from decals
+12-17 23:02:39.092 I/godot   (29507): TMW_BAKE: 33 bakeable lights skip static geometry, 4 lights kept on it
+12-17 23:02:39.374 I/godot   (29507): TMW_SUBCULL: resync 0 of 24 HISMs selected, 0 twins drawing
+12-17 23:02:39.374 I/godot   (29507): TMW_SUBCULL: [02_Monster_Encounter] 301 twins, 0 self, 0 skipped (bake-bound, no shadows)
+12-17 23:02:39.378 I/godot   (29507): TMW_GAME: Registered streamed sublevel lights for 02_Monster_Encounter
+12-17 23:02:39.497 I/godot   (29507): TMW_SKEL: bound the cooked Potboy body material
+12-17 23:02:39.501 I/godot   (29507): TMW_ENV: exact UE5 HDR tonemapper zone=03_Potboy_Valley EV100=0.00 bias=0.00 calib=1.800 -> exposure 1.5000
+12-17 23:02:39.502 I/godot   (29507): TMW_ENV: processed sky skylight_processed (128x128 mips=8)
+12-17 23:02:39.502 I/godot   (29507): TMW_ENV: exact SkyLight Desert_Outer_HDR.Desert_Outer_HDR angle=247.68 lin_color=(0.02215, 0.044561, 0.062816)
+12-17 23:02:39.504 I/godot   (29507): TMW_ENV: exact UE5 HDR tonemapper zone=03_Potboy_Valley EV100=0.00 bias=1.00 calib=1.000 -> exposure 2.0000
+12-17 23:02:39.504 I/godot   (29507): TMW_ENV: runtime env applied: fog=runtime Persistent_Background_Objects::ExponentialHeightFog_0 volfog=false ssao=false ssr=false ssil=false
+12-17 23:02:39.505 I/godot   (29507): TMW_GDF: bound cooked sparse clipmaps for 03_Potboy_Valley
+12-17 23:02:39.505 I/godot   (29507): TMW_GAME: SPOT 0 -> 03 Potboy Valley (27.8755, 18.027, -93.1194)
+12-17 23:02:39.505 I/godot   (29507): TMW_GAME: Active render_profile = QUEST3_LIVE
+12-17 23:02:39.557 I/godot   (29507): TMW_UMG: Loaded 102 cooked WidgetBlueprints
+12-17 23:02:39.646 W/libc    (29507): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:02:39.656 I/godot   (29507): TMW_NATIVE: XR_SESSION_BEGUN res=1680x1760 refresh=90.0Hz
+12-17 23:02:39.659 W/libc    (29507): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:02:39.829 I/godot   (29507): TMW_LOD: XR eye projection P00 0.7356 P11 0.7356 (camera P00 1.3653 P11 1.3032) -> ScreenMultiple 0.3678 (was 0.6826)
+12-17 23:02:40.000 I/VrApi   ( 3323): FPS=91/90,Prd=22ms,Tear=0,Early=0,Stale=0,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/3,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=0.73ms,App=2.25ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=6.27ms,LCnt=1(DR90,LM0),GPU%=0.29,CPU%=0.46(W0.67),CFL=11.61/15.40,ICFLp95=14.72,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=182,PoseAgeP95=0.00
+12-17 23:02:40.276 I/ActivityManager( 1545): Process com.meta.rl.trust.service (pid 10388) has died: cch+75 CEM 
+12-17 23:02:40.301 I/ActivityManager( 1545): Process com.oculus.backuptransportservice (pid 6756) has died: cch+65 CEM 
+12-17 23:02:40.322 I/ActivityManager( 1545): Process com.android.providers.calendar (pid 15969) has died: cch+65 CEM 
+12-17 23:02:40.343 I/ActivityManager( 1545): Process android.process.acore (pid 27714) has died: cch+55 CEM 
+12-17 23:02:40.372 I/ActivityManager( 1545): Process com.oculus.socialplatform (pid 21774) has died: cch+55 CEM 
+12-17 23:02:40.396 I/ActivityManager( 1545): Process com.oculus.configuration (pid 11751) has died: cch+95 CEM 
+12-17 23:02:40.434 I/godot   (29507): TMW_HALFRES_FOG: active (420x440, views=2, elems=71)
+12-17 23:02:40.436 I/godot   (29507): TMW_VRS_FB: add_depth=1 fmt=129 (transient)
+12-17 23:02:40.436 I/godot   (29507): TMW_VRS_TONEMAP: multiview FDM direct-RT tonemap active (size=(1680, 1760), srgb=false)
+12-17 23:02:40.520 I/ActivityManager( 1545): Process com.oculus.identitymanagement.service (pid 16079) has died: cch+85 CEM 
+12-17 23:02:40.539 I/ActivityManager( 1545): Process com.android.permissioncontroller (pid 28599) has died: cch+75 CEM 
+12-17 23:02:40.561 I/ActivityManager( 1545): Process com.android.externalstorage (pid 26997) has died: cch+65 CEM 
+12-17 23:02:40.580 I/ActivityManager( 1545): Process android.process.media (pid 27019) has died: cch+55 CEM 
+12-17 23:02:40.603 I/ActivityManager( 1545): Process com.oculus.hzosgallery (pid 30124) has died: cch+45 CEM 
+12-17 23:02:40.632 I/ActivityManager( 1545): Process com.android.settings (pid 27169) has died: cch+35 CEM 
+12-17 23:02:40.650 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=1 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=60.16 phys_ms=0.08 rcpu_ms=0.17 setup_ms=173.00 mem_static_mb=730.4
+12-17 23:02:40.650 I/godot   (29507): TMW_GD_PROF: frames=4 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.04 s_dd=0.55 s_lf=0.39 slice=1.00 lod=14.20 hand=0.02 umg=0.00
+12-17 23:02:40.653 I/ActivityManager( 1545): Process com.oculus.deviceauthserver (pid 27488) has died: cch+25 CEM 
+12-17 23:02:40.661 W/libc    (29507): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:02:40.669 W/libc    ( 3323): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:02:40.679 I/ActivityManager( 1545): Process horizonos.openxr.runtimebroker (pid 21094) has died: cch+15 CEM 
+12-17 23:02:40.707 I/ActivityManager( 1545): Process com.oculus.store (pid 3434) has died: cch+5 CEM 
+12-17 23:02:40.992 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=1 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=60.16 phys_ms=0.08 rcpu_ms=3.75 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:02:40.993 I/godot   (29507): TMW_GD_PROF: frames=11 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.26 slice=0.31 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:41.000 I/VrApi   ( 3323): FPS=74/72,Prd=26ms,Tear=0,Early=0,Stale=6,Stale2/5/10/max=2/0/0/4,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/4,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=2.01ms,App=17.17ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=31.73ms,LCnt=3(DR91,LM2),GPU%=0.58,CPU%=0.53(W0.73),CFL=11.52/16.49,ICFLp95=15.10,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=200,PoseAgeP95=0.00
+12-17 23:02:41.000 I/VrApi   (29507): FPS=1/72,Prd=0ms,Tear=0,Early=0,Stale=38,Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/4,2361/492MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=2.01ms,App=0.00ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=0.00ms,LCnt=3(DR91,LM2),GPU%=0.49,CPU%=0.53(W0.73),CFL=11.52/16.49,ICFLp95=15.10,LD=0,SF=0.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=200,PoseAgeP95=0.00
+12-17 23:02:41.381 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=19 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=39.20 phys_ms=0.07 rcpu_ms=3.69 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:02:41.381 I/godot   (29507): TMW_GD_PROF: frames=13 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:41.464 I/godot   (29507): GPU PROFILE (total 25.951ms): 
+12-17 23:02:41.464 I/godot   (29507): 	-Prepare Render Frame: 0.022290339393ms
+12-17 23:02:41.464 I/godot   (29507): 	-Cull 3D Scene: 0.02729031347459ms
+12-17 23:02:41.464 I/godot   (29507): 	-Setup Sky: 0.11912909630806ms
+12-17 23:02:41.464 I/godot   (29507): 	-Render Opaque + Transparent: 27.2085453156502ms
+12-17 23:02:41.734 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=19 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=39.20 phys_ms=0.07 rcpu_ms=4.24 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:02:41.734 I/godot   (29507): TMW_GD_PROF: frames=12 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:42.000 I/VrApi   ( 3323): FPS=30/72,Prd=45ms,Tear=5,Early=10,Stale=36,Stale2/5/10/max=0/2/1/15,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=8/4,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=1.67ms,App=24.66ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=54.18ms,LCnt=4(DR80,LM3),GPU%=0.83,CPU%=0.60(W0.63),CFL=12.63/22.23,ICFLp95=21.44,LD=0,SF=0.70,DpuScale=1.00,LP=0,DVFS=0,Preempt=307,PoseAgeP95=0.00
+12-17 23:02:42.000 I/VrApi   (29507): FPS=30/72,Prd=81ms,Tear=5,Early=11,Stale=66,Stale2/5/10/max=3/0/1/88,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=8/4,2361/492MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.67ms,App=23.47ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=50.63ms,LCnt=4(DR80,LM3),GPU%=0.83,CPU%=0.60(W0.63),CFL=12.63/22.23,ICFLp95=21.44,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=307,PoseAgeP95=0.00
+12-17 23:02:42.097 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=19 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=39.20 phys_ms=0.07 rcpu_ms=3.31 setup_ms=108.00 mem_static_mb=730.4
+12-17 23:02:42.097 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.03 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:42.447 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=35 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=31.48 phys_ms=0.15 rcpu_ms=3.21 setup_ms=99.00 mem_static_mb=730.4
+12-17 23:02:42.447 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:42.470 I/godot   (29507): GPU PROFILE (total 24.118ms): 
+12-17 23:02:42.470 I/godot   (29507): 	-Render Opaque + Transparent: 25.1714991519326ms
+12-17 23:02:42.801 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=35 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=31.48 phys_ms=0.15 rcpu_ms=3.51 setup_ms=95.00 mem_static_mb=730.4
+12-17 23:02:42.801 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:43.000 I/VrApi   (29507): FPS=38/72,Prd=73ms,Tear=0,Early=3,Stale=38,Stale2/5/10/max=5/0/0/3,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,2361/492MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.46ms,App=21.51ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.49ms,LCnt=3(DR73,LM2),GPU%=0.94,CPU%=0.34(W0.40),CFL=15.05/22.29,ICFLp95=20.41,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:02:43.000 I/VrApi   ( 3323): FPS=45/72,Prd=62ms,Tear=0,Early=23,Stale=47,Stale2/5/10/max=11/0/2/10,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/4,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=1.46ms,App=22.13ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=32.41ms,LCnt=3(DR73,LM2),GPU%=0.94,CPU%=0.34(W0.40),CFL=15.05/22.29,ICFLp95=20.41,LD=0,SF=0.50,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:02:43.154 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=40 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.84 phys_ms=0.10 rcpu_ms=3.97 setup_ms=139.00 mem_static_mb=730.4
+12-17 23:02:43.154 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:43.483 I/godot   (29507): GPU PROFILE (total 25.561ms): 
+12-17 23:02:43.483 I/godot   (29507): 	-Render Opaque + Transparent: 24.8691513061523ms
+12-17 23:02:43.510 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=40 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.84 phys_ms=0.10 rcpu_ms=3.95 setup_ms=101.00 mem_static_mb=730.4
+12-17 23:02:43.510 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:43.863 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=40 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.84 phys_ms=0.10 rcpu_ms=3.58 setup_ms=108.00 mem_static_mb=730.4
+12-17 23:02:43.863 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:44.000 I/VrApi   (29507): FPS=40/72,Prd=76ms,Tear=0,Early=2,Stale=33,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,2361/492MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.47ms,App=21.83ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=50.39ms,LCnt=3(DR72,LM2),GPU%=0.98,CPU%=0.27(W0.32),CFL=14.74/21.12,ICFLp95=19.80,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:44.000 I/VrApi   ( 3323): FPS=43/72,Prd=52ms,Tear=0,Early=16,Stale=39,Stale2/5/10/max=7/1/0/9,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/4,2361/492MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=1.47ms,App=17.12ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=21.59ms,LCnt=3(DR72,LM2),GPU%=0.98,CPU%=0.27(W0.32),CFL=14.74/21.12,ICFLp95=19.80,LD=0,SF=0.50,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:44.219 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=39 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.94 phys_ms=0.06 rcpu_ms=3.44 setup_ms=96.00 mem_static_mb=730.4
+12-17 23:02:44.219 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:44.497 I/godot   (29507): GPU PROFILE (total 25.529ms): 
+12-17 23:02:44.497 I/godot   (29507): 	-Render Opaque + Transparent: 24.8714996337891ms
+12-17 23:02:44.573 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=39 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.94 phys_ms=0.06 rcpu_ms=3.66 setup_ms=147.00 mem_static_mb=730.4
+12-17 23:02:44.573 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:44.929 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=39 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.94 phys_ms=0.06 rcpu_ms=3.84 setup_ms=88.00 mem_static_mb=730.4
+12-17 23:02:44.929 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:45.000 I/VrApi   ( 3323): FPS=44/72,Prd=48ms,Tear=0,Early=11,Stale=46,Stale2/5/10/max=8/3/0/7,VSnc=1,Lat=-4,Fov=0,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/0/0,SP=N/N/N,Mem=3196MHz,Free=1571MB,PLS=0,Temp=42.0C/0.0C,TW=1.51ms,App=22.18ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=23.17ms,LCnt=3(DR72,LM2),GPU%=0.99,CPU%=0.19(W0.28),CFL=13.95/19.21,ICFLp95=18.00,LD=0,SF=0.50,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:45.000 I/VrApi   (29507): FPS=40/72,Prd=75ms,Tear=0,Early=6,Stale=32,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,2361/492MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.51ms,App=21.95ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=49.69ms,LCnt=3(DR72,LM2),GPU%=0.99,CPU%=0.19(W0.28),CFL=13.95/19.21,ICFLp95=18.00,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:45.287 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=39 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=26.49 phys_ms=0.08 rcpu_ms=3.79 setup_ms=109.00 mem_static_mb=730.4
+12-17 23:02:45.287 I/godot   (29507): TMW_GD_PROF: frames=14 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:45.502 I/godot   (29507): GPU PROFILE (total 22.533ms): 
+12-17 23:02:45.502 I/godot   (29507): 	-Render Opaque + Transparent: 24.7318008422852ms
+12-17 23:02:45.648 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=39 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=26.49 phys_ms=0.08 rcpu_ms=4.32 setup_ms=112.00 mem_static_mb=730.4
+12-17 23:02:45.648 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:45.710 I/ActivityManager( 1545): Test idle passed
+12-17 23:02:46.000 I/VrApi   (29507): FPS=40/72,Prd=73ms,Tear=0,Early=5,Stale=33,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.03ms,App=21.53ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=45.47ms,LCnt=3(DR72,LM2),GPU%=0.99,CPU%=0.45(W0.56),CFL=13.69/18.30,ICFLp95=17.19,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:46.010 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=39 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=26.49 phys_ms=0.08 rcpu_ms=4.49 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:02:46.010 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:46.371 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.79 phys_ms=0.11 rcpu_ms=3.37 setup_ms=93.00 mem_static_mb=730.4
+12-17 23:02:46.371 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.05 hand=0.01 umg=0.01
+12-17 23:02:46.515 I/godot   (29507): GPU PROFILE (total 23.706ms): 
+12-17 23:02:46.515 I/godot   (29507): 	-Render 3D Scene: 0.02278570759864ms
+12-17 23:02:46.515 I/godot   (29507): 	-Setup 3D Scene: 0.01004761741275ms
+12-17 23:02:46.515 I/godot   (29507): 	-Render Opaque + Transparent: 23.9665963309152ms
+12-17 23:02:46.718 W/libc    ( 3323): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:02:46.730 W/libc    (29507): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:02:46.734 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.79 phys_ms=0.11 rcpu_ms=3.70 setup_ms=117.00 mem_static_mb=730.4
+12-17 23:02:46.734 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:47.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=1,Early=3,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.03ms,App=21.76ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.60ms,LCnt=1(DR72,LM0),GPU%=0.99,CPU%=0.53(W0.67),CFL=13.01/17.79,ICFLp95=16.67,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:47.104 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.79 phys_ms=0.11 rcpu_ms=4.60 setup_ms=115.00 mem_static_mb=730.4
+12-17 23:02:47.104 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.16 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.25 lod=0.06 hand=0.01 umg=0.00
+12-17 23:02:47.468 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.52 phys_ms=0.06 rcpu_ms=4.70 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:02:47.468 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:47.515 I/godot   (29507): GPU PROFILE (total 23.991ms): 
+12-17 23:02:47.515 I/godot   (29507): 	-Render Opaque + Transparent: 24.1674402748666ms
+12-17 23:02:47.833 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.52 phys_ms=0.06 rcpu_ms=4.15 setup_ms=197.00 mem_static_mb=730.4
+12-17 23:02:47.833 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:48.000 I/VrApi   (29507): FPS=41/72,Prd=69ms,Tear=0,Early=5,Stale=31,Stale2/5/10/max=1/0/0/2,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.07ms,App=21.65ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.31ms,LCnt=1(DR73,LM0),GPU%=0.99,CPU%=0.47(W0.58),CFL=13.19/17.46,ICFLp95=16.49,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:02:48.197 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.04 phys_ms=0.08 rcpu_ms=4.15 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:02:48.197 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:48.537 I/godot   (29507): GPU PROFILE (total 24.456ms): 
+12-17 23:02:48.537 I/godot   (29507): 	-Render Opaque + Transparent: 24.2151663643973ms
+12-17 23:02:48.561 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.04 phys_ms=0.08 rcpu_ms=4.12 setup_ms=169.00 mem_static_mb=730.4
+12-17 23:02:48.561 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.23 slice=0.29 lod=0.05 hand=0.01 umg=0.01
+12-17 23:02:48.926 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.04 phys_ms=0.08 rcpu_ms=4.87 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:02:48.926 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.22 slice=0.28 lod=0.06 hand=0.02 umg=0.01
+12-17 23:02:49.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=2,Stale=33,Stale2/5/10/max=2/0/0/2,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.07ms,App=21.60ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=48.39ms,LCnt=1(DR72,LM0),GPU%=0.99,CPU%=0.68(W0.70),CFL=13.11/17.44,ICFLp95=16.42,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:49.290 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.32 phys_ms=0.08 rcpu_ms=4.11 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:02:49.290 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.22 slice=0.28 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:49.557 I/godot   (29507): GPU PROFILE (total 23.942ms): 
+12-17 23:02:49.557 I/godot   (29507): 	-Render Opaque + Transparent: 24.1595444452195ms
+12-17 23:02:49.655 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.32 phys_ms=0.08 rcpu_ms=3.94 setup_ms=129.00 mem_static_mb=730.4
+12-17 23:02:49.655 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.21 slice=0.28 lod=0.05 hand=0.01 umg=0.01
+12-17 23:02:50.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=0,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.07ms,App=21.65ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.76ms,LCnt=1(DR73,LM0),GPU%=0.99,CPU%=0.68(W0.68),CFL=13.00/17.44,ICFLp95=16.37,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:02:50.019 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.32 phys_ms=0.08 rcpu_ms=4.41 setup_ms=122.00 mem_static_mb=730.4
+12-17 23:02:50.019 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.22 slice=0.29 lod=0.06 hand=0.01 umg=0.00
+12-17 23:02:50.384 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.96 phys_ms=0.20 rcpu_ms=4.52 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:02:50.384 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.05 s_dd=0.01 s_lf=0.20 slice=0.28 lod=0.06 hand=0.02 umg=0.01
+12-17 23:02:50.577 I/godot   (29507): GPU PROFILE (total 24.275ms): 
+12-17 23:02:50.577 I/godot   (29507): 	-vp_begin_2151778615296: 0.02278571327527ms
+12-17 23:02:50.577 I/godot   (29507): 	-Render Opaque + Transparent: 24.1805943080357ms
+12-17 23:02:50.711 I/ActivityManager( 1545): Test idle passed
+12-17 23:02:50.746 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.96 phys_ms=0.20 rcpu_ms=4.33 setup_ms=124.00 mem_static_mb=730.4
+12-17 23:02:50.747 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:51.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=1,Early=0,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.05ms,App=21.59ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=48.18ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.68(W0.70),CFL=13.19/17.64,ICFLp95=16.62,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:02:51.108 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.96 phys_ms=0.20 rcpu_ms=4.05 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:02:51.109 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:51.471 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.90 phys_ms=0.13 rcpu_ms=4.11 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:02:51.471 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.02 s_lf=0.21 slice=0.27 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:51.592 I/godot   (29507): GPU PROFILE (total 24.412ms): 
+12-17 23:02:51.592 I/godot   (29507): 	-Render Opaque + Transparent: 24.0999988374256ms
+12-17 23:02:51.832 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.90 phys_ms=0.13 rcpu_ms=3.94 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:02:51.832 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:52.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=6,Stale=32,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.04ms,App=21.45ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.95ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.64(W0.68),CFL=13.12/17.51,ICFLp95=16.58,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=293,PoseAgeP95=0.00
+12-17 23:02:52.194 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.72 phys_ms=0.12 rcpu_ms=4.79 setup_ms=412.00 mem_static_mb=730.4
+12-17 23:02:52.194 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.01
+12-17 23:02:52.557 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.72 phys_ms=0.12 rcpu_ms=4.46 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:02:52.557 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:52.605 I/godot   (29507): GPU PROFILE (total 24.512ms): 
+12-17 23:02:52.605 I/godot   (29507): 	-Setup 3D Scene: 0.01002380890506ms
+12-17 23:02:52.605 I/godot   (29507): 	-Render Opaque + Transparent: 24.0897841680618ms
+12-17 23:02:52.919 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.72 phys_ms=0.12 rcpu_ms=4.30 setup_ms=115.00 mem_static_mb=730.4
+12-17 23:02:52.919 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:53.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.05ms,App=21.58ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.74ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.63(W0.66),CFL=13.76/17.53,ICFLp95=16.64,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=285,PoseAgeP95=0.00
+12-17 23:02:53.281 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.74 phys_ms=0.09 rcpu_ms=3.96 setup_ms=121.00 mem_static_mb=730.4
+12-17 23:02:53.281 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.24 slice=0.30 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:53.619 I/godot   (29507): GPU PROFILE (total 24.215ms): 
+12-17 23:02:53.619 I/godot   (29507): 	-Render Opaque + Transparent: 24.1112830752418ms
+12-17 23:02:53.644 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.74 phys_ms=0.09 rcpu_ms=4.17 setup_ms=118.00 mem_static_mb=730.4
+12-17 23:02:53.644 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.02 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.23 slice=0.30 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:54.000 I/VrApi   (29507): FPS=42/72,Prd=72ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.05ms,App=21.53ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=48.00ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.64(W0.66),CFL=13.43/17.73,ICFLp95=16.73,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:54.007 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.74 phys_ms=0.09 rcpu_ms=4.23 setup_ms=105.00 mem_static_mb=730.4
+12-17 23:02:54.007 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:54.369 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.81 phys_ms=0.19 rcpu_ms=4.25 setup_ms=159.00 mem_static_mb=730.4
+12-17 23:02:54.369 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.21 slice=0.27 lod=0.06 hand=0.01 umg=0.01
+12-17 23:02:54.632 I/godot   (29507): GPU PROFILE (total 24.03ms): 
+12-17 23:02:54.632 I/godot   (29507): 	-Render Opaque + Transparent: 24.0753609793527ms
+12-17 23:02:54.728 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.81 phys_ms=0.19 rcpu_ms=3.83 setup_ms=149.00 mem_static_mb=730.4
+12-17 23:02:54.728 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:55.000 I/VrApi   (29507): FPS=42/72,Prd=72ms,Tear=0,Early=8,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.34ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.56ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.62(W0.69),CFL=13.32/17.78,ICFLp95=16.74,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:55.085 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.81 phys_ms=0.19 rcpu_ms=3.43 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:02:55.085 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:55.444 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.61 phys_ms=0.17 rcpu_ms=3.49 setup_ms=104.00 mem_static_mb=730.4
+12-17 23:02:55.444 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:55.634 I/godot   (29507): GPU PROFILE (total 24.311ms): 
+12-17 23:02:55.634 I/godot   (29507): 	-Render Opaque + Transparent: 23.7975696382068ms
+12-17 23:02:55.713 I/ActivityManager( 1545): Test idle passed
+12-17 23:02:55.801 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.61 phys_ms=0.17 rcpu_ms=4.51 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:02:55.801 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:02:56.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=5,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.41ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.85ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.34(W0.35),CFL=13.30/17.57,ICFLp95=16.64,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:02:56.160 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.59 phys_ms=0.25 rcpu_ms=4.12 setup_ms=112.00 mem_static_mb=730.4
+12-17 23:02:56.160 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:56.517 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.59 phys_ms=0.25 rcpu_ms=3.19 setup_ms=109.00 mem_static_mb=730.4
+12-17 23:02:56.517 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.03 hand=0.01 umg=0.00
+12-17 23:02:56.636 I/godot   (29507): GPU PROFILE (total 24.709ms): 
+12-17 23:02:56.636 I/godot   (29507): 	-Prepare Render Frame: 0.02809522549311ms
+12-17 23:02:56.636 I/godot   (29507): 	-Render Opaque + Transparent: 23.7942127046131ms
+12-17 23:02:56.874 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.59 phys_ms=0.25 rcpu_ms=4.04 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:02:56.875 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:57.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.32ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.22ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.19(W0.21),CFL=13.18/17.51,ICFLp95=16.53,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:02:57.233 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.12 rcpu_ms=3.53 setup_ms=109.00 mem_static_mb=730.4
+12-17 23:02:57.233 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:57.591 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.12 rcpu_ms=3.60 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:02:57.591 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.23 lod=0.03 hand=0.01 umg=0.00
+12-17 23:02:57.637 I/godot   (29507): GPU PROFILE (total 24.534ms): 
+12-17 23:02:57.638 I/godot   (29507): 	-Render Opaque + Transparent: 23.7998322986421ms
+12-17 23:02:57.948 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.12 rcpu_ms=3.48 setup_ms=115.00 mem_static_mb=730.4
+12-17 23:02:57.948 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:58.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.29ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.47ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.19(W0.24),CFL=13.05/17.26,ICFLp95=16.33,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:02:58.304 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.55 phys_ms=0.09 rcpu_ms=3.05 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:02:58.304 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:58.638 I/godot   (29507): GPU PROFILE (total 24.509ms): 
+12-17 23:02:58.638 I/godot   (29507): 	-Cull 3D Scene: 0.02188094740822ms
+12-17 23:02:58.638 I/godot   (29507): 	-Render Opaque + Transparent: 23.7478550502232ms
+12-17 23:02:58.662 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.55 phys_ms=0.09 rcpu_ms=3.65 setup_ms=96.00 mem_static_mb=730.4
+12-17 23:02:58.662 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:02:59.000 I/VrApi   (29507): FPS=42/72,Prd=69ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1170MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.30ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.45ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.23),CFL=13.11/17.15,ICFLp95=16.43,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:02:59.021 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.55 phys_ms=0.09 rcpu_ms=3.58 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:02:59.021 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.05 hand=0.01 umg=0.00
+12-17 23:02:59.379 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.52 phys_ms=0.10 rcpu_ms=2.95 setup_ms=103.00 mem_static_mb=730.4
+12-17 23:02:59.379 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:02:59.639 I/godot   (29507): GPU PROFILE (total 23.57ms): 
+12-17 23:02:59.639 I/godot   (29507): 	-Render Opaque + Transparent: 23.8018362862723ms
+12-17 23:02:59.736 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.52 phys_ms=0.10 rcpu_ms=3.48 setup_ms=103.00 mem_static_mb=730.4
+12-17 23:02:59.736 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:00.053 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=1,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.36ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.00ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.29),CFL=13.16/17.53,ICFLp95=16.53,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:00.095 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.52 phys_ms=0.10 rcpu_ms=3.91 setup_ms=118.00 mem_static_mb=730.4
+12-17 23:03:00.095 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:00.452 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.10 rcpu_ms=3.88 setup_ms=100.00 mem_static_mb=730.4
+12-17 23:03:00.452 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:00.641 I/godot   (29507): GPU PROFILE (total 22.749ms): 
+12-17 23:03:00.641 I/godot   (29507): 	-Render Opaque + Transparent: 23.8102852957589ms
+12-17 23:03:00.714 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:00.810 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.10 rcpu_ms=3.06 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:03:00.810 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.23 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:01.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.34ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.91ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.22(W0.28),CFL=13.05/17.32,ICFLp95=16.33,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:01.167 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.49 phys_ms=0.13 rcpu_ms=3.09 setup_ms=91.00 mem_static_mb=730.4
+12-17 23:03:01.167 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.01
+12-17 23:03:01.525 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.49 phys_ms=0.13 rcpu_ms=3.45 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:03:01.525 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:01.643 I/godot   (29507): GPU PROFILE (total 23.492ms): 
+12-17 23:03:01.643 I/godot   (29507): 	-Setup Sky: 0.02421428476061ms
+12-17 23:03:01.643 I/godot   (29507): 	-Render Opaque + Transparent: 23.7973066057478ms
+12-17 23:03:01.882 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.49 phys_ms=0.13 rcpu_ms=3.98 setup_ms=93.00 mem_static_mb=730.4
+12-17 23:03:01.882 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:02.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.35ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.81ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.19(W0.23),CFL=12.93/17.46,ICFLp95=16.41,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:02.239 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.09 rcpu_ms=3.57 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:03:02.239 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.02 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:02.597 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.09 rcpu_ms=3.67 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:03:02.597 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.23 lod=0.04 hand=0.01 umg=0.01
+12-17 23:03:02.644 I/godot   (29507): GPU PROFILE (total 23.537ms): 
+12-17 23:03:02.644 I/godot   (29507): 	-Render Opaque + Transparent: 23.7728809175037ms
+12-17 23:03:02.954 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.09 rcpu_ms=4.05 setup_ms=92.00 mem_static_mb=730.4
+12-17 23:03:02.954 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:03.000 I/VrApi   (29507): FPS=42/72,Prd=69ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.41ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.78ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.19(W0.27),CFL=12.91/17.40,ICFLp95=16.31,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:03.311 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.39 phys_ms=0.05 rcpu_ms=3.17 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:03:03.311 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.20 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:03.667 I/godot   (29507): GPU PROFILE (total 23.282ms): 
+12-17 23:03:03.667 I/godot   (29507): 	-Render Opaque + Transparent: 23.7513683230378ms
+12-17 23:03:03.667 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.39 phys_ms=0.05 rcpu_ms=3.31 setup_ms=117.00 mem_static_mb=730.4
+12-17 23:03:03.668 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:04.000 I/VrApi   (29507): FPS=43/72,Prd=69ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.32ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.36ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.26),CFL=12.83/17.05,ICFLp95=16.12,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:04.025 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.39 phys_ms=0.05 rcpu_ms=3.20 setup_ms=122.00 mem_static_mb=730.4
+12-17 23:03:04.025 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.01
+12-17 23:03:04.382 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.47 phys_ms=0.05 rcpu_ms=3.96 setup_ms=96.00 mem_static_mb=730.4
+12-17 23:03:04.382 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.20 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:04.691 I/godot   (29507): GPU PROFILE (total 24.443ms): 
+12-17 23:03:04.691 I/godot   (29507): 	-Setup Sky: 0.02330232221027ms
+12-17 23:03:04.691 I/godot   (29507): 	-Render Opaque + Transparent: 23.7348391510719ms
+12-17 23:03:04.740 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.47 phys_ms=0.05 rcpu_ms=3.52 setup_ms=128.00 mem_static_mb=730.4
+12-17 23:03:04.740 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:05.000 I/VrApi   (29507): FPS=43/72,Prd=71ms,Tear=0,Early=2,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.33ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.69ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.22),CFL=12.84/17.34,ICFLp95=16.21,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:05.096 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.47 phys_ms=0.05 rcpu_ms=3.56 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:03:05.096 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:05.454 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.59 phys_ms=0.13 rcpu_ms=3.70 setup_ms=101.00 mem_static_mb=730.4
+12-17 23:03:05.454 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:05.691 I/godot   (29507): GPU PROFILE (total 24.405ms): 
+12-17 23:03:05.692 I/godot   (29507): 	-Render Opaque + Transparent: 23.7691199893043ms
+12-17 23:03:05.716 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:05.811 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.59 phys_ms=0.13 rcpu_ms=3.04 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:03:05.811 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:06.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.03ms,App=21.37ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.71ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.26),CFL=12.91/17.20,ICFLp95=16.27,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:06.168 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.15 rcpu_ms=3.48 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:06.168 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:06.527 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.15 rcpu_ms=3.45 setup_ms=105.00 mem_static_mb=730.4
+12-17 23:03:06.527 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:06.693 I/godot   (29507): GPU PROFILE (total 24.46ms): 
+12-17 23:03:06.693 I/godot   (29507): 	-Render Opaque + Transparent: 23.7996898832775ms
+12-17 23:03:06.884 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.15 rcpu_ms=3.75 setup_ms=94.00 mem_static_mb=730.4
+12-17 23:03:06.885 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:07.000 I/VrApi   (29507): FPS=42/72,Prd=69ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.38ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.35ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.20(W0.23),CFL=12.91/16.93,ICFLp95=16.10,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:07.242 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.48 phys_ms=0.22 rcpu_ms=3.43 setup_ms=112.00 mem_static_mb=730.4
+12-17 23:03:07.242 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:07.600 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.48 phys_ms=0.22 rcpu_ms=3.62 setup_ms=112.00 mem_static_mb=730.4
+12-17 23:03:07.600 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:07.695 I/godot   (29507): GPU PROFILE (total 24.313ms): 
+12-17 23:03:07.695 I/godot   (29507): 	-Setup Sky: 0.02628571362722ms
+12-17 23:03:07.695 I/godot   (29507): 	-Render Opaque + Transparent: 23.7870715913318ms
+12-17 23:03:07.959 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.48 phys_ms=0.22 rcpu_ms=3.66 setup_ms=93.00 mem_static_mb=730.4
+12-17 23:03:07.959 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:08.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=1,Early=2,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.44ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.32ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.24),CFL=12.89/17.24,ICFLp95=16.46,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=290,PoseAgeP95=0.00
+12-17 23:03:08.317 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.64 phys_ms=0.17 rcpu_ms=3.06 setup_ms=89.00 mem_static_mb=730.4
+12-17 23:03:08.317 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:08.676 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.64 phys_ms=0.17 rcpu_ms=3.80 setup_ms=147.00 mem_static_mb=730.4
+12-17 23:03:08.676 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:08.698 I/godot   (29507): GPU PROFILE (total 22.643ms): 
+12-17 23:03:08.698 I/godot   (29507): 	-Render Opaque + Transparent: 23.8336908249628ms
+12-17 23:03:09.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.30ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.42ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.21(W0.27),CFL=13.26/17.20,ICFLp95=16.49,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:09.034 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.64 phys_ms=0.17 rcpu_ms=3.61 setup_ms=112.00 mem_static_mb=730.4
+12-17 23:03:09.034 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:09.393 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.63 phys_ms=0.13 rcpu_ms=3.49 setup_ms=103.00 mem_static_mb=730.4
+12-17 23:03:09.393 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:09.703 I/godot   (29507): GPU PROFILE (total 24.173ms): 
+12-17 23:03:09.703 I/godot   (29507): 	-Render Opaque + Transparent: 23.8951663062686ms
+12-17 23:03:09.751 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.63 phys_ms=0.13 rcpu_ms=3.88 setup_ms=231.00 mem_static_mb=730.4
+12-17 23:03:09.751 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:10.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.04ms,App=21.47ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.57ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.20(W0.22),CFL=13.10/17.32,ICFLp95=16.42,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:10.111 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.63 phys_ms=0.13 rcpu_ms=4.03 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:10.111 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:10.471 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.95 phys_ms=0.09 rcpu_ms=3.57 setup_ms=101.00 mem_static_mb=730.4
+12-17 23:03:10.471 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:10.710 I/godot   (29507): GPU PROFILE (total 23.409ms): 
+12-17 23:03:10.710 I/godot   (29507): 	-Render Opaque + Transparent: 23.9134041922433ms
+12-17 23:03:10.720 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:10.831 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.95 phys_ms=0.09 rcpu_ms=3.58 setup_ms=103.00 mem_static_mb=730.4
+12-17 23:03:10.831 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.02 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:11.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.51ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.36ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.34(W0.41),CFL=12.98/17.30,ICFLp95=16.30,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:11.189 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.20 rcpu_ms=3.70 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:11.189 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:11.548 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.20 rcpu_ms=3.14 setup_ms=88.00 mem_static_mb=730.4
+12-17 23:03:11.548 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:11.716 I/godot   (29507): GPU PROFILE (total 24.482ms): 
+12-17 23:03:11.716 I/godot   (29507): 	-Render Opaque + Transparent: 23.9101402646019ms
+12-17 23:03:11.907 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.20 rcpu_ms=2.92 setup_ms=88.00 mem_static_mb=730.4
+12-17 23:03:11.907 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.19 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:12.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=3,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.37ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.25ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.22(W0.36),CFL=13.18/17.49,ICFLp95=16.50,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:12.266 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.75 phys_ms=0.32 rcpu_ms=3.45 setup_ms=108.00 mem_static_mb=730.4
+12-17 23:03:12.266 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:12.626 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.75 phys_ms=0.32 rcpu_ms=3.62 setup_ms=106.00 mem_static_mb=730.4
+12-17 23:03:12.626 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.13 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:12.722 I/godot   (29507): GPU PROFILE (total 24.662ms): 
+12-17 23:03:12.722 I/godot   (29507): 	-Render Opaque + Transparent: 23.9114539736793ms
+12-17 23:03:12.985 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.75 phys_ms=0.32 rcpu_ms=3.06 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:12.985 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:13.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=6,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.48ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.55ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.28(W0.37),CFL=13.05/17.29,ICFLp95=16.31,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:13.344 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.62 phys_ms=0.17 rcpu_ms=4.01 setup_ms=106.00 mem_static_mb=730.4
+12-17 23:03:13.344 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:13.701 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.62 phys_ms=0.17 rcpu_ms=3.60 setup_ms=109.00 mem_static_mb=730.4
+12-17 23:03:13.701 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.15 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:13.724 I/godot   (29507): GPU PROFILE (total 22.644ms): 
+12-17 23:03:13.724 I/godot   (29507): 	-Render Opaque + Transparent: 23.7893560500372ms
+12-17 23:03:14.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=5,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.30ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.16ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.49(W0.68),CFL=13.51/17.17,ICFLp95=16.39,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:14.059 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.62 phys_ms=0.17 rcpu_ms=3.44 setup_ms=91.00 mem_static_mb=730.4
+12-17 23:03:14.059 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.01
+12-17 23:03:14.416 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.70 phys_ms=0.06 rcpu_ms=3.24 setup_ms=112.00 mem_static_mb=730.4
+12-17 23:03:14.416 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.02 umg=0.00
+12-17 23:03:14.731 I/godot   (29507): GPU PROFILE (total 24.786ms): 
+12-17 23:03:14.731 I/godot   (29507): 	-Setup 3D Scene: 0.01002380819548ms
+12-17 23:03:14.731 I/godot   (29507): 	-Render Opaque + Transparent: 23.8897850399926ms
+12-17 23:03:14.782 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.70 phys_ms=0.06 rcpu_ms=4.27 setup_ms=122.00 mem_static_mb=730.4
+12-17 23:03:14.782 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:15.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.04ms,App=21.55ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=41.03ms,LCnt=1(DR72,LM0),GPU%=0.99,CPU%=0.42(W0.47),CFL=13.50/17.42,ICFLp95=16.66,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:15.143 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.13 rcpu_ms=3.86 setup_ms=190.00 mem_static_mb=730.4
+12-17 23:03:15.143 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.04 hand=0.02 umg=0.00
+12-17 23:03:15.505 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.13 rcpu_ms=4.04 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:03:15.505 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.25 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:15.725 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:15.746 I/godot   (29507): GPU PROFILE (total 24.396ms): 
+12-17 23:03:15.746 I/godot   (29507): 	-Render Opaque + Transparent: 24.1083097912016ms
+12-17 23:03:15.866 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.13 rcpu_ms=3.77 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:03:15.866 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:16.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=5,Stale=33,Stale2/5/10/max=2/0/0/2,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.46ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.07ms,LCnt=1(DR73,LM0),GPU%=0.99,CPU%=0.55(W0.60),CFL=13.40/17.50,ICFLp95=16.66,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:16.229 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.05 phys_ms=0.16 rcpu_ms=4.47 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:03:16.229 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.02 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.21 slice=0.29 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:16.591 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.05 phys_ms=0.16 rcpu_ms=4.41 setup_ms=121.00 mem_static_mb=730.4
+12-17 23:03:16.591 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.02 s_hand=0.02 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.27 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:16.759 I/godot   (29507): GPU PROFILE (total 24.584ms): 
+12-17 23:03:16.759 I/godot   (29507): 	-Render Opaque + Transparent: 24.0866161528088ms
+12-17 23:03:16.953 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.05 phys_ms=0.16 rcpu_ms=4.83 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:03:16.953 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.02 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.25 slice=0.33 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:17.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.54ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.62ms,LCnt=1(DR73,LM0),GPU%=0.99,CPU%=0.63(W0.65),CFL=13.64/17.83,ICFLp95=16.86,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:17.316 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.08 rcpu_ms=4.17 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:03:17.316 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:17.678 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.08 rcpu_ms=4.37 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:03:17.678 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:17.774 I/godot   (29507): GPU PROFILE (total 24.952ms): 
+12-17 23:03:17.774 I/godot   (29507): 	-Render Opaque + Transparent: 24.1164754231771ms
+12-17 23:03:18.000 I/VrApi   (29507): FPS=42/72,Prd=72ms,Tear=0,Early=3,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.05ms,App=21.53ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.71ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.63(W0.66),CFL=13.67/17.89,ICFLp95=16.92,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:18.040 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.08 rcpu_ms=4.00 setup_ms=122.00 mem_static_mb=730.4
+12-17 23:03:18.041 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.02 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.26 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:18.402 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.86 phys_ms=0.10 rcpu_ms=4.36 setup_ms=147.00 mem_static_mb=730.4
+12-17 23:03:18.402 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.21 slice=0.27 lod=0.05 hand=0.01 umg=0.01
+12-17 23:03:18.764 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.86 phys_ms=0.10 rcpu_ms=4.04 setup_ms=112.00 mem_static_mb=730.4
+12-17 23:03:18.764 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.06 hand=0.02 umg=0.00
+12-17 23:03:18.789 I/godot   (29507): GPU PROFILE (total 24.754ms): 
+12-17 23:03:18.789 I/godot   (29507): 	-Render Opaque + Transparent: 24.104000999814ms
+12-17 23:03:19.000 I/VrApi   (29507): FPS=42/72,Prd=72ms,Tear=0,Early=5,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.52ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.65ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.64(W0.69),CFL=13.40/17.79,ICFLp95=16.75,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:19.127 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.86 phys_ms=0.10 rcpu_ms=3.88 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:03:19.128 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.02 s_hand=0.02 s_seq=0.01 s_gdf=0.05 s_dd=0.02 s_lf=0.20 slice=0.31 lod=0.04 hand=0.02 umg=0.00
+12-17 23:03:19.491 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.93 phys_ms=0.11 rcpu_ms=3.99 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:03:19.491 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.27 slice=0.33 lod=0.06 hand=0.01 umg=0.00
+12-17 23:03:19.805 I/godot   (29507): GPU PROFILE (total 24.784ms): 
+12-17 23:03:19.805 I/godot   (29507): 	-Render Opaque + Transparent: 24.1534540085565ms
+12-17 23:03:19.854 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.93 phys_ms=0.11 rcpu_ms=4.56 setup_ms=155.00 mem_static_mb=730.4
+12-17 23:03:19.854 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:20.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=7,Stale=32,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1337MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.58ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.76ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.63(W0.66),CFL=13.34/17.89,ICFLp95=16.80,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:20.217 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.11 rcpu_ms=4.79 setup_ms=126.00 mem_static_mb=730.4
+12-17 23:03:20.217 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.27 slice=0.33 lod=0.06 hand=0.01 umg=0.00
+12-17 23:03:20.581 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.11 rcpu_ms=4.53 setup_ms=120.00 mem_static_mb=730.4
+12-17 23:03:20.581 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.05 hand=0.01 umg=0.01
+12-17 23:03:20.728 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:20.821 I/godot   (29507): GPU PROFILE (total 23.582ms): 
+12-17 23:03:20.821 I/godot   (29507): 	-Prepare Render Frame: 0.02714285680226ms
+12-17 23:03:20.821 I/godot   (29507): 	-Setup 3D Scene: 0.01004761812233ms
+12-17 23:03:20.821 I/godot   (29507): 	-Render Opaque + Transparent: 24.128429594494ms
+12-17 23:03:20.943 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.11 rcpu_ms=3.94 setup_ms=139.00 mem_static_mb=730.4
+12-17 23:03:20.943 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.14 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.05 hand=0.01 umg=0.01
+12-17 23:03:21.056 I/VrApi   (29507): FPS=42/72,Prd=72ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.63ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.48ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.64(W0.66),CFL=13.44/17.73,ICFLp95=16.76,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:21.305 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.09 phys_ms=0.13 rcpu_ms=3.79 setup_ms=117.00 mem_static_mb=730.4
+12-17 23:03:21.306 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.05 hand=0.02 umg=0.01
+12-17 23:03:21.669 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.09 phys_ms=0.13 rcpu_ms=4.24 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:03:21.669 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.21 slice=0.28 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:21.838 I/godot   (29507): GPU PROFILE (total 22.854ms): 
+12-17 23:03:21.838 I/godot   (29507): 	-Render Opaque + Transparent: 24.1480698358445ms
+12-17 23:03:22.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.05ms,App=21.59ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.76ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.64(W0.65),CFL=13.59/17.47,ICFLp95=16.79,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:22.031 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.09 phys_ms=0.13 rcpu_ms=3.87 setup_ms=126.00 mem_static_mb=730.4
+12-17 23:03:22.031 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:22.392 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.27 rcpu_ms=3.01 setup_ms=85.00 mem_static_mb=730.4
+12-17 23:03:22.393 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.01
+12-17 23:03:22.749 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.27 rcpu_ms=3.08 setup_ms=142.00 mem_static_mb=730.4
+12-17 23:03:22.749 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:22.844 I/godot   (29507): GPU PROFILE (total 24.428ms): 
+12-17 23:03:22.844 I/godot   (29507): 	-Render Opaque + Transparent: 23.923833937872ms
+12-17 23:03:23.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=5,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=0.99ms,App=21.26ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.85ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.56(W0.60),CFL=13.49/17.33,ICFLp95=16.61,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:23.106 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.27 rcpu_ms=4.43 setup_ms=100.00 mem_static_mb=730.4
+12-17 23:03:23.106 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:23.464 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.42 phys_ms=0.18 rcpu_ms=3.01 setup_ms=99.00 mem_static_mb=730.4
+12-17 23:03:23.464 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:23.820 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.42 phys_ms=0.18 rcpu_ms=3.07 setup_ms=86.00 mem_static_mb=730.4
+12-17 23:03:23.820 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:23.844 I/godot   (29507): GPU PROFILE (total 24.515ms): 
+12-17 23:03:23.844 I/godot   (29507): 	-Setup 3D Scene: 0.03140475920268ms
+12-17 23:03:23.844 I/godot   (29507): 	-Render Opaque + Transparent: 23.7289733886719ms
+12-17 23:03:24.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.28ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.87ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.29),CFL=13.29/17.43,ICFLp95=16.55,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:24.178 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.97 phys_ms=0.06 rcpu_ms=3.03 setup_ms=105.00 mem_static_mb=730.4
+12-17 23:03:24.178 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.01
+12-17 23:03:24.535 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.97 phys_ms=0.06 rcpu_ms=3.41 setup_ms=86.00 mem_static_mb=730.4
+12-17 23:03:24.535 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:24.844 I/godot   (29507): GPU PROFILE (total 24.392ms): 
+12-17 23:03:24.845 I/godot   (29507): 	-Render Opaque + Transparent: 23.7776896158854ms
+12-17 23:03:24.892 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.97 phys_ms=0.06 rcpu_ms=3.01 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:24.892 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:25.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.03ms,App=21.27ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.65ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.18(W0.27),CFL=13.02/17.66,ICFLp95=16.46,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:25.251 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.23 phys_ms=0.15 rcpu_ms=3.60 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:03:25.251 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:25.609 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.23 phys_ms=0.15 rcpu_ms=3.62 setup_ms=108.00 mem_static_mb=730.4
+12-17 23:03:25.609 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:25.731 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:25.847 I/godot   (29507): GPU PROFILE (total 24.425ms): 
+12-17 23:03:25.847 I/godot   (29507): 	-Prepare Render Frame: 0.02923808779035ms
+12-17 23:03:25.847 I/godot   (29507): 	-Render Opaque + Transparent: 23.7902352469308ms
+12-17 23:03:25.967 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.23 phys_ms=0.15 rcpu_ms=3.63 setup_ms=105.00 mem_static_mb=730.4
+12-17 23:03:25.968 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:26.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.03ms,App=21.34ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.07ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.32),CFL=12.76/17.27,ICFLp95=16.19,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:26.324 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.07 rcpu_ms=2.99 setup_ms=86.00 mem_static_mb=730.4
+12-17 23:03:26.324 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:26.681 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.07 rcpu_ms=4.03 setup_ms=228.00 mem_static_mb=730.4
+12-17 23:03:26.681 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:26.848 I/godot   (29507): GPU PROFILE (total 23.611ms): 
+12-17 23:03:26.848 I/godot   (29507): 	-Prepare Render Frame: 0.0255714229175ms
+12-17 23:03:26.848 I/godot   (29507): 	-Setup 3D Scene: 0.01004761741275ms
+12-17 23:03:26.848 I/godot   (29507): 	-Render Opaque + Transparent: 23.773690359933ms
+12-17 23:03:27.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=1,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.38ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.12ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.21(W0.27),CFL=12.86/17.52,ICFLp95=16.43,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:27.040 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.07 rcpu_ms=3.64 setup_ms=99.00 mem_static_mb=730.4
+12-17 23:03:27.040 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:27.398 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.54 phys_ms=0.18 rcpu_ms=4.62 setup_ms=98.00 mem_static_mb=730.4
+12-17 23:03:27.398 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:27.755 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.54 phys_ms=0.18 rcpu_ms=3.59 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:27.755 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:27.849 I/godot   (29507): GPU PROFILE (total 22.525ms): 
+12-17 23:03:27.849 I/godot   (29507): 	-Setup Sky: 0.02338095080285ms
+12-17 23:03:27.849 I/godot   (29507): 	-Render Opaque + Transparent: 23.7683570498512ms
+12-17 23:03:28.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=1,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.34ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.44ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.19(W0.24),CFL=13.11/17.60,ICFLp95=16.47,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:28.112 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.54 phys_ms=0.18 rcpu_ms=3.50 setup_ms=108.00 mem_static_mb=730.4
+12-17 23:03:28.112 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.02
+12-17 23:03:28.469 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.54 phys_ms=0.09 rcpu_ms=3.10 setup_ms=105.00 mem_static_mb=730.4
+12-17 23:03:28.469 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.02 umg=0.00
+12-17 23:03:28.826 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.54 phys_ms=0.09 rcpu_ms=3.56 setup_ms=82.00 mem_static_mb=730.4
+12-17 23:03:28.826 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:28.849 I/godot   (29507): GPU PROFILE (total 23.611ms): 
+12-17 23:03:28.849 I/godot   (29507): 	-Render Opaque + Transparent: 23.7540457589286ms
+12-17 23:03:29.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.37ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.26ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.19(W0.30),CFL=13.46/17.48,ICFLp95=16.60,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:29.184 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.45 phys_ms=0.06 rcpu_ms=3.09 setup_ms=94.00 mem_static_mb=730.4
+12-17 23:03:29.184 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:29.540 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.45 phys_ms=0.06 rcpu_ms=3.26 setup_ms=357.00 mem_static_mb=730.4
+12-17 23:03:29.540 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:29.874 I/godot   (29507): GPU PROFILE (total 24.42ms): 
+12-17 23:03:29.874 I/godot   (29507): 	-Render Opaque + Transparent: 23.7819739053416ms
+12-17 23:03:29.898 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.45 phys_ms=0.06 rcpu_ms=3.98 setup_ms=99.00 mem_static_mb=730.4
+12-17 23:03:29.898 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.19 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:30.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.44ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.40ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.20(W0.29),CFL=13.17/17.25,ICFLp95=16.41,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:30.255 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.50 phys_ms=0.11 rcpu_ms=3.40 setup_ms=118.00 mem_static_mb=730.4
+12-17 23:03:30.255 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:30.612 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.50 phys_ms=0.11 rcpu_ms=3.13 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:03:30.612 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:30.735 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:30.874 I/godot   (29507): GPU PROFILE (total 24.578ms): 
+12-17 23:03:30.874 I/godot   (29507): 	-Render Opaque + Transparent: 23.7786676316034ms
+12-17 23:03:30.970 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.50 phys_ms=0.11 rcpu_ms=3.06 setup_ms=88.00 mem_static_mb=730.4
+12-17 23:03:30.970 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:31.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.41ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.11ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.20(W0.24),CFL=12.99/17.03,ICFLp95=16.21,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:31.185 W/libc    (29507): Access denied finding property "persist.ovr.tracking.handtracking.use_pal"
+12-17 23:03:31.329 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.18 rcpu_ms=3.43 setup_ms=84.00 mem_static_mb=730.4
+12-17 23:03:31.329 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.01
+12-17 23:03:31.686 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.18 rcpu_ms=3.41 setup_ms=114.00 mem_static_mb=730.4
+12-17 23:03:31.686 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:31.876 I/godot   (29507): GPU PROFILE (total 23.676ms): 
+12-17 23:03:31.876 I/godot   (29507): 	-Render Opaque + Transparent: 23.7993847074963ms
+12-17 23:03:32.000 I/VrApi   (29507): FPS=42/72,Prd=69ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.39ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.03ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.28),CFL=13.01/16.93,ICFLp95=16.18,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:32.043 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.18 rcpu_ms=3.51 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:32.043 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:32.401 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.50 phys_ms=0.17 rcpu_ms=3.77 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:32.401 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:32.758 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.50 phys_ms=0.17 rcpu_ms=3.61 setup_ms=92.00 mem_static_mb=730.4
+12-17 23:03:32.758 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.21 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:32.900 I/godot   (29507): GPU PROFILE (total 24.092ms): 
+12-17 23:03:32.900 I/godot   (29507): 	-Render Opaque + Transparent: 23.7545833144077ms
+12-17 23:03:33.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=0,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.43ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.67ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.20(W0.30),CFL=12.97/17.08,ICFLp95=16.19,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:33.115 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.50 phys_ms=0.17 rcpu_ms=3.53 setup_ms=94.00 mem_static_mb=730.4
+12-17 23:03:33.115 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:33.472 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.78 phys_ms=0.16 rcpu_ms=3.18 setup_ms=85.00 mem_static_mb=730.4
+12-17 23:03:33.472 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:33.829 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.78 phys_ms=0.16 rcpu_ms=4.04 setup_ms=112.00 mem_static_mb=730.4
+12-17 23:03:33.830 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:33.900 I/godot   (29507): GPU PROFILE (total 24.035ms): 
+12-17 23:03:33.900 I/godot   (29507): 	-Render Opaque + Transparent: 23.7671189081101ms
+12-17 23:03:34.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.28ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.11ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.32),CFL=12.77/16.79,ICFLp95=15.92,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:34.186 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.00 phys_ms=0.11 rcpu_ms=3.20 setup_ms=90.00 mem_static_mb=730.4
+12-17 23:03:34.186 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:34.542 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.00 phys_ms=0.11 rcpu_ms=3.05 setup_ms=90.00 mem_static_mb=730.4
+12-17 23:03:34.542 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.20 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:34.900 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.00 phys_ms=0.11 rcpu_ms=3.45 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:34.900 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:34.923 I/godot   (29507): GPU PROFILE (total 23.528ms): 
+12-17 23:03:34.924 I/godot   (29507): 	-Setup 3D Scene: 0.01006976532382ms
+12-17 23:03:34.924 I/godot   (29507): 	-Render Opaque + Transparent: 23.7505337027616ms
+12-17 23:03:35.000 I/VrApi   (29507): FPS=43/72,Prd=70ms,Tear=1,Early=2,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.41ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.24ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.27),CFL=12.77/17.31,ICFLp95=16.15,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:35.258 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.05 rcpu_ms=3.93 setup_ms=89.00 mem_static_mb=730.4
+12-17 23:03:35.258 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:35.615 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.05 rcpu_ms=2.99 setup_ms=93.00 mem_static_mb=730.4
+12-17 23:03:35.615 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:35.738 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:35.924 I/godot   (29507): GPU PROFILE (total 24.323ms): 
+12-17 23:03:35.924 I/godot   (29507): 	-Prepare Render Frame: 0.02661904550734ms
+12-17 23:03:35.924 I/godot   (29507): 	-Render Opaque + Transparent: 23.7590012323289ms
+12-17 23:03:35.972 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.76 phys_ms=0.05 rcpu_ms=3.09 setup_ms=97.00 mem_static_mb=730.4
+12-17 23:03:35.972 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:36.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.42ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.17ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.24),CFL=12.92/17.29,ICFLp95=16.27,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:36.329 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.06 rcpu_ms=3.67 setup_ms=84.00 mem_static_mb=730.4
+12-17 23:03:36.329 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:36.686 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.06 rcpu_ms=3.52 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:36.686 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:36.924 I/godot   (29507): GPU PROFILE (total 24.342ms): 
+12-17 23:03:36.924 I/godot   (29507): 	-Prepare Render Frame: 0.02735713833854ms
+12-17 23:03:36.924 I/godot   (29507): 	-Render Opaque + Transparent: 23.7571905226935ms
+12-17 23:03:37.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.34ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.35ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.21(W0.21),CFL=13.02/17.29,ICFLp95=16.36,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:37.043 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.06 rcpu_ms=3.13 setup_ms=93.00 mem_static_mb=730.4
+12-17 23:03:37.043 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:37.402 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.11 rcpu_ms=3.38 setup_ms=91.00 mem_static_mb=730.4
+12-17 23:03:37.402 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:37.761 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.11 rcpu_ms=3.11 setup_ms=85.00 mem_static_mb=730.4
+12-17 23:03:37.762 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:37.929 I/godot   (29507): GPU PROFILE (total 24.575ms): 
+12-17 23:03:37.929 I/godot   (29507): 	-Render 3D Scene: 0.01914285478138ms
+12-17 23:03:37.929 I/godot   (29507): 	-Render Opaque + Transparent: 23.8497125534784ms
+12-17 23:03:38.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.50ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.29ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.28),CFL=12.93/17.25,ICFLp95=16.24,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:38.121 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.11 rcpu_ms=4.25 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:38.121 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:38.477 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.57 phys_ms=0.07 rcpu_ms=3.56 setup_ms=109.00 mem_static_mb=730.4
+12-17 23:03:38.478 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:38.836 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.57 phys_ms=0.07 rcpu_ms=3.54 setup_ms=93.00 mem_static_mb=730.4
+12-17 23:03:38.836 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:38.931 I/godot   (29507): GPU PROFILE (total 23.591ms): 
+12-17 23:03:38.931 I/godot   (29507): 	-Render Opaque + Transparent: 23.8135216122582ms
+12-17 23:03:39.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=5,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.37ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.33ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.32(W0.35),CFL=12.97/17.34,ICFLp95=16.33,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:39.195 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.80 phys_ms=0.15 rcpu_ms=4.06 setup_ms=99.00 mem_static_mb=730.4
+12-17 23:03:39.195 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:39.554 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.80 phys_ms=0.15 rcpu_ms=3.69 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:03:39.554 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:39.913 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.80 phys_ms=0.15 rcpu_ms=3.61 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:39.913 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.15 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:39.936 I/godot   (29507): GPU PROFILE (total 23.422ms): 
+12-17 23:03:39.936 I/godot   (29507): 	-Setup 3D Scene: 0.02783332552229ms
+12-17 23:03:39.936 I/godot   (29507): 	-Render Opaque + Transparent: 23.8662865048363ms
+12-17 23:03:40.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1242MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.51ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.35ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.25),CFL=12.87/17.36,ICFLp95=16.29,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:40.272 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.10 rcpu_ms=4.00 setup_ms=89.00 mem_static_mb=730.4
+12-17 23:03:40.272 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:40.632 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.10 rcpu_ms=3.88 setup_ms=109.00 mem_static_mb=730.4
+12-17 23:03:40.632 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.21 slice=0.27 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:40.744 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:40.943 I/godot   (29507): GPU PROFILE (total 24.49ms): 
+12-17 23:03:40.943 I/godot   (29507): 	-Render Opaque + Transparent: 23.9262157621838ms
+12-17 23:03:40.991 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.10 rcpu_ms=3.63 setup_ms=108.00 mem_static_mb=730.4
+12-17 23:03:40.991 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:41.050 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.51ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.87ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.33(W0.34),CFL=13.06/17.53,ICFLp95=16.49,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:41.351 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.89 phys_ms=0.10 rcpu_ms=3.54 setup_ms=91.00 mem_static_mb=730.4
+12-17 23:03:41.351 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:41.709 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.89 phys_ms=0.10 rcpu_ms=3.72 setup_ms=292.00 mem_static_mb=730.4
+12-17 23:03:41.709 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:41.949 I/godot   (29507): GPU PROFILE (total 22.681ms): 
+12-17 23:03:41.949 I/godot   (29507): 	-Render Opaque + Transparent: 23.8922613234747ms
+12-17 23:03:42.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=1,Early=3,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.03ms,App=21.50ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.73ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.51(W0.66),CFL=12.94/17.47,ICFLp95=16.44,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:42.069 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.89 phys_ms=0.10 rcpu_ms=3.54 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:42.069 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.20 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:42.431 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.64 phys_ms=0.17 rcpu_ms=3.51 setup_ms=124.00 mem_static_mb=730.4
+12-17 23:03:42.432 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:42.791 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.64 phys_ms=0.17 rcpu_ms=4.06 setup_ms=167.00 mem_static_mb=730.4
+12-17 23:03:42.791 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:42.959 I/godot   (29507): GPU PROFILE (total 24.945ms): 
+12-17 23:03:42.959 I/godot   (29507): 	-Render Opaque + Transparent: 24.0193089076451ms
+12-17 23:03:43.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.04ms,App=21.61ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=48.08ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.37(W0.42),CFL=13.52/17.35,ICFLp95=16.60,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:43.153 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.80 phys_ms=0.11 rcpu_ms=4.04 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:03:43.153 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.05 s_dd=0.01 s_lf=0.20 slice=0.28 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:43.515 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.80 phys_ms=0.11 rcpu_ms=4.26 setup_ms=142.00 mem_static_mb=730.4
+12-17 23:03:43.515 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.02 umg=0.00
+12-17 23:03:43.876 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.80 phys_ms=0.11 rcpu_ms=3.93 setup_ms=101.00 mem_static_mb=730.4
+12-17 23:03:43.876 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.22 slice=0.27 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:43.972 I/godot   (29507): GPU PROFILE (total 24.573ms): 
+12-17 23:03:43.972 I/godot   (29507): 	-Render Opaque + Transparent: 24.0855451311384ms
+12-17 23:03:44.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=32,Stale2/5/10/max=1/0/0/2,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.05ms,App=21.57ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=48.08ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.59(W0.62),CFL=13.50/17.33,ICFLp95=16.63,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:44.238 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.75 phys_ms=1.07 rcpu_ms=3.88 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:03:44.239 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.05 hand=0.02 umg=0.00
+12-17 23:03:44.599 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.75 phys_ms=1.07 rcpu_ms=4.80 setup_ms=125.00 mem_static_mb=730.4
+12-17 23:03:44.599 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:44.961 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.75 phys_ms=1.07 rcpu_ms=3.78 setup_ms=118.00 mem_static_mb=730.4
+12-17 23:03:44.961 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:44.985 I/godot   (29507): GPU PROFILE (total 24.559ms): 
+12-17 23:03:44.985 I/godot   (29507): 	-Setup Sky: 0.02926190410342ms
+12-17 23:03:44.985 I/godot   (29507): 	-Render Opaque + Transparent: 24.0414312453497ms
+12-17 23:03:45.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2092MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.05ms,App=21.47ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.64ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.61(W0.65),CFL=13.56/17.36,ICFLp95=16.63,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:45.324 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.19 rcpu_ms=3.77 setup_ms=135.00 mem_static_mb=730.4
+12-17 23:03:45.324 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.06 hand=0.02 umg=0.00
+12-17 23:03:45.688 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.19 rcpu_ms=4.38 setup_ms=200.00 mem_static_mb=730.4
+12-17 23:03:45.688 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.27 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:45.745 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:46.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.66ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.84ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.61(W0.67),CFL=13.59/17.49,ICFLp95=16.61,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:46.001 I/godot   (29507): GPU PROFILE (total 23.808ms): 
+12-17 23:03:46.001 I/godot   (29507): 	-Render Opaque + Transparent: 24.1328342982701ms
+12-17 23:03:46.050 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.66 phys_ms=0.19 rcpu_ms=4.69 setup_ms=134.00 mem_static_mb=730.4
+12-17 23:03:46.050 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.12 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.01
+12-17 23:03:46.414 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.99 phys_ms=0.07 rcpu_ms=3.81 setup_ms=119.00 mem_static_mb=730.4
+12-17 23:03:46.414 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.02 s_lf=0.19 slice=0.27 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:46.775 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.99 phys_ms=0.07 rcpu_ms=4.14 setup_ms=139.00 mem_static_mb=730.4
+12-17 23:03:46.775 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.21 slice=0.27 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:47.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.54ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.22ms,LCnt=1(DR72,LM0),GPU%=0.99,CPU%=0.63(W0.67),CFL=13.30/17.80,ICFLp95=16.68,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:47.016 I/godot   (29507): GPU PROFILE (total 23.707ms): 
+12-17 23:03:47.016 I/godot   (29507): 	-Update Occlusion Buffer: 0.02247618777411ms
+12-17 23:03:47.016 I/godot   (29507): 	-Setup 3D Scene: 0.01023809540839ms
+12-17 23:03:47.016 I/godot   (29507): 	-Render Opaque + Transparent: 24.1149277460007ms
+12-17 23:03:47.139 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.82 phys_ms=0.13 rcpu_ms=4.01 setup_ms=126.00 mem_static_mb=730.4
+12-17 23:03:47.139 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.06 hand=0.01 umg=0.01
+12-17 23:03:47.500 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.82 phys_ms=0.13 rcpu_ms=4.08 setup_ms=183.00 mem_static_mb=730.4
+12-17 23:03:47.500 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.03 s_dd=0.01 s_lf=0.23 slice=0.28 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:47.862 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.82 phys_ms=0.13 rcpu_ms=3.84 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:03:47.862 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:48.000 I/VrApi   (29507): FPS=42/72,Prd=72ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.07ms,App=21.65ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.74ms,LCnt=1(DR72,LM0),GPU%=0.99,CPU%=0.60(W0.65),CFL=13.27/17.41,ICFLp95=16.48,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:48.030 I/godot   (29507): GPU PROFILE (total 23.694ms): 
+12-17 23:03:48.030 I/godot   (29507): 	-Render Opaque + Transparent: 24.0871160598028ms
+12-17 23:03:48.224 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.95 phys_ms=0.26 rcpu_ms=4.81 setup_ms=115.00 mem_static_mb=730.4
+12-17 23:03:48.224 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.09 s_dd=0.01 s_lf=0.22 slice=0.36 lod=0.04 hand=0.01 umg=0.01
+12-17 23:03:48.586 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.95 phys_ms=0.26 rcpu_ms=3.91 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:03:48.586 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:48.948 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.95 phys_ms=0.26 rcpu_ms=3.86 setup_ms=117.00 mem_static_mb=730.4
+12-17 23:03:48.949 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.27 lod=0.05 hand=0.01 umg=0.01
+12-17 23:03:49.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.57ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.49ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.61(W0.66),CFL=13.15/17.46,ICFLp95=16.45,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:49.044 I/godot   (29507): GPU PROFILE (total 23.779ms): 
+12-17 23:03:49.044 I/godot   (29507): 	-Prepare Render Frame: 0.02702380078179ms
+12-17 23:03:49.044 I/godot   (29507): 	-Render Opaque + Transparent: 24.0752868652344ms
+12-17 23:03:49.310 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.19 rcpu_ms=3.87 setup_ms=123.00 mem_static_mb=730.4
+12-17 23:03:49.311 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:49.672 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.19 rcpu_ms=3.92 setup_ms=123.00 mem_static_mb=730.4
+12-17 23:03:49.672 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.23 slice=0.30 lod=0.05 hand=0.02 umg=0.01
+12-17 23:03:50.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=6,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.06ms,App=21.39ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.49ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.61(W0.62),CFL=13.09/17.25,ICFLp95=16.35,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:50.031 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.84 phys_ms=0.19 rcpu_ms=3.56 setup_ms=99.00 mem_static_mb=730.4
+12-17 23:03:50.031 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.22 slice=0.29 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:50.053 I/godot   (29507): GPU PROFILE (total 24.311ms): 
+12-17 23:03:50.053 I/godot   (29507): 	-Render Opaque + Transparent: 23.9950227283296ms
+12-17 23:03:50.387 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.10 rcpu_ms=3.54 setup_ms=107.00 mem_static_mb=730.4
+12-17 23:03:50.387 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:50.745 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.10 rcpu_ms=4.14 setup_ms=82.00 mem_static_mb=730.4
+12-17 23:03:50.745 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.23 slice=0.28 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:50.748 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:51.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=2,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.39ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.33ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.31(W0.37),CFL=13.46/17.51,ICFLp95=16.67,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:51.054 I/godot   (29507): GPU PROFILE (total 24.559ms): 
+12-17 23:03:51.054 I/godot   (29507): 	-Render Opaque + Transparent: 23.7855951218378ms
+12-17 23:03:51.102 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.53 phys_ms=0.10 rcpu_ms=3.07 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:51.102 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:51.459 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.81 phys_ms=0.07 rcpu_ms=3.67 setup_ms=327.00 mem_static_mb=730.4
+12-17 23:03:51.459 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.20 slice=0.25 lod=0.06 hand=0.01 umg=0.00
+12-17 23:03:51.817 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.81 phys_ms=0.07 rcpu_ms=3.10 setup_ms=87.00 mem_static_mb=730.4
+12-17 23:03:51.817 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:52.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=3,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.36ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.36ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.26),CFL=13.22/17.34,ICFLp95=16.48,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:52.054 I/godot   (29507): GPU PROFILE (total 24.575ms): 
+12-17 23:03:52.054 I/godot   (29507): 	-Render Opaque + Transparent: 23.7472635904948ms
+12-17 23:03:52.174 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.48 phys_ms=0.05 rcpu_ms=3.91 setup_ms=166.00 mem_static_mb=730.4
+12-17 23:03:52.174 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:52.530 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.48 phys_ms=0.05 rcpu_ms=3.43 setup_ms=93.00 mem_static_mb=730.4
+12-17 23:03:52.530 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:52.889 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=25.48 phys_ms=0.05 rcpu_ms=3.67 setup_ms=103.00 mem_static_mb=730.4
+12-17 23:03:52.889 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:53.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.27ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.45ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.30),CFL=12.84/17.02,ICFLp95=16.16,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:53.056 I/godot   (29507): GPU PROFILE (total 24.374ms): 
+12-17 23:03:53.056 I/godot   (29507): 	-Setup 3D Scene: 0.03457141774041ms
+12-17 23:03:53.056 I/godot   (29507): 	-Render Opaque + Transparent: 23.769284202939ms
+12-17 23:03:53.247 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.16 rcpu_ms=3.69 setup_ms=105.00 mem_static_mb=730.4
+12-17 23:03:53.248 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:53.606 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.16 rcpu_ms=3.50 setup_ms=105.00 mem_static_mb=730.4
+12-17 23:03:53.606 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.11 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.16 slice=0.23 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:53.963 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.16 rcpu_ms=3.66 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:03:53.963 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:54.000 I/VrApi   (29507): FPS=42/72,Prd=69ms,Tear=1,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.30ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.71ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.24),CFL=12.83/17.33,ICFLp95=16.44,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:54.057 I/godot   (29507): GPU PROFILE (total 22.511ms): 
+12-17 23:03:54.057 I/godot   (29507): 	-Render Opaque + Transparent: 23.7986406598772ms
+12-17 23:03:54.320 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.45 phys_ms=0.21 rcpu_ms=3.51 setup_ms=455.00 mem_static_mb=730.4
+12-17 23:03:54.320 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:54.678 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.45 phys_ms=0.21 rcpu_ms=3.85 setup_ms=103.00 mem_static_mb=730.4
+12-17 23:03:54.678 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.16 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:55.000 I/VrApi   (29507): FPS=42/72,Prd=71ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=3196MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.27ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.07ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.25),CFL=13.27/17.28,ICFLp95=16.53,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:55.036 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=41 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.45 phys_ms=0.21 rcpu_ms=4.54 setup_ms=92.00 mem_static_mb=730.4
+12-17 23:03:55.036 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:55.057 I/godot   (29507): GPU PROFILE (total 22.519ms): 
+12-17 23:03:55.057 I/godot   (29507): 	-Render Opaque + Transparent: 23.7716427757627ms
+12-17 23:03:55.391 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.51 phys_ms=0.10 rcpu_ms=3.03 setup_ms=77.00 mem_static_mb=730.4
+12-17 23:03:55.392 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.19 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:55.749 I/ActivityManager( 1545): Test idle passed
+12-17 23:03:55.749 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.51 phys_ms=0.10 rcpu_ms=3.54 setup_ms=82.00 mem_static_mb=730.4
+12-17 23:03:55.749 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:56.000 I/VrApi   (29507): FPS=42/72,Prd=69ms,Tear=0,Early=0,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.29ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.72ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.20(W0.31),CFL=13.02/17.23,ICFLp95=16.30,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:56.058 I/godot   (29507): GPU PROFILE (total 22.45ms): 
+12-17 23:03:56.058 I/godot   (29507): 	-Prepare Render Frame: 0.02533333358311ms
+12-17 23:03:56.058 I/godot   (29507): 	-vp_begin_2151778615296: 0.02202380129269ms
+12-17 23:03:56.058 I/godot   (29507): 	-Render Opaque + Transparent: 23.7360462007068ms
+12-17 23:03:56.107 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.51 phys_ms=0.10 rcpu_ms=3.98 setup_ms=104.00 mem_static_mb=730.4
+12-17 23:03:56.107 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:56.466 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.20 rcpu_ms=3.43 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:56.466 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.20 slice=0.26 lod=0.05 hand=0.01 umg=0.00
+12-17 23:03:56.825 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.65 phys_ms=0.20 rcpu_ms=3.10 setup_ms=103.00 mem_static_mb=730.4
+12-17 23:03:56.825 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.19 slice=0.24 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:57.000 I/VrApi   (29507): FPS=42/72,Prd=69ms,Tear=1,Early=2,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.35ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.88ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.20(W0.25),CFL=12.76/17.01,ICFLp95=16.13,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:03:57.063 I/godot   (29507): GPU PROFILE (total 24.013ms): 
+12-17 23:03:57.063 I/godot   (29507): 	-Render Opaque + Transparent: 23.8788815452939ms
+12-17 23:03:57.182 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.64 phys_ms=0.05 rcpu_ms=3.01 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:57.182 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.15 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:57.540 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.64 phys_ms=0.05 rcpu_ms=3.05 setup_ms=100.00 mem_static_mb=730.4
+12-17 23:03:57.540 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:57.898 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.64 phys_ms=0.05 rcpu_ms=3.52 setup_ms=92.00 mem_static_mb=730.4
+12-17 23:03:57.898 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:03:58.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.45ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.20ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.19(W0.33),CFL=13.33/17.03,ICFLp95=16.34,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=290,PoseAgeP95=0.00
+12-17 23:03:58.065 I/godot   (29507): GPU PROFILE (total 24.34ms): 
+12-17 23:03:58.065 I/godot   (29507): 	-Update Visibility Dependencies: 0.01869047113827ms
+12-17 23:03:58.065 I/godot   (29507): 	-Setup 3D Scene: 0.01007142804918ms
+12-17 23:03:58.065 I/godot   (29507): 	-Render Opaque + Transparent: 23.8072131928943ms
+12-17 23:03:58.257 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.63 phys_ms=0.12 rcpu_ms=3.96 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:03:58.257 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:58.614 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.63 phys_ms=0.12 rcpu_ms=3.42 setup_ms=102.00 mem_static_mb=730.4
+12-17 23:03:58.614 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.23 slice=0.28 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:58.971 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.63 phys_ms=0.12 rcpu_ms=3.04 setup_ms=106.00 mem_static_mb=730.4
+12-17 23:03:58.971 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:59.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=3,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.37ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.49ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.20(W0.27),CFL=13.46/17.20,ICFLp95=16.38,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:03:59.067 I/godot   (29507): GPU PROFILE (total 24.442ms): 
+12-17 23:03:59.067 I/godot   (29507): 	-Render Opaque + Transparent: 23.7921898251488ms
+12-17 23:03:59.330 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.42 phys_ms=0.08 rcpu_ms=3.12 setup_ms=106.00 mem_static_mb=730.4
+12-17 23:03:59.331 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:03:59.688 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.42 phys_ms=0.08 rcpu_ms=3.83 setup_ms=92.00 mem_static_mb=730.4
+12-17 23:03:59.688 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.15 slice=0.20 lod=0.03 hand=0.01 umg=0.00
+12-17 23:04:00.000 I/VrApi   (29507): FPS=42/72,Prd=69ms,Tear=0,Early=2,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.48ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.86ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.20(W0.25),CFL=13.24/17.37,ICFLp95=16.47,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:04:00.046 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.42 phys_ms=0.08 rcpu_ms=3.22 setup_ms=93.00 mem_static_mb=730.4
+12-17 23:04:00.046 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.24 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:00.069 I/godot   (29507): GPU PROFILE (total 24.238ms): 
+12-17 23:04:00.069 I/godot   (29507): 	-Render Opaque + Transparent: 23.8238816034226ms
+12-17 23:04:00.404 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.15 rcpu_ms=3.49 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:04:00.404 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.20 slice=0.24 lod=0.04 hand=0.01 umg=0.01
+12-17 23:04:00.755 I/ActivityManager( 1545): Test idle passed
+12-17 23:04:00.763 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.15 rcpu_ms=3.09 setup_ms=94.00 mem_static_mb=730.4
+12-17 23:04:00.763 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.17 slice=0.24 lod=0.04 hand=0.01 umg=0.01
+12-17 23:04:01.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1234MB,PLS=0,Temp=42.0C/0.0C,TW=1.00ms,App=21.23ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=47.10ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.21(W0.26),CFL=13.10/17.16,ICFLp95=16.27,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:04:01.073 I/godot   (29507): GPU PROFILE (total 22.596ms): 
+12-17 23:04:01.073 I/godot   (29507): 	-Render Opaque + Transparent: 23.8517615908668ms
+12-17 23:04:01.122 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.73 phys_ms=0.15 rcpu_ms=3.14 setup_ms=111.00 mem_static_mb=730.4
+12-17 23:04:01.122 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.19 slice=0.25 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:01.480 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.96 phys_ms=0.15 rcpu_ms=4.33 setup_ms=106.00 mem_static_mb=730.4
+12-17 23:04:01.481 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.02 s_lf=0.18 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:01.838 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.96 phys_ms=0.15 rcpu_ms=3.64 setup_ms=116.00 mem_static_mb=730.4
+12-17 23:04:01.838 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.03 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:02.051 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1239MB,PLS=0,Temp=42.0C/0.0C,TW=1.01ms,App=21.43ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.75ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.21(W0.29),CFL=13.13/17.25,ICFLp95=16.38,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:04:02.077 I/godot   (29507): GPU PROFILE (total 24.182ms): 
+12-17 23:04:02.077 I/godot   (29507): 	-Render Opaque + Transparent: 23.8588329496838ms
+12-17 23:04:02.196 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.51 phys_ms=0.12 rcpu_ms=3.78 setup_ms=95.00 mem_static_mb=730.4
+12-17 23:04:02.196 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:02.554 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.51 phys_ms=0.12 rcpu_ms=3.71 setup_ms=120.00 mem_static_mb=730.4
+12-17 23:04:02.554 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:02.912 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.51 phys_ms=0.12 rcpu_ms=3.82 setup_ms=91.00 mem_static_mb=730.4
+12-17 23:04:02.912 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.03 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:03.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=4,Stale=31,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1239MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.30ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.62ms,LCnt=1(DR73,LM0),GPU%=1.00,CPU%=0.21(W0.28),CFL=13.09/17.33,ICFLp95=16.43,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=292,PoseAgeP95=0.00
+12-17 23:04:03.078 I/godot   (29507): GPU PROFILE (total 24.121ms): 
+12-17 23:04:03.078 I/godot   (29507): 	-Render Opaque + Transparent: 23.7950468517485ms
+12-17 23:04:03.269 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.36 phys_ms=1.04 rcpu_ms=3.55 setup_ms=97.00 mem_static_mb=730.4
+12-17 23:04:03.269 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.22 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:03.626 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.36 phys_ms=1.04 rcpu_ms=3.17 setup_ms=110.00 mem_static_mb=730.4
+12-17 23:04:03.626 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.09 s_conn=0.01 s_hand=0.01 s_seq=0.00 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.03 hand=0.01 umg=0.00
+12-17 23:04:03.984 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.36 phys_ms=1.04 rcpu_ms=3.56 setup_ms=113.00 mem_static_mb=730.4
+12-17 23:04:03.984 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.08 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.18 slice=0.23 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:04.000 I/VrApi   (29507): FPS=42/72,Prd=70ms,Tear=0,Early=1,Stale=30,Stale2/5/10/max=0/0/0/1,VSnc=1,Lat=-4,Fov=2,CPU4/GPU=4/4,1920/545MHz,OC=3F,TA=0/38/0,SP=N/N/N,Mem=2736MHz,Free=1239MB,PLS=0,Temp=42.0C/0.0C,TW=1.02ms,App=21.42ms,GD=0.00ms,SPC=0.00ms,CPU&GPU=46.27ms,LCnt=1(DR72,LM0),GPU%=1.00,CPU%=0.19(W0.26),CFL=13.22/17.36,ICFLp95=16.45,LD=0,SF=1.00,DpuScale=1.00,LP=0,DVFS=0,Preempt=288,PoseAgeP95=0.00
+12-17 23:04:04.079 I/godot   (29507): GPU PROFILE (total 24.467ms): 
+12-17 23:04:04.079 I/godot   (29507): 	-Render Opaque + Transparent: 23.7847638811384ms
+12-17 23:04:04.341 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.33 phys_ms=0.11 rcpu_ms=3.49 setup_ms=95.00 mem_static_mb=730.4
+12-17 23:04:04.341 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.16 slice=0.21 lod=0.04 hand=0.01 umg=0.00
+12-17 23:04:04.698 I/godot   (29507): TMW_QUEST_PERF: profile=QUEST3_LIVE spot=03_Potboy_Valley fps=42 dc=1360 tris=747864 vram_mb=1704.2 proc_ms=24.33 phys_ms=0.11 rcpu_ms=3.60 setup_ms=103.00 mem_static_mb=730.4
+12-17 23:04:04.698 I/godot   (29507): TMW_GD_PROF: frames=15 boot=0.10 s_conn=0.01 s_hand=0.01 s_seq=0.01 s_gdf=0.02 s_dd=0.01 s_lf=0.17 slice=0.23 lod=0.05 hand=0.01 umg=0.00

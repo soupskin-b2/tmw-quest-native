@@ -224,3 +224,21 @@ a full plan to the final goal and to consult the advisor.
   press not tested against an interactable yet (the matchbox acted on proximity) - optional; haptics verified vr38;
   interaction verified vr38 (matches spawned).
 - vr37: UE start stalled (hook installed, no ticks) - flaky VR start seen at vr15/vr32/vr37; retry works.
+
+### G-GPU probe (app alone, Potboy Valley spot 0, --hybrid, --hide-companions --no-msaa, foveation level 2)
+Captures captures/quest/s9_ggpu_*. `VrApi App` medians (GPU-bound frame time; GPU%=1.00 saturated unless noted):
+- sp25: 10.83 ms, FPS 73, GPU% 0.89, dc 1360 tris 748,864 vram 1582 MB
+- sp50: 13.49 ms, FPS 66-67
+- sp100: **21.36 ms**, FPS 42-43, TW 0.97, Stale 30, proc_ms 24.4, rcpu 3.4, setup_ms 93-123 (was ~0.1 at sp25)
+- sp100 --debug-pp-bypass: 19.12 ms (-2.24)  |  sp100 --no-vrs-tonemap: 20.35 ms (-1.0)
+- sp100 --no-volfog --debug-no-fog: 21.41 (0)  |  sp100 --debug-black-sky: 21.39 (0)
+Resolution model: cost ~ 10.9 ms fixed + per-pixel 10.5 ms at sp100 (sp50 +2.6, sp100 +10.5 over fixed) -> HALF the
+sp100 cost is resolution-independent. Post (pp-bypass) is 2.2 ms of it, VRS tonemap 1.0.
+VOID runs (not evidence): --debug-no-shadows / --debug-no-decals / --debug-list-shaders are checked against
+OS.get_cmdline_user_args() only and _debug_hide_pass() runs only in the snapshot path (_snap_frames == 18), so
+--debug-hide-shader=clay_/.gdshader did nothing live (dc stayed 1360; no TMW_DBG_HIDE line) and
+--debug-hide-transp-except hid nothing (0 TMW_TRHIDE).
+Verdict vs G-GPU gate (stop if sp100 > 16-18 ms with no credible lossless+approved path to <= 12.5 ms): STOP met at
+21.4 ms. 12.5 ms would need sp~40-45 (sp50 is 13.5) or cutting ~9 ms: PP 2.2 + a breakdown of the fixed ~11 ms
+(geometry 748k tris / 1360 dc vs post passes - needs a GPU capture or a live breakdown hook; the snap-path hide flags
+are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md).
