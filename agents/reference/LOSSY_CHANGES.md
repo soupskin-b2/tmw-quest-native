@@ -41,8 +41,8 @@ opt-out `--no-decal-dynloop`, -0.42 ms, identical math), `e = min(e, 16)` clamp 
 | L-16 | Static lights: real-time shadow-atlas rendering disabled (baked vertex irradiance already has them) | `--keep-baked-light-shadows` | 0.8-1.1 ms/frame | pending |
 | L-17 | Light bake merge (static + draw-distance directional irradiance) | `--no-bake-merge` | halves interpolants | pending |
 | L-18 | BP light bake includes static local world-prop BP lights (Proposal E) | `--no-bp-light-bake` | recorded in session 08 | pending |
-| L-19 | Occlusion ray count 1024 (only when occlusion culling is on; in `--hybrid` culling is off by default = RC-01) | `--occ-rays=2048` | 2.5-3.7 ms CPU render thread | pending (RC-04) |
-| L-20 | Occluder triangle cap 1M (only with `--occ-exact`) | as RC-05 | | pending (RC-05) |
+| L-19 | ~~Occlusion ray count 1024~~ superseded 2026-12-18 by L-22 (512 rays, occlusion now ON by default); was: 1024 rays | `--occ-rays=1024` | 2.5-3.7 ms CPU render thread (old Embree culler) | superseded by L-22 |
+| L-20 | ~~Occluder triangle cap 1M~~ NOT a default (opt-in `--occ-max-tris=N` only; measured 17.11 ms / dc 604 / static -38 MB -> bad trade) | `--occ-max-tris=N` | none (not enabled) | dropped 2026-12-18 |
 | L-21 | ~~`--hybrid` default: occlusion culling off~~ REVERSED 2026-12-18: occlusion culling is ON by default on Quest again (exact occluders, 512 rays: App 19.67 -> 16.5 ms, rcpu 3.49 -> 4.21; opt-out `--no-occlusion-culling`) | `--no-occlusion-culling` / `--no-occ-exact` | -3.2 ms GPU (session 09) | pending (RC-01) |
 | L-22 | Occlusion rays 512 per thread (was 1024): coarser HZ buffer, same culled set (dc 472 vs 452), rcpu 4.21 vs 6.51 | `--occ-rays=1024` | -2.3 ms render CPU, same GPU | pending |
 | L-23 | Occluder meshes built from the mesh LODs (<=400 tris, compacted verts) instead of LOD0: same culled set at PV (dc 472, App 16.52 vs 16.55), PSS -0.48 GB (Embree BVH 540 -> 62 MB) | `--occ-simp-tris=0` | 0 ms, -450..-480 MB RAM | pending |
