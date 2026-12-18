@@ -186,3 +186,17 @@ Revised decomposition at sp100+fov2 (in-place numbers):
   ue_niagara_sprite 113: 0 samples, 2 discard, cull_disabled.
 - Note: hint_screen_texture/hint_depth_texture appear in 26 gdshader files (decal box, M_Groundfog, easy_fog, postprocess
   shaders, some gen sprites) - the advisor's "render-pass break" check candidate list.
+
+## Probe 5b: VRAM-by-format (offline dump of godot_hybrid/project/.godot/imported/*.ctex headers; GST2 -> w/h/datfmt/mips/fmt)
+All format variants exist in the import cache; the device PCK uses the ETC2 set (sum 1.76 GB ~= vram_mb 1704 in the perf line):
+| format | files | MB | note |
+|---|---|---|---|
+| ETC2_RGB8 | 1307 | 896 | base colour (4 bpp) |
+| ETC2_RGB8A1? / ETC2_RGBA8 | 100 | 114 | |
+| ETC2_RG11 (normal maps) | 650 | 753 | 8 bpp normals - biggest single chunk after colour |
+| RGB8 / RGBA8 (uncompressed) | 88 / 1131 | 363 / 1337 | desktop/fallback variants in the cache (not the device set) |
+| ASTC_4x4 (142 files) | 142 | 1308 | variant exists in the cache (not used by the device PCK unless flagged) |
+| BPTC_RGBA / DXT1 / DXT5 / RGTC_RG (desktop variants) | same counts as ETC2 | | |
+Sizes: 1024^2 x3740, 4096^2 x177, 2048^2 x181, 512^2 x414 ...; 280 files without mipmaps.
+Notes: device textures are ETC2 (not ASTC); 650 RG11 normal maps = 753 MB (candidate: repack normals, but lossy); 177 4096^2
+textures exist (>=4096 in cache: RGBA8 1000 MB, ASTC 868, RGB8 239) - check whether any are on the device path.
