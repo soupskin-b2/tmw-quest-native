@@ -127,3 +127,13 @@ tris)** - the non-instanced static mesh components (almost all of them, not only
 heuristic). Niagara sprites + groundfog shaders -1.0 ms; HISM instanced meshes only -0.3 ms (hiding all 3744);
 Batch_ -0.35; BP_Groundfog meshes 0. Sum roughly = the -5.2 ms set. Next: which shader families do the StaticMeshActor
 nodes use (in-place `--override-shader=` runs) and why do they cost so much (draw calls? alpha? shading?).
+
+## Probe 4 (in-place shader family, first results, `--override-shader=<family>` = flat unshaded StandardMaterial3D on the
+## matching surfaces, geometry/depth/draw order kept; APK 02:39)
+| run | override | surfaces | App ms | delta |
+|---|---|---|---|---|
+| s9_ggpu2_ovr_dbl | m_double_normal_core | 159 | 20.86 | -0.56 |
+| s9_ggpu2_ovr_0d6 | 0d681e766388 | 16 | 21.37 | -0.05 |
+CAVEAT: the override loop only handles MeshInstance3D; MultiMeshInstance3D (HISM, 3744 nodes) surfaces are not overridden,
+so families that live mostly in HISM multimeshes (0d681e766388 = S_EdgyRockA etc.) are under-covered (16 surfaces only).
+Fix: extend the override to MultiMeshInstance3D (material_override) in the next APK build before trusting these two.
