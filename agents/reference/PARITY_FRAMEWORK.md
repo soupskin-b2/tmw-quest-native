@@ -132,10 +132,11 @@ or masked when comparing. Used as a regression gate and as the headline number i
 before/after captures at the named cameras (L3/L4), the numeric loss (dE / SSIM per tile / profile deviation), the
 measured gain (GPU ms, CPU ms, MB), the switch that turns it off (verified in the build), status (pending / approved /
 rejected, only the user approves).
-Status: **foveation level 2 approved by the user 2026-12-18**. Cards to write: occlusion culling off in `--hybrid`
-(D-013; expected pixel-identical in L3/L4 because culling never hides visible geometry — prove it with a frame diff),
-half-resolution vignette blur (`--no-vblur-half`), occ rays 1024 (`--occ-rays=`), occluder cap 1M (only meaningful
-with `--occ-exact`).
+Status: **foveation level 2 approved by the user 2026-12-18**. Cards live in `reference/review_cards/` (`README.md` =
+template + status table): RC-01 occlusion culling off in `--hybrid` (D-013; expected pixel-identical in L3/L4 because
+culling never hides visible geometry — prove it with a frame diff), RC-02 foveation level 2 (approved),
+RC-03 half-resolution vignette blur (`--no-vblur-half`), RC-04 occ rays 1024 (`--occ-rays=`), RC-05 occluder cap 1M
+(only meaningful with `--occ-exact`).
 
 ## 8. Build order
 
