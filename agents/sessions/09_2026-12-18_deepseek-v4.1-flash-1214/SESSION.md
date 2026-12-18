@@ -299,3 +299,13 @@ are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md)
   After that _sync aborts on every frame. Fix candidate: before using nodes[eid] check is_instance_valid and re-ensure /
   erase; and make _despawn only free nodes it owns (not shared bound nodes). Needs an APK rebuild to test.
 - Device state after: mWakefulness=Asleep, stay_on_while_plugged_in=7 still set (restore to 0 when done).
+
+### Fix + rebuild after soak 2 (app freed-node error), verify run s9_co_vr4
+- godot_hybrid 8e683ba: tmw_state_scene.gd - _sync re-ensures nodes that are no longer valid (nodes.erase + _ensure_node),
+  bound scene nodes get meta "tmw_bound" and are never queue_free'd by _despawn, _despawn keeps shared nodes.
+  APK rebuilt (tool 103 s) + installed 00:10:33 (lastUpdateTime verified).
+- s9_co_vr4 (app + UE VR norender, 130 s): app 70-72 fps, App 11.2-11.5 ms, proc_ms 13-20, **0 SCRIPT ERROR** - but the UE
+  side stalled at startup again ("hook installed at tick 0 (waiting for ticks)", export.log ends there), so no state
+  arrived and the freed-node path was not exercised. The UE-start stall has now been seen at s9_vr15, vr32, vr37, co_vr4
+  (random, retry usually works) - worth its own look (FEX/wine startup hang before the first tick).
+- stay_on_while_plugged_in restored to 0 after the soaks.
