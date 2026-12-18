@@ -24,9 +24,24 @@ Q logcat -c
 timeout $((secs+240)) adb -s "$S" logcat -b all -v time -s godot:V VrApi:V AndroidRuntime:E ActivityManager:I lmkd:V DEBUG:V libc:V tombstoned:V WindowManager:I > "$WO/logcat.txt" 2>&1 &
 LC=$!
 t0=$(date +%s)
-Q shell "am start -W -n $PKG/com.godot.game.GodotAppLauncher" > "$O/start_app.txt" 2>&1
+timeout 60 adb -s "$S" shell "am start -W -n $PKG/com.godot.game.GodotAppLauncher" > "$O/start_app.txt" 2>&1
 echo "app args: $ARGS" > "$O/samples.txt"
-for i in $(seq 1 75); do sleep 2; if grep -aq -e "TMW_QUEST_PERF" -e "TMW_STATE: hooked" "$O/logcat.txt"; then break; fi; done
+up=0
+for i in $(seq 1 45); do sleep 2; if grep -aq -e "TMW_QUEST_PERF" -e "TMW_STATE: hooked" "$O/logcat.txt"; then up=1; break; fi; done
+if [ "$up" = "0" ]; then
+  # am start -W / the first launch can hang or die silently (seen once in ~120 runs): retry once without -W.
+  echo "no app output after 90 s - retrying am start" >> "$O/samples.txt"
+  timeout 60 adb -s "$S" shell "am start -n $PKG/com.godot.game.GodotAppLauncher" >> "$O/start_app.txt" 2>&1
+  for i in $(seq 1 45); do sleep 2; if grep -aq -e "TMW_QUEST_PERF" -e "TMW_STATE: hooked" "$O/logcat.txt"; then up=1; break; fi; done
+fi
+if [ "$up" = "0" ]; then
+  echo "app never came up after 180 s - aborting run" >> "$O/samples.txt"
+  kill $LC 2>/dev/null
+  Q shell "am force-stop $PKG; rm -f $AF/tmw_extra_args.txt"
+  bash "$ROOT/scripts/q.sh" cleanup >/dev/null 2>&1
+  echo "== $tag FAILED: app did not start"
+  exit 3
+fi
 echo "app up after $(( $(date +%s) - t0 )) s" >> "$O/samples.txt"
 if [ "$ue" = "1" ]; then
   for i in $(seq 1 30); do if grep -aq "TMW_STATE: hooked" "$O/logcat.txt"; then break; fi; sleep 2; done
