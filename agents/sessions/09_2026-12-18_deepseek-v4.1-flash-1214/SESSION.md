@@ -362,3 +362,21 @@ are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md)
 - Coexist memory sampling retry (s9_mem2) did not connect: the UE side stalled at startup again ("hook installed at
   tick 0 ..." only). UE-start stalls seen today: s9_vr15, vr32, vr37, co_vr4, mem2 (5 of ~40 VR runs) - flaky, not
   correlated with anything obvious yet.
+
+### B5 / B6 state after today (design notes only, nothing implemented)
+B5 frame-loop: UE VR norender ticks ~70-72/s held by the game's Engine.ini t.MaxFPS=72 (not by XR); no xrWaitFrame per
+tick (bShouldWait only re-armed by OnBeginRendering_GameThread, never called without rendering). App runs its own 72 Hz
+OpenXR loop and applies whatever snapshot arrives (state rate = exporter cadence). Options: (a) exporter calls
+IXRTrackingSystem::OnBeginRendering_GameThread per tick (needs the XRSystem object: GEngine field offset unknown, could
+be located by scanning the UEngine object for the tmwxr xrCreateSession handle we control) -> UE calls xrWaitFrame each
+tick -> tmwxr xrWaitFrame blocks on an app frame token; (b) exporter pretick waits on an app frame token directly
+(TmwFeedbackPacket has no per-frame counter today: the app sends feedback per applied state frame, fields ack_frame_id /
+flags only); (c) keep t.MaxFPS=72 and just measure. XR_FB_space_warp: no reference in the project/scripts, the Godot
+OpenXR path does not request ASW; runtime-side confirmation pending (the VrApi log line has no ASW field).
+B6 lifecycle: TMW_FLAG_PAUSED (bit 1) exists in tmw_contract.h and the app's state model but nothing sets it (the
+exporter sets only KEYFRAME / WORLD_RESET) and the app never reads it -> sleep->PAUSED unimplemented on both sides.
+Observed device lifecycle today: headset asleep (off-head) -> system idle wave / prox does not matter -> background
+Amphora+wine killed in 45 s-2.5 min while the foreground Godot app survives at 72 fps; with stay_on_while_plugged_in=7 +
+WAKEUP the device stays mounted but the LMK batch kill (VrApi Free= ~390 MB) kills Amphora in the coexist stream.
+Items: BIND_IMPORTANT service binding for Amphora (cgroup/App Freezer), pause-on-sleep -> TMW_FLAG_PAUSED, UE session
+crash recovery, keep-awake for unattended device tests (stay_on_while_plugged_in=7 + KEYCODE_WAKEUP works; restore after).
