@@ -97,6 +97,26 @@ section 4) is the fallback when G2 fails.
   Potboy Valley, with pass breakdown. sp25 already costs 10.8-11.1 ms GPU against 13.9 ms before skinning, MIDs,
   decals, VFX and ~9-10x the pixels. Stop: if sp100 GPU > 16-18 ms with no credible lossless + user-approved lossy
   path to <= 12.5 ms, escalate to the user before Phase A polish.
+- **G-GPU-2 (GPU optimization at sp100) — user decision 2026-12-18: sp100 non-negotiable (1680x1760/eye, foveation 2,
+  72 Hz, no reprojection/AppSW); visuals lossless first, then conservative lossy with parity + review cards.**
+  Status: breakdown done (details `reference/GPU_BREAKDOWN.md`): baseline 21.4 ms -> floor 4.68 (no post 2.73) + post
+  ~1.95 (VRS tonemap 1.0) + geometry fixed ~3.5 (748k tris, 1360 dc) + geometry raster ~4.3 + material fragment shading
+  ~8.9. Foveation A/B: fov0 25.01 vs fov2 21.42 -> FDM is on the main pass. Hidden-shader measurements are non-additive
+  (hiding m_double_normal_core made it slower) -> measure in place, interleaved base/candidate/base, median >= 300 frames.
+  Advisor 10 plan: (1) pass & floor audit (an empty unshaded stereo frame should be ~0.5-0.9 ms, not 2.73: GMEM
+  load/store, intermediate HDR resolves, pass breaks from hint_screen_texture/hint_depth_texture on 26 shaders incl.
+  ue_mobile_decal_box, M_Groundfog, ue_niagara_sprite, BP*); (2) 4-way split of the -5.2 ms transparent set (HISM foliage
+  1080 / decals 204 / Niagara+fog / BP+Batch+StaticMeshActor); (3) top-4 shader families in place (m_double_normal_core,
+  0d681e766388, 0f84e9c0e07a, StandardMaterial3D): dead-code + sample dedup, ASTC + mips, AF <=2-4x, vertex hoisting;
+  FP16 mediump only as lossy; (4) geometry fixed: ue_lod.gd calibration vs UE PCVR PreviousLODLevel, HISM chunk merge
+  (1360 -> 500-600 dc), cheap 5-15k-tri proxy occluders (<0.3 ms CPU) instead of TMW_OCC_EXACT (4 ms CPU).
+  Probes first: 4-way transparent split (needs `--debug-hide-node=` hook), in-place shader family table
+  (`--override-shader=`), depth prepass A/B + VRAM-by-format dump, ue_lod.gd audit, render-pass table.
+  Gates: lossless keep >= 0.25 ms or >= 50 MB with parity green; lossy needs >= 0.5 ms or >= 100 MB + card; reject if
+  proc_ms > 11.5 ms or native heap/GFX PSS grows. Swarm: deterministic offline audits (gdshader static/ir3 register
+  audit CSV, texture/VRAM format+mip audit, scene-dump draw-call/LOD analyzer, proxy-occluder baker, bulk mechanical
+  transforms after one is proven on Quest); one mechanical transform per PR; Windows GHA CI gate (headless import +
+  parity diff); Quest A/B sign-off by us.
 - **Phase B gate**: BP_PlayerVR boots into gameplay, ~0 UE GPU cost, Quest OpenXR poses/buttons/haptics drive UE live,
   10-min soak with 0 disconnects, `XR_FB_space_warp` disabled. Stop: if real D3D11 VR duplicates > 500 MB VRAM and
   cannot be stubbed cleanly, build the null-D3D11 shim (B2 fallback) before continuing.
