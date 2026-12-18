@@ -1,4 +1,4 @@
-# STATUS (one page; update when something changes - last: 2026-12-18 23:40, session 09)
+# STATUS (one page; update when something changes - last: 2026-12-18 00:50, session 09 (autonomous stretch))
 
 ## Goal
 The Midnight Walk (UE 5.3 exe, Wine/FEX on Quest 3) on Quest 3: native 1680x1760/eye, 72 Hz, no AppSW/reprojection;
@@ -27,6 +27,8 @@ Godot owns no game state. (The older standalone port is the "Godot remake" = rep
 | Dynamic actors in hybrid app | broken by strip | `bridge_bound=0`: need a snapshot-fed registry |
 | G-GPU probe (app alone, Potboy Valley, fov2) | DONE: above gate | sp100 21.36 ms (43 fps, GPU% 1.0), sp50 13.49 (66-67), sp25 10.83 (73); fixed ~10.9 + pixel ~10.5 at sp100; pp-bypass -2.2, no-vrs-tonemap -1.0 |
 | B4 input+interaction | verified | matchbox: matches spawned, 3 OpenXR haptics -> bridge -> exporter (hand=1 amp .98/.34/0); stick-zero still walks (game-side, open) |
+| G2 pre-measurement (UE VR norender alone, no snapshots) | GT 11.4-12.2 ms/tick | cpuLevel 4: 71 ticks/s, GT 86.8% of a core = 12.2 ms/tick (s9_g2: 11.4); cpuLevel 6: 47 ticks/s, 54.2% = 11.5; at 72 Hz GT uses ~87% of the tick -> no headroom for exporter inside the tick |
+| Hybrid app memory (app alone, dumpsys meminfo) | 3.36 GB PSS | Native Heap 1.36 GB + Graphics 1.86 GB; MemAvailable 1.5 GB alone -> ~0.4 GB free with UE -> LMK |
 | 10-min soak (app+UE VR norender) | NOT YET - blocked on memory | app alone 72 fps 10.5 min (soak1/2, 0 stale); with UE streaming: VrApi Free= ~392 MB -> lowmemorykiller(477) batch kill (amphora/wine + systemui/ocms/...) after 6 s-2.5 min (co_vr6 full logcat); app `_sync` freed-node bug fixed (godot_hybrid 8e683ba, APK 00:10) |
 
 ## Next (user-approved order 2026-12-18; full roadmap in `reference/PLAN_BRANCH_B.md`)
