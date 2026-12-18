@@ -489,3 +489,5 @@ While the UE was loading: app fps 48 (proc_ms 37.9 vs 21.5 before UE), Free RAM 
 Swap PSS 1.46 GB (heavy swap-in/out). No crash this time (the previous 2 attempts ended in a VR-system restart).
 => at sp100 the coexist needs both more RAM headroom (swap thrash) and CPU headroom for the UE startup; app-alone
 GPU is still the primary gap (16.5 ms vs 13.2-13.4 needed).
+Terrain/rock hide probes (names did not match the PV terrain tiles): Ground_ 16.60 (no match), Cliff_ 16.48 (no
+match), Rock_ 16.41 (-0.15, dc 467).
