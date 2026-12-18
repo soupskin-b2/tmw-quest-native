@@ -37,7 +37,25 @@ PULSE_PHASES = [
 ]
 
 
+AXES_PHASES = [
+    (0.0, 1.5, "rest0"),
+    (1.5, 2.5, "full"),      # left stick X = -1 for 1.0 s
+    (2.5, 5.5, "rest1"),     # release: does the player stop (and when)?
+    (5.5, 6.5, "half"),      # left stick X = -0.5 for 1.0 s (analog value adopted?)
+    (6.5, 8.5, "rest2"),
+    (8.5, 9.0, "opp"),       # left stick X = +1 for 0.5 s (opposite)
+    (9.0, 11.0, "rest3"),
+    (11.0, 11.5, "turn"),    # right stick X = +1 for 0.5 s
+    (11.5, 14.0, "rest4"),
+]
+
+
 def phase_at(t):
+    if MODE == "axes":
+        for a, b, n in AXES_PHASES:
+            if a <= t < b:
+                return n, (t - a) / (b - a)
+        return "end", 0.0
     if MODE == "pulses":
         for a, b, n in PULSE_PHASES:
             if a <= t < b:
@@ -62,6 +80,12 @@ def script_at(t):
     la, lq = [0.2, 1.2, 0.4], [0.0, 0.0, 0.0, 1.0]
     ra, rq = [-0.2, 1.1, 0.4], [0.0, 0.0, 0.0, 1.0]
     btn, ax = 0, [0.0] * 8
+    if MODE == "axes":
+        if ph == "full" or ph == "full2": ax[0] = -1.0
+        elif ph == "half": ax[0] = -0.5
+        elif ph == "opp": ax[0] = 1.0
+        elif ph == "turn": ax[2] = 1.0
+        return dict(phase=ph, head=hd, hquat=hq, la=la, lq=lq, ra=ra, rq=rq, btn=btn, ax=ax)
     if MODE == "pulses":
         if ph == "move": ax[0] = -1.0
         elif ph == "turn": ax[2] = 1.0
@@ -145,7 +169,7 @@ def main():
     ap.add_argument("--secs", type=float, default=46.0)
     ap.add_argument("--connect-timeout", type=float, default=120.0)
     ap.add_argument("--out", default="")
-    ap.add_argument("--mode", default="default", choices=["default", "pulses"])
+    ap.add_argument("--mode", default="default", choices=["default", "pulses", "axes"])
     a = ap.parse_args()
     global MODE
     MODE = a.mode
@@ -296,7 +320,7 @@ def main():
     for r in snaps:
         if "v" in r:
             by.setdefault(r["ph"], []).append(r)
-    for ph in [p[2] for p in (PULSE_PHASES if MODE == "pulses" else PHASES)]:
+    for ph in [p[2] for p in (PULSE_PHASES if MODE == "pulses" else AXES_PHASES if MODE == "axes" else PHASES)]:
         rs = by.get(ph, [])
         if not rs:
             print("phase %-10s: no snapshots" % ph); continue

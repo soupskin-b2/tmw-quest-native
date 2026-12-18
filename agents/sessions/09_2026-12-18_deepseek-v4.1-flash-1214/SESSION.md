@@ -140,3 +140,18 @@ a full plan to the final goal and to consult the advisor.
   * root cause of a harness mis-read earlier: t0 was taken from the first snapshot instead of the steady stream, so the
     yaw sweep fell into the startup stall (fixed: t0 = snap_times[-8]).
 - Commits: (this turn) scripts + tmwxr fix + docs.
+
+### Stick zero test (s9_vr13, axes timeline: -1 for 1 s, rest, -0.5 for 1 s, rest, +1 for 0.5 s, rest, turn)
+- Analog magnitude IS applied: left stick X=-1 -> ~350 cm/s; X=-0.5 -> ~110-130 cm/s (about a third); +1 -> walks the
+  other way immediately. So every value change (including non-zero) reaches the game and is used per tick.
+- Zero does NOT stop the pawn: after release the pawn keeps the last velocity (350 or ~115 cm/s) and only stops when it
+  hits an obstacle (same corner at (-8708,29725) in vr11 and vr13 after ~16 m; the unstoppable walk in vr10 ended at
+  (-9650,30026)). Three runs, same behaviour. The 4.5 s "coast" in vr11 was just the time to reach the obstacle.
+- Interpretation: the axis value 0 does reach Enhanced Input (UEnhancedPlayerInput::ProcessActionMappingEvent resets the
+  action value to 0, trigger state -> None -> Completed should fire; the analog 0.5 reaction proves the same path).
+  So the missing stop is on the game side: the VR pawn either has ~zero walk braking (no friction/braking decel) and
+  relies on calls that only come from Triggered (value != 0), or the BP's stop is not wired to Completed. Need: probe the
+  VR pawn's CharacterMovement props (GroundFriction, BrakingDecelerationWalking, MaxWalkSpeed, MaxAcceleration) through
+  the exporter reflection, and/or list BP_PlayerVR_C's input-bound UFunctions, or read the BP from the pak. Compare with
+  the FS player (MW_PlayerEnhancedInput: flags set on Triggered, cleared on Completed).
+- Harness: `--mode axes` added (AXES_PHASES). Summary: captures/quest/s9_inject/xr_inject_vr13.summary.json.
