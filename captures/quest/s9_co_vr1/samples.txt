@@ -1,0 +1,101 @@
+app args: --spot=0 --hide-companions --no-msaa --ue-screen-percentage=25 --state-log --state-tcp=47100 --state-feedback
+app up after 79 s
+=== sample 1 t=124s
+  3,724,636K: com.local.themidnightwalk (pid 9234 / activities) 
+      3,724,636K: com.local.themidnightwalk (pid 9234 / activities) 
+  5,320,713K: com.local.themidnightwalk (pid 9234 / activities) 
+      5,320,713K: com.local.themidnightwalk (pid 9234 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM:   972,606K (   45,490K cached pss +   927,116K available)
+ Used RAM: 6,645,295K (5,488,007K used pss +   604,592K ZRAM +   552,696K kernel)
+ Lost RAM:   -14,472K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 360
+--- godot meminfo
+  Native Heap   720184   715948     4224  1596348   720196  2319348  2300645    18702
+       Ashmem      229        0        0        0      632                           
+      Gfx dev   156504   156504        0        0   156508                           
+     .so mmap    13190      616    10556     3484    28256                           
+    .apk mmap    13736     1004    11956     1608    15656                           
+   Other mmap       22        4        0       26      572                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  2189496  2189496        0        0  2189496                           
+      Unknown   553536   553420      104     2862   553548                           
+           Java Heap:    10368                          10684
+         Native Heap:   715948                         720196
+                Code:    24640                          56084
+               Stack:      928                           1068
+            Graphics:  2380704                        2380708
+       Private Other:   559048
+              System:  1629084
+             Unknown:                                  555992
+           TOTAL PSS:  5320720            TOTAL RSS:  3724732       TOTAL SWAP PSS:  1623500
+godot_adj=0
+--- amphora procs
+11352 [sh /data/local/tmp/probe_amph.sh ] Rss: 3500 kB Pss: 1017 kB Pss_Anon: 744 kB Pss_File: 272 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 
+=== sample 2 t=154s
+  3,754,932K: com.local.themidnightwalk (pid 9234 / activities) 
+      3,754,932K: com.local.themidnightwalk (pid 9234 / activities) 
+  5,318,959K: com.local.themidnightwalk (pid 9234 / activities) 
+      5,318,959K: com.local.themidnightwalk (pid 9234 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM:   981,786K (   30,798K cached pss +   950,988K available)
+ Used RAM: 6,896,539K (5,748,043K used pss +   584,884K ZRAM +   563,612K kernel)
+ Lost RAM:   140,839K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 370
+--- godot meminfo
+  Native Heap   720823   716448     4236  1594596   721008  2318484  2300822    17672
+       Ashmem      229        0        0        0      632                           
+      Gfx dev   156504   156504        0        0   156508                           
+     .so mmap    12604      628    10116     2352    29852                           
+    .apk mmap    13640     1004    11588     1596    16332                           
+   Other mmap       18        4        0       16      572                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  2189496  2189496        0        0  2189496                           
+      Unknown   553617   553428      176     2703   553648                           
+           Java Heap:     8872                          24004
+         Native Heap:   716448                         721008
+                Code:    24564                          71352
+               Stack:     1108                           1224
+            Graphics:  2380704                        2380708
+       Private Other:   564868
+              System:  1622133
+             Unknown:                                  556680
+           TOTAL PSS:  5318697            TOTAL RSS:  3754976       TOTAL SWAP PSS:  1609883
+godot_adj=0
+--- amphora procs
+14686 [sh /data/local/tmp/probe_amph.sh ] Rss: 3588 kB Pss: 998 kB Pss_Anon: 744 kB Pss_File: 253 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 
+=== sample 3 t=184s
+  3,755,112K: com.local.themidnightwalk (pid 9234 / activities) 
+      3,755,112K: com.local.themidnightwalk (pid 9234 / activities) 
+  5,318,303K: com.local.themidnightwalk (pid 9234 / activities) 
+      5,318,303K: com.local.themidnightwalk (pid 9234 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM:   972,599K (   30,359K cached pss +   942,240K available)
+ Used RAM: 6,909,488K (5,763,636K used pss +   584,228K ZRAM +   561,624K kernel)
+ Lost RAM:   144,784K
+1382400 1382400 1920000 1920000 1920000 1920000 
+  temperature: 370
+--- godot meminfo
+  Native Heap   720739   716376     4244  1594532   720944  2318364  2300726    17635
+       Ashmem      229        0        0        0      632                           
+      Gfx dev   156504   156504        0        0   156508                           
+     .so mmap    12494      628    10036     2353    29876                           
+    .apk mmap    14376     1004    12324     1596    17068                           
+   Other mmap       18        4        0       16      572                           
+   EGL mtrack    34704    34704        0        0    34704                           
+    GL mtrack  2189496  2189496        0        0  2189496                           
+      Unknown   553624   553428      184     2703   553656                           
+           Java Heap:     8816                          23968
+         Native Heap:   716376                         720944
+                Code:    25200                          72240
+               Stack:     1144                           1260
+            Graphics:  2380704                        2380708
+       Private Other:   564884
+              System:  1621856
+             Unknown:                                  556688
+           TOTAL PSS:  5318980            TOTAL RSS:  3755808       TOTAL SWAP PSS:  1609778
+godot_adj=0
+--- amphora procs
+17727 [sh /data/local/tmp/probe_amph.sh ] Rss: 3400 kB Pss: 990 kB Pss_Anon: 740 kB Pss_File: 249 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 

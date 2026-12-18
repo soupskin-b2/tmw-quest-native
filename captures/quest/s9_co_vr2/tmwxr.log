@@ -1,0 +1,591 @@
+20:27:24.398 tmwxr module: D:\Download\amphora-test\tmwxr\tmwxr.dll
+20:27:24.399 tmwxr loaded: 320x336/eye 72.0 Hz fov(L) -52.0 42.0 46.0 -50.0 deg ipd 0.063 height 1.65 unthrottled 1
+20:27:24.399 exporter thread: 00000000000001BC (err 0)
+20:27:24.402 negotiated: loader api 1.0..1.1023 -> runtime api 1.1
+20:27:24.403 exporter thread: start
+20:27:24.416 xrCreateInstance app='TheMidnightWalk' engine='UnrealEngine5.3' api=1.0
+20:27:24.416   extension XR_KHR_D3D11_enable
+20:27:24.416   extension XR_KHR_composition_layer_depth
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetOpenGLGraphicsRequirementsKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetVulkanInstanceExtensionsKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetVulkanDeviceExtensionsKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsDeviceKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsRequirementsKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetD3D12GraphicsRequirementsKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetVisibilityMaskKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrConvertWin32PerformanceCounterToTimeKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrConvertTimeToWin32PerformanceCounterKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrConvertTimespecTimeToTimeKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrConvertTimeToTimespecTimeKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateVulkanInstanceKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateVulkanDeviceKHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsDevice2KHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsRequirements2KHR
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrPerfSettingsSetPerformanceLevelEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrThermalGetTemperatureTrendEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSetDebugUtilsObjectNameEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateDebugUtilsMessengerEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroyDebugUtilsMessengerEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSubmitDebugUtilsMessageEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSessionBeginDebugUtilsLabelRegionEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSessionEndDebugUtilsLabelRegionEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSessionInsertDebugUtilsLabelEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorSpaceMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroySpatialAnchorMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSetInputDeviceActiveEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateBoolEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateFloatEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateVector2fEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSetInputDeviceLocationEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateSpatialGraphNodeSpaceMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrTryCreateSpatialGraphStaticNodeBindingMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroySpatialGraphNodeBindingMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetSpatialGraphNodeBindingPropertiesMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateHandTrackerEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroyHandTrackerEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrLocateHandJointsEXT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateHandMeshSpaceMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrUpdateHandMeshMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetControllerModelKeyMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrLoadControllerModelMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetControllerModelPropertiesMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetControllerModelStateMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFromPerceptionAnchorMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrTryGetPerceptionAnchorFromSpatialAnchorMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrEnumerateReprojectionModesMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrUpdateSwapchainFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetSwapchainStateFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrEnumerateSceneComputeFeaturesMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateSceneObserverMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroySceneObserverMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateSceneMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroySceneMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrComputeNewSceneMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetSceneComputeStateMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetSceneComponentsMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrLocateSceneComponentsMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetSceneMeshBuffersMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDeserializeSceneMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetSerializedSceneFragmentDataMSFT
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrEnumerateDisplayRefreshRatesFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetDisplayRefreshRateFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrRequestDisplayRefreshRateFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrEnumerateViveTrackerPathsHTCX
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateFacialTrackerHTC
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroyFacialTrackerHTC
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetFacialExpressionsHTC
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrEnumerateColorSpacesFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSetColorSpaceFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetHandMeshFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetSpaceUuidFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrEnumerateSpaceSupportedComponentsFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrSetSpaceComponentStatusFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetSpaceComponentStatusFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateFoveationProfileFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroyFoveationProfileFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrQuerySystemTrackedKeyboardFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateKeyboardSpaceFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateTriangleMeshFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroyTriangleMeshFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrTriangleMeshGetVertexBufferFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrTriangleMeshGetIndexBufferFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrTriangleMeshBeginUpdateFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrTriangleMeshEndUpdateFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrTriangleMeshBeginVertexBufferUpdateFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrTriangleMeshEndVertexBufferUpdateFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreatePassthroughFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroyPassthroughFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrPassthroughStartFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrPassthroughPauseFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreatePassthroughLayerFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroyPassthroughLayerFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrPassthroughLayerPauseFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrPassthroughLayerResumeFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrPassthroughLayerSetStyleFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrCreateGeometryInstanceFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrDestroyGeometryInstanceFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGeometryInstanceSetTransformFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrEnumerateRenderModelPathsFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrGetRenderModelPropertiesFB
+20:27:24.417 xrGetInstanceProcAddr: unsupported xrLoadRenderModelFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetEnvironmentDepthEstimationVARJO
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingVARJO
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingTimeoutVARJO
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingPredictionVARJO
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetMarkerSizeVARJO
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateMarkerSpaceVARJO
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetViewOffsetVARJO
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorStoreConnectionMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrDestroySpatialAnchorStoreConnectionMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrPersistSpatialAnchorMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrEnumeratePersistedSpatialAnchorNamesMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFromPersistedNameMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrUnpersistSpatialAnchorMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrClearSpatialAnchorStoreMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrQuerySpacesFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrRetrieveSpaceQueryResultsFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSaveSpaceFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrEraseSpaceFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetAudioOutputDeviceGuidOculus
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetAudioInputDeviceGuidOculus
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundingBox2DFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundingBox3DFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetSpaceSemanticLabelsFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundary2DFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetSpaceRoomLayoutFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetDigitalLensControlALMALENCE
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetSpaceContainerFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrPassthroughLayerSetKeyboardHandsIntensityFB
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrEnumeratePerformanceMetricsCounterPathsMETA
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetPerformanceMetricsStateMETA
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetPerformanceMetricsStateMETA
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrQueryPerformanceMetricsCounterMETA
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetOpenGLGraphicsRequirementsKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetVulkanInstanceExtensionsKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetVulkanDeviceExtensionsKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsDeviceKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsRequirementsKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetD3D12GraphicsRequirementsKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetVisibilityMaskKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrConvertWin32PerformanceCounterToTimeKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrConvertTimeToWin32PerformanceCounterKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrConvertTimespecTimeToTimeKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrConvertTimeToTimespecTimeKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateVulkanInstanceKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateVulkanDeviceKHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsDevice2KHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetVulkanGraphicsRequirements2KHR
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrPerfSettingsSetPerformanceLevelEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrThermalGetTemperatureTrendEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSessionBeginDebugUtilsLabelRegionEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSessionEndDebugUtilsLabelRegionEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSessionInsertDebugUtilsLabelEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorSpaceMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrDestroySpatialAnchorMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetInputDeviceActiveEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateBoolEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateFloatEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetInputDeviceStateVector2fEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrSetInputDeviceLocationEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateSpatialGraphNodeSpaceMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrTryCreateSpatialGraphStaticNodeBindingMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrDestroySpatialGraphNodeBindingMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetSpatialGraphNodeBindingPropertiesMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateHandTrackerEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrDestroyHandTrackerEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrLocateHandJointsEXT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateHandMeshSpaceMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrUpdateHandMeshMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetControllerModelKeyMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrLoadControllerModelMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetControllerModelPropertiesMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrGetControllerModelStateMSFT
+20:27:24.418 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFromPerceptionAnchorMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrTryGetPerceptionAnchorFromSpatialAnchorMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumerateReprojectionModesMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrUpdateSwapchainFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSwapchainStateFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumerateSceneComputeFeaturesMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateSceneObserverMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroySceneObserverMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateSceneMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroySceneMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrComputeNewSceneMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSceneComputeStateMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSceneComponentsMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrLocateSceneComponentsMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSceneMeshBuffersMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDeserializeSceneMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSerializedSceneFragmentDataMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumerateDisplayRefreshRatesFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetDisplayRefreshRateFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrRequestDisplayRefreshRateFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumerateViveTrackerPathsHTCX
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateFacialTrackerHTC
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroyFacialTrackerHTC
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetFacialExpressionsHTC
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumerateColorSpacesFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetColorSpaceFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetHandMeshFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSpaceUuidFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumerateSpaceSupportedComponentsFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetSpaceComponentStatusFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSpaceComponentStatusFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateFoveationProfileFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroyFoveationProfileFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrQuerySystemTrackedKeyboardFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateKeyboardSpaceFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateTriangleMeshFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroyTriangleMeshFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrTriangleMeshGetVertexBufferFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrTriangleMeshGetIndexBufferFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrTriangleMeshBeginUpdateFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrTriangleMeshEndUpdateFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrTriangleMeshBeginVertexBufferUpdateFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrTriangleMeshEndVertexBufferUpdateFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreatePassthroughFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroyPassthroughFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrPassthroughStartFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrPassthroughPauseFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreatePassthroughLayerFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroyPassthroughLayerFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrPassthroughLayerPauseFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrPassthroughLayerResumeFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrPassthroughLayerSetStyleFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateGeometryInstanceFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroyGeometryInstanceFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGeometryInstanceSetTransformFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumerateRenderModelPathsFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetRenderModelPropertiesFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrLoadRenderModelFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetEnvironmentDepthEstimationVARJO
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingVARJO
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingTimeoutVARJO
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetMarkerTrackingPredictionVARJO
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetMarkerSizeVARJO
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateMarkerSpaceVARJO
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetViewOffsetVARJO
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorStoreConnectionMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrDestroySpatialAnchorStoreConnectionMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrPersistSpatialAnchorMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumeratePersistedSpatialAnchorNamesMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrCreateSpatialAnchorFromPersistedNameMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrUnpersistSpatialAnchorMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrClearSpatialAnchorStoreMSFT
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrQuerySpacesFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrRetrieveSpaceQueryResultsFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSaveSpaceFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEraseSpaceFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetAudioOutputDeviceGuidOculus
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetAudioInputDeviceGuidOculus
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundingBox2DFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundingBox3DFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSpaceSemanticLabelsFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSpaceBoundary2DFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSpaceRoomLayoutFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetDigitalLensControlALMALENCE
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetSpaceContainerFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrPassthroughLayerSetKeyboardHandsIntensityFB
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrEnumeratePerformanceMetricsCounterPathsMETA
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrSetPerformanceMetricsStateMETA
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrGetPerformanceMetricsStateMETA
+20:27:24.419 xrGetInstanceProcAddr: unsupported xrQueryPerformanceMetricsCounterMETA
+20:27:24.444 exporter: default 'D:\Download\amphora-test\tmwxr\..\tmw_export.dll' -> 0000005FFA290000
+20:27:38.525 graphics requirements: adapter 'Turnip Adreno (TM) 740v3' luid 00000000:000003f2
+20:27:38.525 xrCreateSession ok (device 0000000001C7EFC8, feature level b100)
+20:27:38.525 session state -> 1
+20:27:38.525 session state -> 2
+20:27:38.525 xrCreateReferenceSpace type=1 offset=(0.000,0.000,0.000)
+20:27:38.525 xrCreateReferenceSpace type=2 offset=(0.000,0.000,0.000)
+20:27:38.525 xrCreateReferenceSpace type=3 offset=(0.000,0.000,0.000)
+20:27:38.525 xrCreateReferenceSpace type=3 offset=(0.000,0.000,0.000)
+20:28:06.735 xrCreateAction name='left-controller-grip-pose' type=4 localized='Left Controller Grip Pose'
+20:28:06.735 xrCreateAction name='left-controller-aim-pose' type=4 localized='Left Controller Aim Pose'
+20:28:06.735 xrCreateAction name='left-controller-palm-pose' type=4 localized='Left Controller Palm Pose'
+20:28:06.735 xrCreateAction name='left-controller-vibration' type=100 localized='Left Controller Vibration'
+20:28:06.735 xrCreateAction name='right-controller-grip-pose' type=4 localized='Right Controller Grip Pose'
+20:28:06.735 xrCreateAction name='right-controller-aim-pose' type=4 localized='Right Controller Aim Pose'
+20:28:06.735 xrCreateAction name='right-controller-palm-pose' type=4 localized='Right Controller Palm Pose'
+20:28:06.735 xrCreateAction name='right-controller-vibration' type=100 localized='Right Controller Vibration'
+20:28:06.735 xrCreateAction name='hmd-grip-pose' type=4 localized='HMD Grip Pose'
+20:28:06.735 xrCreateAction name='hmd-aim-pose' type=4 localized='HMD Aim Pose'
+20:28:06.735 xrCreateAction name='hmd-palm-pose' type=4 localized='HMD Palm Pose'
+20:28:06.735 xrCreateAction name='hmd-vibration' type=100 localized='HMD Vibration'
+20:28:06.735 xrCreateActionSpace action='left-controller-grip-pose' sub='' -> hand=0 grip
+20:28:06.735 xrCreateActionSpace action='left-controller-aim-pose' sub='' -> hand=0 aim
+20:28:06.735 xrCreateActionSpace action='left-controller-palm-pose' sub='' -> hand=0 grip
+20:28:06.735 xrCreateActionSpace action='right-controller-grip-pose' sub='' -> hand=1 grip
+20:28:06.735 xrCreateActionSpace action='right-controller-aim-pose' sub='' -> hand=1 aim
+20:28:06.735 xrCreateActionSpace action='right-controller-palm-pose' sub='' -> hand=1 grip
+20:28:06.737 xrCreateAction name='vive_left_grip_click' type=1 localized='Vive (L) Grip'
+20:28:06.738 xrCreateAction name='vive_left_menu_click' type=1 localized='Vive (L) Menu'
+20:28:06.738 xrCreateAction name='vive_left_trigger_click' type=1 localized='Vive (L) Trigger'
+20:28:06.738 xrCreateAction name='vive_left_trigger_axis' type=2 localized='Vive (L) Trigger Axis'
+20:28:06.738 xrCreateAction name='vive_left_trackpad_x' type=2 localized='Vive (L) Trackpad X-Axis'
+20:28:06.738 xrCreateAction name='vive_left_trackpad_y' type=2 localized='Vive (L) Trackpad Y-Axis'
+20:28:06.738 xrCreateAction name='vive_left_trackpad_click' type=1 localized='Vive (L) Trackpad Button'
+20:28:06.738 xrCreateAction name='vive_left_trackpad_touch' type=1 localized='Vive (L) Trackpad Touch'
+20:28:06.738 xrCreateAction name='vive_left_trackpad_up' type=1 localized='Vive (L) Trackpad Up'
+20:28:06.738 xrCreateAction name='vive_left_trackpad_down' type=1 localized='Vive (L) Trackpad Down'
+20:28:06.738 xrCreateAction name='vive_left_trackpad_left' type=1 localized='Vive (L) Trackpad Left'
+20:28:06.738 xrCreateAction name='vive_left_trackpad_right' type=1 localized='Vive (L) Trackpad Right'
+20:28:06.738 xrCreateAction name='vive_right_grip_click' type=1 localized='Vive (R) Grip'
+20:28:06.738 xrCreateAction name='vive_right_menu_click' type=1 localized='Vive (R) Menu'
+20:28:06.739 xrCreateAction name='vive_right_trigger_click' type=1 localized='Vive (R) Trigger'
+20:28:06.739 xrCreateAction name='vive_right_trigger_axis' type=2 localized='Vive (R) Trigger Axis'
+20:28:06.739 xrCreateAction name='vive_right_trackpad_x' type=2 localized='Vive (R) Trackpad X-Axis'
+20:28:06.739 xrCreateAction name='vive_right_trackpad_y' type=2 localized='Vive (R) Trackpad Y-Axis'
+20:28:06.739 xrCreateAction name='vive_right_trackpad_click' type=1 localized='Vive (R) Trackpad Button'
+20:28:06.739 xrCreateAction name='vive_right_trackpad_touch' type=1 localized='Vive (R) Trackpad Touch'
+20:28:06.739 xrCreateAction name='vive_right_trackpad_up' type=1 localized='Vive (R) Trackpad Up'
+20:28:06.739 xrCreateAction name='vive_right_trackpad_down' type=1 localized='Vive (R) Trackpad Down'
+20:28:06.739 xrCreateAction name='vive_right_trackpad_left' type=1 localized='Vive (R) Trackpad Left'
+20:28:06.739 xrCreateAction name='vive_right_trackpad_right' type=1 localized='Vive (R) Trackpad Right'
+20:28:06.740 xrCreateAction name='mixedreality_left_menu_click' type=1 localized='Mixed Reality (L) Menu'
+20:28:06.740 xrCreateAction name='mixedreality_left_grip_click' type=1 localized='Mixed Reality (L) Grip'
+20:28:06.740 xrCreateAction name='mixedreality_left_trigger_click' type=1 localized='Mixed Reality (L) Trigger'
+20:28:06.740 xrCreateAction name='mixedreality_left_trigger_axis' type=2 localized='Mixed Reality (L) Trigger Axis'
+20:28:06.740 xrCreateAction name='mixedreality_left_thumbstick_x' type=2 localized='Mixed Reality (L) Thumbstick X-Axis'
+20:28:06.740 xrCreateAction name='mixedreality_left_thumbstick_y' type=2 localized='Mixed Reality (L) Thumbstick Y-Axis'
+20:28:06.740 xrCreateAction name='mixedreality_left_thumbstick_click' type=1 localized='Mixed Reality (L) Thumbstick Button'
+20:28:06.740 xrCreateAction name='mixedreality_left_thumbstick_up' type=1 localized='Mixed Reality (L) Thumbstick Up'
+20:28:06.740 xrCreateAction name='mixedreality_left_thumbstick_down' type=1 localized='Mixed Reality (L) Thumbstick Down'
+20:28:06.740 xrCreateAction name='mixedreality_left_thumbstick_left' type=1 localized='Mixed Reality (L) Thumbstick Left'
+20:28:06.740 xrCreateAction name='mixedreality_left_thumbstick_right' type=1 localized='Mixed Reality (L) Thumbstick Right'
+20:28:06.740 xrCreateAction name='mixedreality_left_trackpad_x' type=2 localized='Mixed Reality (L) Trackpad X'
+20:28:06.740 xrCreateAction name='mixedreality_left_trackpad_y' type=2 localized='Mixed Reality (L) Trackpad Y'
+20:28:06.740 xrCreateAction name='mixedreality_left_trackpad_click' type=1 localized='Mixed Reality (L) Trackpad Button'
+20:28:06.740 xrCreateAction name='mixedreality_left_trackpad_touch' type=1 localized='Mixed Reality (L) Trackpad Touch'
+20:28:06.740 xrCreateAction name='mixedreality_left_trackpad_up' type=1 localized='Mixed Reality (L) Trackpad Up'
+20:28:06.741 xrCreateAction name='mixedreality_left_trackpad_down' type=1 localized='Mixed Reality (L) Trackpad Down'
+20:28:06.741 xrCreateAction name='mixedreality_left_trackpad_left' type=1 localized='Mixed Reality (L) Trackpad Left'
+20:28:06.741 xrCreateAction name='mixedreality_left_trackpad_right' type=1 localized='Mixed Reality (L) Trackpad Right'
+20:28:06.741 xrCreateAction name='mixedreality_right_menu_click' type=1 localized='Mixed Reality (R) Menu'
+20:28:06.741 xrCreateAction name='mixedreality_right_grip_click' type=1 localized='Mixed Reality (R) Grip'
+20:28:06.741 xrCreateAction name='mixedreality_right_trigger_click' type=1 localized='Mixed Reality (R) Trigger'
+20:28:06.741 xrCreateAction name='mixedreality_right_trigger_axis' type=2 localized='Mixed Reality (R) Trigger Axis'
+20:28:06.741 xrCreateAction name='mixedreality_right_thumbstick_x' type=2 localized='Mixed Reality (R) Thumbstick X-Axis'
+20:28:06.741 xrCreateAction name='mixedreality_right_thumbstick_y' type=2 localized='Mixed Reality (R) Thumbstick Y-Axis'
+20:28:06.741 xrCreateAction name='mixedreality_right_thumbstick_click' type=1 localized='Mixed Reality (R) Thumbstick Button'
+20:28:06.741 xrCreateAction name='mixedreality_right_thumbstick_up' type=1 localized='Mixed Reality (R) Thumbstick Up'
+20:28:06.741 xrCreateAction name='mixedreality_right_thumbstick_down' type=1 localized='Mixed Reality (R) Thumbstick Down'
+20:28:06.741 xrCreateAction name='mixedreality_right_thumbstick_left' type=1 localized='Mixed Reality (R) Thumbstick Left'
+20:28:06.741 xrCreateAction name='mixedreality_right_thumbstick_right' type=1 localized='Mixed Reality (R) Thumbstick Right'
+20:28:06.741 xrCreateAction name='mixedreality_right_trackpad_x' type=2 localized='Mixed Reality (R) Trackpad X'
+20:28:06.741 xrCreateAction name='mixedreality_right_trackpad_y' type=2 localized='Mixed Reality (R) Trackpad Y'
+20:28:06.741 xrCreateAction name='mixedreality_right_trackpad_click' type=1 localized='Mixed Reality (R) Trackpad Button'
+20:28:06.741 xrCreateAction name='mixedreality_right_trackpad_touch' type=1 localized='Mixed Reality (R) Trackpad Touch'
+20:28:06.741 xrCreateAction name='mixedreality_right_trackpad_up' type=1 localized='Mixed Reality (R) Trackpad Up'
+20:28:06.741 xrCreateAction name='mixedreality_right_trackpad_down' type=1 localized='Mixed Reality (R) Trackpad Down'
+20:28:06.741 xrCreateAction name='mixedreality_right_trackpad_left' type=1 localized='Mixed Reality (R) Trackpad Left'
+20:28:06.742 xrCreateAction name='mixedreality_right_trackpad_right' type=1 localized='Mixed Reality (R) Trackpad Right'
+20:28:06.742 xrCreateAction name='oculustouch_left_x_click' type=1 localized='Oculus Touch (L) X Press'
+20:28:06.742 xrCreateAction name='oculustouch_left_y_click' type=1 localized='Oculus Touch (L) Y Press'
+20:28:06.742 xrCreateAction name='oculustouch_left_x_touch' type=1 localized='Oculus Touch (L) X Touch'
+20:28:06.742 xrCreateAction name='oculustouch_left_y_touch' type=1 localized='Oculus Touch (L) Y Touch'
+20:28:06.742 xrCreateAction name='oculustouch_left_menu_click' type=1 localized='Oculus Touch (L) Menu'
+20:28:06.742 xrCreateAction name='oculustouch_left_grip_click' type=1 localized='Oculus Touch (L) Grip'
+20:28:06.742 xrCreateAction name='oculustouch_left_grip_axis' type=2 localized='Oculus Touch (L) Grip Axis'
+20:28:06.742 xrCreateAction name='oculustouch_left_trigger_click' type=1 localized='Oculus Touch (L) Trigger'
+20:28:06.742 xrCreateAction name='oculustouch_left_trigger_axis' type=2 localized='Oculus Touch (L) Trigger Axis'
+20:28:06.742 xrCreateAction name='oculustouch_left_trigger_touch' type=1 localized='Oculus Touch (L) Trigger Touch'
+20:28:06.742 xrCreateAction name='oculustouch_left_thumbstick_x' type=2 localized='Oculus Touch (L) Thumbstick X-Axis'
+20:28:06.742 xrCreateAction name='oculustouch_left_thumbstick_y' type=2 localized='Oculus Touch (L) Thumbstick Y-Axis'
+20:28:06.742 xrCreateAction name='oculustouch_left_thumbstick_click' type=1 localized='Oculus Touch (L) Thumbstick Button'
+20:28:06.742 xrCreateAction name='oculustouch_left_thumbstick_touch' type=1 localized='Oculus Touch (L) Thumbstick Touch'
+20:28:06.742 xrCreateAction name='oculustouch_left_thumbstick_up' type=1 localized='Oculus Touch (L) Thumbstick Up'
+20:28:06.742 xrCreateAction name='oculustouch_left_thumbstick_down' type=1 localized='Oculus Touch (L) Thumbstick Down'
+20:28:06.742 xrCreateAction name='oculustouch_left_thumbstick_left' type=1 localized='Oculus Touch (L) Thumbstick Left'
+20:28:06.742 xrCreateAction name='oculustouch_left_thumbstick_right' type=1 localized='Oculus Touch (L) Thumbstick Right'
+20:28:06.742 xrCreateAction name='oculustouch_right_a_click' type=1 localized='Oculus Touch (R) A Press'
+20:28:06.742 xrCreateAction name='oculustouch_right_b_click' type=1 localized='Oculus Touch (R) B Press'
+20:28:06.742 xrCreateAction name='oculustouch_right_a_touch' type=1 localized='Oculus Touch (R) A Touch'
+20:28:06.742 xrCreateAction name='oculustouch_right_b_touch' type=1 localized='Oculus Touch (R) B Touch'
+20:28:06.742 xrCreateAction name='oculustouch_right_grip_click' type=1 localized='Oculus Touch (R) Grip'
+20:28:06.743 xrCreateAction name='oculustouch_right_grip_axis' type=2 localized='Oculus Touch (R) Grip Axis'
+20:28:06.743 xrCreateAction name='oculustouch_right_trigger_click' type=1 localized='Oculus Touch (R) Trigger'
+20:28:06.743 xrCreateAction name='oculustouch_right_trigger_axis' type=2 localized='Oculus Touch (R) Trigger Axis'
+20:28:06.743 xrCreateAction name='oculustouch_right_trigger_touch' type=1 localized='Oculus Touch (R) Trigger Touch'
+20:28:06.743 xrCreateAction name='oculustouch_right_thumbstick_x' type=2 localized='Oculus Touch (R) Thumbstick X-Axis'
+20:28:06.743 xrCreateAction name='oculustouch_right_thumbstick_y' type=2 localized='Oculus Touch (R) Thumbstick Y-Axis'
+20:28:06.743 xrCreateAction name='oculustouch_right_thumbstick_click' type=1 localized='Oculus Touch (R) Thumbstick Button'
+20:28:06.743 xrCreateAction name='oculustouch_right_thumbstick_touch' type=1 localized='Oculus Touch (R) Thumbstick Touch'
+20:28:06.743 xrCreateAction name='oculustouch_right_thumbstick_up' type=1 localized='Oculus Touch (R) Thumbstick Up'
+20:28:06.743 xrCreateAction name='oculustouch_right_thumbstick_down' type=1 localized='Oculus Touch (R) Thumbstick Down'
+20:28:06.743 xrCreateAction name='oculustouch_right_thumbstick_left' type=1 localized='Oculus Touch (R) Thumbstick Left'
+20:28:06.743 xrCreateAction name='oculustouch_right_thumbstick_right' type=1 localized='Oculus Touch (R) Thumbstick Right'
+20:28:06.743 xrCreateAction name='valveindex_left_a_click' type=1 localized='Valve Index (L) A Press'
+20:28:06.743 xrCreateAction name='valveindex_left_b_click' type=1 localized='Valve Index (L) B Press'
+20:28:06.743 xrCreateAction name='valveindex_left_a_touch' type=1 localized='Valve Index (L) A Touch'
+20:28:06.743 xrCreateAction name='valveindex_left_b_touch' type=1 localized='Valve Index (L) B Touch'
+20:28:06.743 xrCreateAction name='valveindex_left_grip_axis' type=2 localized='Valve Index (L) Grip Axis'
+20:28:06.743 xrCreateAction name='valveindex_left_grip_force' type=2 localized='Valve Index (L) Grip Force'
+20:28:06.744 xrCreateAction name='valveindex_left_trigger_click' type=1 localized='Valve Index (L) Trigger'
+20:28:06.744 xrCreateAction name='valveindex_left_trigger_axis' type=2 localized='Valve Index (L) Trigger Axis'
+20:28:06.744 xrCreateAction name='valveindex_left_trigger_touch' type=1 localized='Valve Index (L) Trigger Touch'
+20:28:06.744 xrCreateAction name='valveindex_left_thumbstick_x' type=2 localized='Valve Index (L) Thumbstick X-Axis'
+20:28:06.744 xrCreateAction name='valveindex_left_thumbstick_y' type=2 localized='Valve Index (L) Thumbstick Y-Axis'
+20:28:06.744 xrCreateAction name='valveindex_left_thumbstick_click' type=1 localized='Valve Index (L) Thumbstick Button'
+20:28:06.744 xrCreateAction name='valveindex_left_thumbstick_touch' type=1 localized='Valve Index (L) Thumbstick Touch'
+20:28:06.744 xrCreateAction name='valveindex_left_thumbstick_up' type=1 localized='Valve Index (L) Thumbstick Up'
+20:28:06.744 xrCreateAction name='valveindex_left_thumbstick_down' type=1 localized='Valve Index (L) Thumbstick Down'
+20:28:06.744 xrCreateAction name='valveindex_left_thumbstick_left' type=1 localized='Valve Index (L) Thumbstick Left'
+20:28:06.744 xrCreateAction name='valveindex_left_thumbstick_right' type=1 localized='Valve Index (L) Thumbstick Right'
+20:28:06.744 xrCreateAction name='valveindex_left_trackpad_x' type=2 localized='Valve Index (L) Trackpad X'
+20:28:06.744 xrCreateAction name='valveindex_left_trackpad_y' type=2 localized='Valve Index (L) Trackpad Y'
+20:28:06.744 xrCreateAction name='valveindex_left_trackpad_force' type=2 localized='Valve Index (L) Trackpad Force'
+20:28:06.744 xrCreateAction name='valveindex_left_trackpad_touch' type=1 localized='Valve Index (L) Trackpad Touch'
+20:28:06.744 xrCreateAction name='valveindex_left_trackpad_up' type=1 localized='Valve Index (L) Trackpad Up'
+20:28:06.744 xrCreateAction name='valveindex_left_trackpad_down' type=1 localized='Valve Index (L) Trackpad Down'
+20:28:06.744 xrCreateAction name='valveindex_left_trackpad_left' type=1 localized='Valve Index (L) Trackpad Left'
+20:28:06.744 xrCreateAction name='valveindex_left_trackpad_right' type=1 localized='Valve Index (L) Trackpad Right'
+20:28:06.745 xrCreateAction name='valveindex_right_a_click' type=1 localized='Valve Index (R) A Press'
+20:28:06.745 xrCreateAction name='valveindex_right_b_click' type=1 localized='Valve Index (R) B Press'
+20:28:06.745 xrCreateAction name='valveindex_right_a_touch' type=1 localized='Valve Index (R) A Touch'
+20:28:06.745 xrCreateAction name='valveindex_right_b_touch' type=1 localized='Valve Index (R) B Touch'
+20:28:06.745 xrCreateAction name='valveindex_right_grip_axis' type=2 localized='Valve Index (R) Grip Axis'
+20:28:06.745 xrCreateAction name='valveindex_right_grip_force' type=2 localized='Valve Index (R) Grip Force'
+20:28:06.745 xrCreateAction name='valveindex_right_trigger_click' type=1 localized='Valve Index (R) Trigger'
+20:28:06.745 xrCreateAction name='valveindex_right_trigger_axis' type=2 localized='Valve Index (R) Trigger Axis'
+20:28:06.745 xrCreateAction name='valveindex_right_trigger_touch' type=1 localized='Valve Index (R) Trigger Touch'
+20:28:06.745 xrCreateAction name='valveindex_right_thumbstick_x' type=2 localized='Valve Index (R) Thumbstick X-Axis'
+20:28:06.745 xrCreateAction name='valveindex_right_thumbstick_y' type=2 localized='Valve Index (R) Thumbstick Y-Axis'
+20:28:06.745 xrCreateAction name='valveindex_right_thumbstick_click' type=1 localized='Valve Index (R) Thumbstick Button'
+20:28:06.745 xrCreateAction name='valveindex_right_thumbstick_touch' type=1 localized='Valve Index (R) Thumbstick Touch'
+20:28:06.745 xrCreateAction name='valveindex_right_thumbstick_up' type=1 localized='Valve Index (R) Thumbstick Up'
+20:28:06.745 xrCreateAction name='valveindex_right_thumbstick_down' type=1 localized='Valve Index (R) Thumbstick Down'
+20:28:06.745 xrCreateAction name='valveindex_right_thumbstick_left' type=1 localized='Valve Index (R) Thumbstick Left'
+20:28:06.745 xrCreateAction name='valveindex_right_thumbstick_right' type=1 localized='Valve Index (R) Thumbstick Right'
+20:28:06.745 xrCreateAction name='valveindex_right_trackpad_x' type=2 localized='Valve Index (R) Trackpad X'
+20:28:06.745 xrCreateAction name='valveindex_right_trackpad_y' type=2 localized='Valve Index (R) Trackpad Y'
+20:28:06.745 xrCreateAction name='valveindex_right_trackpad_force' type=2 localized='Valve Index (R) Trackpad Force'
+20:28:06.746 xrCreateAction name='valveindex_right_trackpad_touch' type=1 localized='Valve Index (R) Trackpad Touch'
+20:28:06.746 xrCreateAction name='valveindex_right_trackpad_up' type=1 localized='Valve Index (R) Trackpad Up'
+20:28:06.746 xrCreateAction name='valveindex_right_trackpad_down' type=1 localized='Valve Index (R) Trackpad Down'
+20:28:06.746 xrCreateAction name='valveindex_right_trackpad_left' type=1 localized='Valve Index (R) Trackpad Left'
+20:28:06.746 xrCreateAction name='valveindex_right_trackpad_right' type=1 localized='Valve Index (R) Trackpad Right'
+20:28:06.746 xrBind action='vive_left_grip_click' path='/user/hand/left/input/squeeze' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_left_menu_click' path='/user/hand/left/input/menu/click' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_left_trigger_click' path='/user/hand/left/input/trigger' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_left_trigger_axis' path='/user/hand/left/input/trigger/value' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_left_trackpad_x' path='/user/hand/left/input/trackpad/x' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_left_trackpad_y' path='/user/hand/left/input/trackpad/y' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_left_trackpad_click' path='/user/hand/left/input/trackpad/click' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_left_trackpad_touch' path='/user/hand/left/input/trackpad/touch' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_right_grip_click' path='/user/hand/right/input/squeeze' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_right_menu_click' path='/user/hand/right/input/menu/click' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_right_trigger_click' path='/user/hand/right/input/trigger' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_right_trigger_axis' path='/user/hand/right/input/trigger/value' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_right_trackpad_x' path='/user/hand/right/input/trackpad/x' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_right_trackpad_y' path='/user/hand/right/input/trackpad/y' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_right_trackpad_click' path='/user/hand/right/input/trackpad/click' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='vive_right_trackpad_touch' path='/user/hand/right/input/trackpad/touch' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='left-controller-grip-pose' path='/user/hand/left/input/grip/pose' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='right-controller-grip-pose' path='/user/hand/right/input/grip/pose' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='left-controller-aim-pose' path='/user/hand/left/input/aim/pose' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='right-controller-aim-pose' path='/user/hand/right/input/aim/pose' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='left-controller-palm-pose' path='/user/hand/left/input/grip/pose' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='right-controller-palm-pose' path='/user/hand/right/input/grip/pose' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='left-controller-vibration' path='/user/hand/left/output/haptic' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='right-controller-vibration' path='/user/hand/right/output/haptic' profile='/interaction_profiles/htc/vive_controller'
+20:28:06.746 xrBind action='mixedreality_left_menu_click' path='/user/hand/left/input/menu/click' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_grip_click' path='/user/hand/left/input/squeeze' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_trigger_click' path='/user/hand/left/input/trigger' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_trigger_axis' path='/user/hand/left/input/trigger/value' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_thumbstick_x' path='/user/hand/left/input/thumbstick/x' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_thumbstick_y' path='/user/hand/left/input/thumbstick/y' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_thumbstick_click' path='/user/hand/left/input/thumbstick/click' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_trackpad_x' path='/user/hand/left/input/trackpad/x' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_trackpad_y' path='/user/hand/left/input/trackpad/y' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_trackpad_click' path='/user/hand/left/input/trackpad/click' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_left_trackpad_touch' path='/user/hand/left/input/trackpad/touch' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_menu_click' path='/user/hand/right/input/menu/click' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_grip_click' path='/user/hand/right/input/squeeze' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_trigger_click' path='/user/hand/right/input/trigger' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_trigger_axis' path='/user/hand/right/input/trigger/value' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_thumbstick_x' path='/user/hand/right/input/thumbstick/x' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_thumbstick_y' path='/user/hand/right/input/thumbstick/y' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_thumbstick_click' path='/user/hand/right/input/thumbstick/click' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_trackpad_x' path='/user/hand/right/input/trackpad/x' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_trackpad_y' path='/user/hand/right/input/trackpad/y' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_trackpad_click' path='/user/hand/right/input/trackpad/click' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.746 xrBind action='mixedreality_right_trackpad_touch' path='/user/hand/right/input/trackpad/touch' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='left-controller-grip-pose' path='/user/hand/left/input/grip/pose' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='right-controller-grip-pose' path='/user/hand/right/input/grip/pose' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='left-controller-aim-pose' path='/user/hand/left/input/aim/pose' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='right-controller-aim-pose' path='/user/hand/right/input/aim/pose' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='left-controller-palm-pose' path='/user/hand/left/input/grip/pose' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='right-controller-palm-pose' path='/user/hand/right/input/grip/pose' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='left-controller-vibration' path='/user/hand/left/output/haptic' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='right-controller-vibration' path='/user/hand/right/output/haptic' profile='/interaction_profiles/microsoft/motion_controller'
+20:28:06.747 xrBind action='oculustouch_left_x_click' path='/user/hand/left/input/x/click' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_y_click' path='/user/hand/left/input/y/click' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_x_touch' path='/user/hand/left/input/x/touch' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_y_touch' path='/user/hand/left/input/y/touch' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_menu_click' path='/user/hand/left/input/menu/click' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_grip_click' path='/user/hand/left/input/squeeze' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_grip_axis' path='/user/hand/left/input/squeeze/value' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_trigger_click' path='/user/hand/left/input/trigger' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_trigger_axis' path='/user/hand/left/input/trigger/value' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_trigger_touch' path='/user/hand/left/input/trigger/touch' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_thumbstick_x' path='/user/hand/left/input/thumbstick/x' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_thumbstick_y' path='/user/hand/left/input/thumbstick/y' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_thumbstick_click' path='/user/hand/left/input/thumbstick/click' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_left_thumbstick_touch' path='/user/hand/left/input/thumbstick/touch' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_a_click' path='/user/hand/right/input/a/click' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_b_click' path='/user/hand/right/input/b/click' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_a_touch' path='/user/hand/right/input/a/touch' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_b_touch' path='/user/hand/right/input/b/touch' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_grip_click' path='/user/hand/right/input/squeeze' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_grip_axis' path='/user/hand/right/input/squeeze/value' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_trigger_click' path='/user/hand/right/input/trigger' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_trigger_axis' path='/user/hand/right/input/trigger/value' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_trigger_touch' path='/user/hand/right/input/trigger/touch' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_thumbstick_x' path='/user/hand/right/input/thumbstick/x' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_thumbstick_y' path='/user/hand/right/input/thumbstick/y' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_thumbstick_click' path='/user/hand/right/input/thumbstick/click' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='oculustouch_right_thumbstick_touch' path='/user/hand/right/input/thumbstick/touch' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='left-controller-grip-pose' path='/user/hand/left/input/grip/pose' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='right-controller-grip-pose' path='/user/hand/right/input/grip/pose' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='left-controller-aim-pose' path='/user/hand/left/input/aim/pose' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='right-controller-aim-pose' path='/user/hand/right/input/aim/pose' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='left-controller-palm-pose' path='/user/hand/left/input/grip/pose' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='right-controller-palm-pose' path='/user/hand/right/input/grip/pose' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='left-controller-vibration' path='/user/hand/left/output/haptic' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='right-controller-vibration' path='/user/hand/right/output/haptic' profile='/interaction_profiles/oculus/touch_controller'
+20:28:06.747 xrBind action='valveindex_left_a_click' path='/user/hand/left/input/a/click' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_b_click' path='/user/hand/left/input/b/click' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_a_touch' path='/user/hand/left/input/a/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_b_touch' path='/user/hand/left/input/b/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_grip_axis' path='/user/hand/left/input/squeeze/value' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_grip_force' path='/user/hand/left/input/squeeze/force' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_trigger_click' path='/user/hand/left/input/trigger' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_trigger_axis' path='/user/hand/left/input/trigger/value' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_trigger_touch' path='/user/hand/left/input/trigger/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_thumbstick_x' path='/user/hand/left/input/thumbstick/x' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_thumbstick_y' path='/user/hand/left/input/thumbstick/y' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_thumbstick_click' path='/user/hand/left/input/thumbstick/click' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_thumbstick_touch' path='/user/hand/left/input/thumbstick/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_trackpad_x' path='/user/hand/left/input/trackpad/x' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_trackpad_y' path='/user/hand/left/input/trackpad/y' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_trackpad_force' path='/user/hand/left/input/trackpad/force' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_left_trackpad_touch' path='/user/hand/left/input/trackpad/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_a_click' path='/user/hand/right/input/a/click' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_b_click' path='/user/hand/right/input/b/click' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_a_touch' path='/user/hand/right/input/a/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_b_touch' path='/user/hand/right/input/b/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_grip_axis' path='/user/hand/right/input/squeeze/value' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_grip_force' path='/user/hand/right/input/squeeze/force' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_trigger_click' path='/user/hand/right/input/trigger' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_trigger_axis' path='/user/hand/right/input/trigger/value' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_trigger_touch' path='/user/hand/right/input/trigger/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_thumbstick_x' path='/user/hand/right/input/thumbstick/x' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_thumbstick_y' path='/user/hand/right/input/thumbstick/y' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_thumbstick_click' path='/user/hand/right/input/thumbstick/click' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_thumbstick_touch' path='/user/hand/right/input/thumbstick/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_trackpad_x' path='/user/hand/right/input/trackpad/x' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_trackpad_y' path='/user/hand/right/input/trackpad/y' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_trackpad_force' path='/user/hand/right/input/trackpad/force' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='valveindex_right_trackpad_touch' path='/user/hand/right/input/trackpad/touch' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='left-controller-grip-pose' path='/user/hand/left/input/grip/pose' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='right-controller-grip-pose' path='/user/hand/right/input/grip/pose' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='left-controller-aim-pose' path='/user/hand/left/input/aim/pose' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='right-controller-aim-pose' path='/user/hand/right/input/aim/pose' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='left-controller-palm-pose' path='/user/hand/left/input/grip/pose' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='right-controller-palm-pose' path='/user/hand/right/input/grip/pose' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='left-controller-vibration' path='/user/hand/left/output/haptic' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBind action='right-controller-vibration' path='/user/hand/right/output/haptic' profile='/interaction_profiles/valve/index_controller'
+20:28:06.747 xrBeginSession viewConfig=2
+20:28:06.747 session state -> 3
+20:28:06.747 session state -> 4
+20:28:06.747 session state -> 5
+20:28:06.747 xrCreateReferenceSpace type=3 offset=(0.000,0.000,0.000)
+20:28:06.748 first xrLocateViews call cap=0
+20:28:07.893 first xrSyncActions call
+20:28:07.894 xrGetCurrentInteractionProfile top='/user/hand/left' -> '(null)'
+20:28:09.303 xr bridge: attached Local\TMWXRBridge (seq=5 tracking=7)
+20:28:09.320 xrLocateSpace(hand 0 grip): pos=(0.000,0.000,0.000) quat=(-0.000,0.000,0.000,-1.000) base_type=3
