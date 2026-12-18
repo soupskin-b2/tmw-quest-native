@@ -422,3 +422,17 @@ crash recovery, keep-awake for unattended device tests (stay_on_while_plugged_in
 - Next bisect: where the 745 MB static sits (engine resources: meshes/textures/shaders/materials/nodes). Ideas: print
   resource counts + static memory at stages (before/after spot load); check whether ArrayMesh CPU copies are kept; check
   textures (CompressedTexture2D image data); shader/material uniform arrays (ue_cb3[54] x 633 materials?).
+
+### Native-heap bisect: TMW_MEMSTEP stage prints (godot_hybrid c5dd2e4, APK 03:5x, run s9_mem4 sp25)
+- ready_start static=119.9 MB (nodes 37, objects 1734, resources 51)
+- pre_level_load static=122.1 MB
+- sublevel_built_Persistent_Background_Objects static=451.2 MB (+329 MB! 66 nodes, 149 resources)
+- sublevel_built_TMW_TheSpark_Persistent static=463.4 MB (+12)
+- sublevel_built_03_Potboy_Valley static=645.0 MB (+181; nodes 3814, resources 1379)
+- sublevel_built_02_Monster_Encounter static=727.9 MB (+83; nodes 6280, resources 2000)
+- steady TMW_MEM static=744.7 peak=749.9 vram 1581.6 (tex 1187.5, buf 244.7)
+=> level assets are ~620 MB of the 745 MB Godot static heap; the biggest single jump is Persistent_Background_Objects (+329 MB,
+91 extra resources, 15 extra nodes) - distant scenery meshes. ArrayMesh keeps no CPU arrays (Godot 4 Surface struct is
+metadata only) and CompressedTexture2D keeps no Image -> the static heap must be something else in the loader (glb
+PackedScenes cached? mesh_cache ArrayMeshes with per-surface data? textures as ImageTexture/Image?). Next: look at how
+level_loader builds sublevels (load .glb via ResourceLoader -> PackedScene -> mesh extraction), what stays referenced.
