@@ -1,0 +1,152 @@
+app args: --hybrid --spot=0 --hide-companions --no-msaa --ue-screen-percentage=25 --state-log --state-tcp=47100 --state-feedback --gd-prof
+app up after 50 s
+=== sample 1 t=95s
+    222,587K: app.amphora:wine (pid 10475 / activities) 
+    121,538K: app.amphora (pid 10402 / activities) 
+        222,587K: app.amphora:wine (pid 10475 / activities) 
+        121,538K: app.amphora (pid 10402 / activities) 
+    146,382K: app.amphora:wine (pid 10475 / activities) 
+     48,848K: app.amphora (pid 10402 / activities) 
+        146,382K: app.amphora:wine (pid 10475 / activities) 
+         48,848K: app.amphora (pid 10402 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 2,356,358K (   56,746K cached pss + 2,299,612K available)
+ Used RAM: 5,527,205K (4,717,661K used pss +   218,084K ZRAM +   591,460K kernel)
+ Lost RAM:    57,461K
+1920000 1920000 2361600 2361600 2361600 2361600 
+  temperature: 420
+--- godot meminfo
+--- smaps (com.local.tmwhybrid)
+no pid
+  1,191,256K: .so mmap 
+  1,099,796K: Unknown 
+    975,352K: GL mtrack 
+    362,652K: Other mmap 
+    274,656K: .apk mmap 
+    274,125K: EGL mtrack 
+     89,244K: Gfx dev 
+     87,136K: Ashmem 
+  1,088,599K: Unknown 
+    975,352K: GL mtrack 
+    274,125K: EGL mtrack 
+    256,858K: Other mmap 
+    234,834K: .apk mmap 
+    203,312K: .so mmap 
+     89,212K: Gfx dev 
+     14,733K: Ashmem 
+cat: /proc//oom_score_adj: No such file or directory
+godot_adj=
+--- amphora procs
+10402 [app.amphora                                     ] Rss: 119828 kB Pss: 43170 kB Pss_Anon: 23306 kB Pss_File: 17012 kB Pss_Shmem: 2852 kB Swap: 22412 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10475 [app.amphora:wine                                ] Rss: 152140 kB Pss: 72065 kB Pss_Anon: 38934 kB Pss_File: 30022 kB Pss_Shmem: 3108 kB Swap: 22060 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10550 [/system/bin/linker64 c:\windows\system32xplore] Rss: 39400 kB Pss: 18205 kB Pss_Anon: 11160 kB Pss_File: 7040 kB Pss_Shmem: 5 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10553 [/system/bin/linker64 /data/data/app.amphora/file] Rss: 15916 kB Pss: 14696 kB Pss_Anon: 14128 kB Pss_File: 568 kB Pss_Shmem: 0 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10561 [/system/bin/linker64 C:\windows\system32\service] Rss: 12836 kB Pss: 5168 kB Pss_Anon: 3976 kB Pss_File: 1191 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10564 [/system/bin/linker64 C:\windows\system32\winedev] Rss: 14512 kB Pss: 6389 kB Pss_Anon: 4240 kB Pss_File: 2147 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10574 [/system/bin/linker64 C:\windows\system32\plugpla] Rss: 15132 kB Pss: 5360 kB Pss_Anon: 3948 kB Pss_File: 1411 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10583 [/system/bin/linker64 C:\windows\system32\svchost] Rss: 10720 kB Pss: 3689 kB Pss_Anon: 2900 kB Pss_File: 787 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10590 [/system/bin/linker64 C:\windows\system32\winedev] Rss: 18432 kB Pss: 7775 kB Pss_Anon: 5092 kB Pss_File: 2682 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10620 [/system/bin/linker64 D:\Games\The Midnight Walk\] Rss: 1386648 kB Pss: 1365766 kB Pss_Anon: 1105068 kB Pss_File: 260676 kB Pss_Shmem: 21 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10624 [/system/bin/linker64 C:\windows\system32pcss.e] Rss: 11048 kB Pss: 3833 kB Pss_Anon: 3128 kB Pss_File: 704 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10634 [/system/bin/linker64 C:\windows\system32	abtip.] Rss: 26116 kB Pss: 10536 kB Pss_Anon: 6008 kB Pss_File: 4527 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10858 [sh /data/local/tmp/probe_amph.sh ] Rss: 3504 kB Pss: 1074 kB Pss_Anon: 744 kB Pss_File: 329 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 
+=== sample 2 t=123s
+    222,851K: app.amphora:wine (pid 10475 / activities) 
+    121,610K: app.amphora (pid 10402 / activities) 
+        222,851K: app.amphora:wine (pid 10475 / activities) 
+        121,610K: app.amphora (pid 10402 / activities) 
+    146,646K: app.amphora:wine (pid 10475 / activities) 
+     48,889K: app.amphora (pid 10402 / activities) 
+        146,646K: app.amphora:wine (pid 10475 / activities) 
+         48,889K: app.amphora (pid 10402 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 2,351,949K (   73,941K cached pss + 2,278,008K available)
+ Used RAM: 5,515,448K (4,705,956K used pss +   218,084K ZRAM +   591,408K kernel)
+ Lost RAM:    48,220K
+1920000 1920000 1920000 1920000 1920000 1920000 
+  temperature: 420
+--- godot meminfo
+--- smaps (com.local.tmwhybrid)
+no pid
+  1,191,372K: .so mmap 
+  1,100,112K: Unknown 
+    975,436K: GL mtrack 
+    363,676K: Other mmap 
+    275,212K: .apk mmap 
+    274,125K: EGL mtrack 
+     89,156K: Gfx dev 
+     87,136K: Ashmem 
+  1,088,915K: Unknown 
+    975,436K: GL mtrack 
+    274,125K: EGL mtrack 
+    256,851K: Other mmap 
+    235,390K: .apk mmap 
+    203,323K: .so mmap 
+     89,124K: Gfx dev 
+     14,733K: Ashmem 
+cat: /proc//oom_score_adj: No such file or directory
+godot_adj=
+--- amphora procs
+10402 [app.amphora                                     ] Rss: 119832 kB Pss: 43142 kB Pss_Anon: 23274 kB Pss_File: 17016 kB Pss_Shmem: 2852 kB Swap: 22412 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10475 [app.amphora:wine                                ] Rss: 152416 kB Pss: 72338 kB Pss_Anon: 39210 kB Pss_File: 30019 kB Pss_Shmem: 3108 kB Swap: 22060 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10550 [/system/bin/linker64 c:\windows\system32xplore] Rss: 39400 kB Pss: 18111 kB Pss_Anon: 11160 kB Pss_File: 6946 kB Pss_Shmem: 5 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10553 [/system/bin/linker64 /data/data/app.amphora/file] Rss: 15916 kB Pss: 14696 kB Pss_Anon: 14128 kB Pss_File: 567 kB Pss_Shmem: 0 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10561 [/system/bin/linker64 C:\windows\system32\service] Rss: 12764 kB Pss: 5096 kB Pss_Anon: 3904 kB Pss_File: 1191 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10564 [/system/bin/linker64 C:\windows\system32\winedev] Rss: 14512 kB Pss: 6389 kB Pss_Anon: 4240 kB Pss_File: 2148 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10574 [/system/bin/linker64 C:\windows\system32\plugpla] Rss: 16220 kB Pss: 5630 kB Pss_Anon: 3948 kB Pss_File: 1681 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10583 [/system/bin/linker64 C:\windows\system32\svchost] Rss: 10720 kB Pss: 3689 kB Pss_Anon: 2900 kB Pss_File: 787 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10590 [/system/bin/linker64 C:\windows\system32\winedev] Rss: 18432 kB Pss: 7772 kB Pss_Anon: 5092 kB Pss_File: 2678 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10620 [/system/bin/linker64 D:\Games\The Midnight Walk\] Rss: 1386788 kB Pss: 1365822 kB Pss_Anon: 1105208 kB Pss_File: 260592 kB Pss_Shmem: 21 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10624 [/system/bin/linker64 C:\windows\system32pcss.e] Rss: 11044 kB Pss: 3830 kB Pss_Anon: 3124 kB Pss_File: 705 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10634 [/system/bin/linker64 C:\windows\system32	abtip.] Rss: 26116 kB Pss: 10443 kB Pss_Anon: 6008 kB Pss_File: 4434 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+13231 [sh /data/local/tmp/probe_amph.sh ] Rss: 3684 kB Pss: 1080 kB Pss_Anon: 744 kB Pss_File: 335 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 
+=== sample 3 t=152s
+    222,931K: app.amphora:wine (pid 10475 / activities) 
+    121,438K: app.amphora (pid 10402 / activities) 
+        222,931K: app.amphora:wine (pid 10475 / activities) 
+        121,438K: app.amphora (pid 10402 / activities) 
+    146,723K: app.amphora:wine (pid 10475 / activities) 
+     48,714K: app.amphora (pid 10402 / activities) 
+        146,723K: app.amphora:wine (pid 10475 / activities) 
+         48,714K: app.amphora (pid 10402 / activities) 
+Total RAM: 7,943,084K (status normal)
+ Free RAM: 2,364,189K (   73,881K cached pss + 2,290,308K available)
+ Used RAM: 5,505,728K (4,696,772K used pss +   218,064K ZRAM +   590,892K kernel)
+ Lost RAM:    46,208K
+1920000 1920000 1920000 1920000 1920000 1920000 
+  temperature: 430
+--- godot meminfo
+--- smaps (com.local.tmwhybrid)
+no pid
+  1,191,372K: .so mmap 
+  1,099,744K: Unknown 
+    976,048K: GL mtrack 
+    363,676K: Other mmap 
+    275,500K: .apk mmap 
+    274,125K: EGL mtrack 
+     88,296K: Gfx dev 
+     87,136K: Ashmem 
+  1,088,547K: Unknown 
+    976,048K: GL mtrack 
+    274,125K: EGL mtrack 
+    256,852K: Other mmap 
+    235,678K: .apk mmap 
+    203,319K: .so mmap 
+     88,264K: Gfx dev 
+     14,733K: Ashmem 
+cat: /proc//oom_score_adj: No such file or directory
+godot_adj=
+--- amphora procs
+10402 [app.amphora                                     ] Rss: 119832 kB Pss: 43139 kB Pss_Anon: 23274 kB Pss_File: 17012 kB Pss_Shmem: 2852 kB Swap: 22412 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10475 [app.amphora:wine                                ] Rss: 152496 kB Pss: 72415 kB Pss_Anon: 39290 kB Pss_File: 30016 kB Pss_Shmem: 3108 kB Swap: 22060 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10550 [/system/bin/linker64 c:\windows\system32xplore] Rss: 39400 kB Pss: 18111 kB Pss_Anon: 11160 kB Pss_File: 6946 kB Pss_Shmem: 5 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10553 [/system/bin/linker64 /data/data/app.amphora/file] Rss: 15916 kB Pss: 14696 kB Pss_Anon: 14128 kB Pss_File: 567 kB Pss_Shmem: 0 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10561 [/system/bin/linker64 C:\windows\system32\service] Rss: 12764 kB Pss: 5096 kB Pss_Anon: 3904 kB Pss_File: 1191 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10564 [/system/bin/linker64 C:\windows\system32\winedev] Rss: 14512 kB Pss: 6388 kB Pss_Anon: 4240 kB Pss_File: 2147 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10574 [/system/bin/linker64 C:\windows\system32\plugpla] Rss: 16220 kB Pss: 5629 kB Pss_Anon: 3948 kB Pss_File: 1680 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10583 [/system/bin/linker64 C:\windows\system32\svchost] Rss: 10720 kB Pss: 3689 kB Pss_Anon: 2900 kB Pss_File: 787 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10590 [/system/bin/linker64 C:\windows\system32\winedev] Rss: 18432 kB Pss: 7771 kB Pss_Anon: 5092 kB Pss_File: 2678 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10620 [/system/bin/linker64 D:\Games\The Midnight Walk\] Rss: 1386380 kB Pss: 1365414 kB Pss_Anon: 1104800 kB Pss_File: 260592 kB Pss_Shmem: 21 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10624 [/system/bin/linker64 C:\windows\system32pcss.e] Rss: 11044 kB Pss: 3828 kB Pss_Anon: 3124 kB Pss_File: 703 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+10634 [/system/bin/linker64 C:\windows\system32	abtip.] Rss: 26116 kB Pss: 10443 kB Pss_Anon: 6008 kB Pss_File: 4434 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=1 st=S  cg=3:cpuset:/top-app 
+15588 [sh /data/local/tmp/probe_amph.sh ] Rss: 3548 kB Pss: 1077 kB Pss_Anon: 744 kB Pss_File: 332 kB Pss_Shmem: 1 kB Swap: 0 kB  adj=-1000 st=S  cg=3:cpuset:/ 

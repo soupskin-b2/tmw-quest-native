@@ -350,3 +350,15 @@ are PC-only). Escalate to the user before Phase A polish (recorded in STATUS.md)
   already uses ~87% of the tick, so the <= 2.0 ms exporter budget cannot come out of the GameThread tick - Phase C must
   take the snapshot work off the GameThread (or the tick budget fails).  Caveats: GT includes the pretick hook work
   (UpdateLevelStreaming + viewloc) and the game's own t.MaxFPS=72 limiter; no Godot app running (not cgroup-throttled).
+
+### Memory breakdown of the hybrid app alone (s9_mem1, dumpsys meminfo -s, sp25, --hybrid --spot=0 --hide-companions --no-msaa)
+- 00:38:06, ~30 s after app up: **TOTAL PSS 3,357,765 kB (3.36 GB)**, RSS 3.43 GB, swap PSS 5.4 MB:
+  Native Heap 1,356,260 kB (1.36 GB), Graphics 1,857,792 kB (1.86 GB), Code 97 MB, Java Heap 15 MB, Other 5.7 MB,
+  System 24.8 MB.  Perf line: vram_mb 1581.6, mem_static_mb 735.1, dc 1360, tris 747,864.
+- Device at the same moment: MemFree 298 MB, MemAvailable 1514 MB, SwapFree 3703 MB (SwapTotal 4.7 GB -> ~1 GB swapped).
+  So the app alone eats most of the 7.9 GB; adding UE/wine (~1.5 GB+) drives MemFree to ~390 MB (VrApi Free= in the
+  coexist runs) -> LMK batch kill.  Reducing the soak blocker means shrinking Native Heap (1.36 GB) and/or Graphics
+  (1.86 GB) of the app, or streaming less state/nodes in the app (Phase A item 7: native heap bisect).
+- Coexist memory sampling retry (s9_mem2) did not connect: the UE side stalled at startup again ("hook installed at
+  tick 0 ..." only). UE-start stalls seen today: s9_vr15, vr32, vr37, co_vr4, mem2 (5 of ~40 VR runs) - flaky, not
+  correlated with anything obvious yet.
