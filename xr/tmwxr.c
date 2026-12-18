@@ -55,7 +55,6 @@ static void xlog(const char *fmt, ...) {
     fputc('\n', g_log); fflush(g_log);
     LeaveCriticalSection(&g_cs);
 }
-
 static const char *envs(const char *n, char *buf, DWORD sz) {
     DWORD r = GetEnvironmentVariableA(n, buf, sz);
     return (r > 0 && r < sz) ? buf : NULL;
@@ -65,6 +64,12 @@ static XrTime now_ns(void) {
     LARGE_INTEGER c; QueryPerformanceCounter(&c);
     return (XrTime)((c.QuadPart / g_qpf.QuadPart) * 1000000000LL + (c.QuadPart % g_qpf.QuadPart) * 1000000000LL / g_qpf.QuadPart);
 }
+static long long g_n_wait, g_n_locview, g_n_sync, g_n_end, g_nf_t0, g_n_locspace, g_n_poll, g_n_ticks;
+static void fl_tick(const char *who) { (void)who; long long n = ++g_n_ticks; if ((n % 72) == 1) { long long t1 = now_ns();
+    if (g_nf_t0 > 0) xlog("FRAMELOOP: ticks=%lld wait=%lld locviews=%lld locspace=%lld sync=%lld poll=%lld end=%lld in %.0f ms (%.1f/s)",
+        n, g_n_wait, g_n_locview, g_n_locspace, g_n_sync, g_n_poll, g_n_end, (double)(t1 - g_nf_t0) / 1e6, 72000.0 * 1e6 / (double)(t1 - g_nf_t0));
+    g_nf_t0 = t1; } }
+
 
 static void sleep_until(XrTime t) {
     for (;;) {
@@ -190,6 +195,7 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_GetInstanceProperties(XrInstance i, XrIn
 }
 
 static XRAPI_ATTR XrResult XRAPI_CALL x_PollEvent(XrInstance i, XrEventDataBuffer *b) {
+    ++g_n_poll;
     (void)i;
     XrResult r = XR_EVENT_UNAVAILABLE;
     EnterCriticalSection(&g_cs);
@@ -451,9 +457,9 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_GetReferenceSpaceBoundsRect(XrSession h,
     return XR_SUCCESS;
 }
 
-static long long g_n_wait, g_n_locview, g_n_sync, g_n_end, g_nf_t0;
 static XRAPI_ATTR XrResult XRAPI_CALL x_LocateSpace(XrSpace sp, XrSpace base, XrTime t, XrSpaceLocation *loc) {
     (void)t;
+    ++g_n_locspace;
     const Space *s = (const Space *)sp, *b = (const Space *)base;
     XrSpaceVelocity *vel = NULL;
     for (XrBaseOutStructure *n = (XrBaseOutStructure *)loc->next; n; n = n->next)
@@ -634,10 +640,7 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_ReleaseSwapchainImage(XrSwapchain h, con
 static XRAPI_ATTR XrResult XRAPI_CALL x_WaitFrame(XrSession h, const XrFrameWaitInfo *wi, XrFrameState *fs) {
     (void)wi;
     Session *s = (Session *)h;
-    { long long n = ++g_n_wait; if ((n % 72) == 1) { long long t1 = now_ns();
-        if (g_nf_t0 > 0) xlog("FRAMELOOP: wait=%lld locviews=%lld sync=%lld end=%lld in %.0f ms (wait %.1f/s)", n, g_n_locview, g_n_sync, g_n_end,
-                              (double)(t1 - g_nf_t0) / 1e6, 72000.0 * 1e6 / (double)(t1 - g_nf_t0));
-        g_nf_t0 = t1; } }
+    ++g_n_wait; fl_tick("wait");
     XrTime period = (XrTime)(1e9 / cfg.hz);
     XrTime t = now_ns();
     XrTime wake = t;
@@ -917,6 +920,7 @@ static XRAPI_ATTR XrResult XRAPI_CALL x_GetCurrentInteractionProfile(XrSession h
 }
 static XRAPI_ATTR XrResult XRAPI_CALL x_SyncActions(XrSession h, const XrActionsSyncInfo *i) {
     { static int lg; if (!lg) { lg = 1; xlog("first xrSyncActions call"); } }
+    ++g_n_sync; fl_tick("sync");
     ++g_n_sync;
     (void)h;
     (void)i;
