@@ -8,6 +8,7 @@
 | path | what |
 |---|---|
 | `STATUS.md`, `DECISIONS.md`, `INDEX.md` | the one-page state, decision log, this map |
+| `HANDOFF_ADVISOR.md` | **2026-12-19 handoff for the advisor** (mission, state, numbers, dead ends, open problems, how to run things, file map) |
 | `README.md` | conventions, session table, current pointers |
 | `reference/PLAN_BRANCH_B.md` | architecture, stages, open design items, order of work |
 | `reference/STATE_CONTRACT.md` | per-frame snapshot + feedback contract (normative) |
