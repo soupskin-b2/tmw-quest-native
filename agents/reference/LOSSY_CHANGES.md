@@ -7,6 +7,19 @@ reviews it; `review_cards/RC-NN-*.md` has the long-form cards for the older item
 
 How to A/B any row: append the opt-out flag to `tmw_extra_args.txt` / `APP_ARGS` (see GPU_BREAKDOWN.md).
 
+## Session 10 (2026-12-18 / 2026-12-19) - Gate 1 Memory & Coexist workstream additions (pending review)
+
+| id | change | where | opt-out | measured gain (app alone, sp100+fov2, Potboy Valley) | parity evidence | status |
+|---|---|---|---|---|---|---|
+| L-10a | Non-destructive Android texture overlay PCK (`00000_tmw_memopt.pck`, 1,960 textures across all 9 chapters): fixes mis-imported 4K `size_limit=0` / uncompressed RGBA8 / `T_Godray.exr`, caps scalar/ORM/mask/detail & background prop albedos/normals to `512` ETC2 while keeping all hero/ground/clay normals & albedos at `1024` and sky/title/potboy at `2048` (all data/RVT/heightmap/UI untouched) | `godot_hybrid/tools/build_memopt_pck.py`, `/sdcard/Android/data/com.local.tmwhybrid/files/00000_tmw_memopt.pck` | remove `00000_tmw_memopt.pck` | `vram` 1,704 -> 804 MB (`tex` 1,310 -> 474 MB), `Graphics` 2,069 -> 1,299 MiB (922 MiB with VMA 32 MB), `App` 16.59 -> 16.39..16.73 ms | `snap_s10_w4b_cbprops.png` vs full-res 4K `w1_base`: `meanabs 0.805` (control `0.968`), `blackspot 0`, foreground rows 1320-1760 `px>15 = 0`, 1x & 8x visually inspected | pending |
+| L-10b | Drop landscape `stride 8` LOD (`[2, 4]` instead of `[2, 4, 8]`) on Android `--ls-stride2` to eliminate one duplicate 65,536-vertex GPU buffer per tile (distant >250m tiles stay at stride-4 8k tris instead of 2k tris) | `level/level_geometry.gd _build_landscape_lod_meshes` | `--ls-stride8` | part of `buf` 244.7 -> 181.1 MB (-63.6 MB with unused LOD0 release), 0 ms GPU | same `snap_s10_w3_cbprops` / `w4b_cbprops` parity green | pending |
+
+Lossless changes of Session 10 (no review needed):
+- **VMA 32 MB large-heap blocks on Android** (`godot_472_tmw/drivers/vulkan/rendering_device_driver_vulkan.cpp`, opt-out `TMW_NO_VMA_32MB`): `GL mtrack` 1,146 -> 768 MiB (**-378 MiB**), `TOTAL PSS` 2,081 -> 1,693 MiB, 0 ms GPU.
+- **Compact `ue_gen` binary cache + chapter-filtered `_ue_land_reg` + post-boot `release_build_caches()`** (opt-out `--keep-build-caches`), skip legacy remake UMG in `--hybrid` (opt-out `--hybrid-umg`), `inst.free()` in `_load_mesh()`, skip GDF bind when off, immediate `_mesh_cache.erase` of unused LOD0 terrain tiles: ~-260 MiB Native Heap + -42 MB `buf` VRAM, -16s boot.
+- **Opt-in `--ue-cb-shared-props`** (keeps landscape shaders literal-inlined while sharing prop `ue_cb3` uniforms; opt-in via CLI, lossless math): -300 MiB Native Heap, -10s boot, +0.09..0.14 ms GPU.
+- **Untracked XR controller fix** (`rendering/tmw_state_scene.gd`): zeroes pose/quat when `!get_has_tracking_data()` and fixes left/right index order (stops continuous UE5 `MW_Matchbox` overlap/haptic/actor spam in coexist).
+
 ## Session 09 (2026-12-18) - GPU workstream additions (new, pending)
 
 | id | change | where | opt-out | measured gain (app alone, sp100+fov2, Potboy Valley) | parity evidence | status |

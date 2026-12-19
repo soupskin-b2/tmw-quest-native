@@ -1,4 +1,4 @@
-# STATUS (one page; update when something changes - last: 2026-12-18 14:30, session 09 (GPU workstream))
+# STATUS (one page; update when something changes - last: 2026-12-19 00:15, session 10 (Gate 1 PASSED))
 
 ## Goal
 The Midnight Walk (UE 5.3 exe, Wine/FEX on Quest 3) on Quest 3: native 1680x1760/eye, 72 Hz, no AppSW/reprojection;
@@ -29,8 +29,8 @@ Godot owns no game state. (The older standalone port is the "Godot remake" = rep
 | GPU workstream (D-017, session 09; `reference/GPU_BREAKDOWN.md`) | in progress, sp100+fov2 app alone now **16.5 ms (54-55 fps)** | heap -173 MB (static 571.7 -> 737.4 with occluders); tonemap 3.03 -> 2.40 (hfog-mp + 1-tap); decals 1.75 -> ~0.83 (per-decal SH ambient + dynamic loop); EasyFog 1.0 -> 0.48 (per-vertex SH ambient); occlusion culling back ON for Quest (exact occluders, 512 rays): 19.67 -> 16.5 ms, dc 1360 -> 472, tris 748k -> 368k, rcpu 3.5 -> 4.2; PSS at sp100 4.26 GB (occluders +166 MB static) -> coexist with UE at sp100 OOMs, needs RAM cuts |
 | B4 input+interaction | verified | matchbox: matches spawned, 3 OpenXR haptics -> bridge -> exporter (hand=1 amp .98/.34/0); stick-zero still walks (game-side, open) |
 | G2 pre-measurement (UE VR norender alone, no snapshots) | GT 11.4-12.2 ms/tick | cpuLevel 4: 71 ticks/s, GT 86.8% of a core = 12.2 ms/tick (s9_g2: 11.4); cpuLevel 6: 47 ticks/s, 54.2% = 11.5; at 72 Hz GT uses ~87% of the tick -> no headroom for exporter inside the tick |
-| Hybrid app memory (app alone, dumpsys meminfo) | 3.36 GB PSS | Native Heap 1.36 GB + Graphics 1.86 GB; MemAvailable 1.5 GB alone -> ~0.4 GB free with UE -> LMK |
-| 10-min soak (app+UE VR norender) | NOT YET - blocked on memory | app alone 72 fps 10.5 min (soak1/2, 0 stale); with UE streaming: VrApi Free= ~392 MB -> lowmemorykiller(477) batch kill (amphora/wine + systemui/ocms/...) after 6 s-2.5 min (co_vr6 full logcat); app `_sync` freed-node bug fixed (godot_hybrid 8e683ba, APK 00:10) |
+| Hybrid app memory (`sp100+fov2`, app alone, dumpsys meminfo) | **Gate 1 PASSED (session 10)** | **1.73 GB PSS (`1,693 MiB`, was `3.74 GB` -> `-2.01 GB` / `-53.6%`)**: Native Heap `568 MiB` (`-853 MiB`), Graphics `922 MiB` / GL mtrack `768 MiB` (`-1,147 MiB` via VMA 32 MB + `00000_tmw_memopt.pck` + terrain buf cleanup), `vram 803.9 MB`, `Free RAM 2.86 GB` alone, warm boot `38-40s`, `App 16.73 ms`, parity `meanabs 0.805` / `0` blackspot |
+| 10-min soak (`sp100+fov2` app + UE VR norender) | **PASSED (`s10_co_w5_soak`, session 10)** | **5,034 live UE5 VR frames** streamed over TCP 47100 (`unresolved=0`, `haptics=0`, `alive=4,089` flat, `0` LMK kills, `0` Horizon OS restarts, `0` errors; `Godot PSS 1,652-1,744 MiB`, `UE Pss 1,341-1,683 MiB`, `Free RAM 618-1,170 MB`). Next blocker = Gate 2 CPU contention (`FPS 46 -> 17` while UE saturates CPU, snaps back to `72 fps` on UE exit) |
 
 ## Next (user-approved order 2026-12-18; full roadmap in `reference/PLAN_BRANCH_B.md`)
 0. **G-GPU probe DONE (2026-12-18)**: sp100+fov2 = 21.4 ms GPU, 43 fps (sp50 13.5, sp25 10.8; fixed ~10.9 ms of which
